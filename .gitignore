@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Data & Heavy Artifacts (do not push raw images/weights to Git)
+data/images_subset_2k/
+data/*.zip
+data/*.tar
+*.pt
+*.onnx
+*.bin
+*.xml
+
+# macOS & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets & Environment
+.env
+*.local
