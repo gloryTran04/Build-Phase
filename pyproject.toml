@@ -1,0 +1,9 @@
+[project]
+name = "spotlightqc-m13"
+version = "0.1.0"
+description = "SpotlightQC (M13): Multi-Signal Explainable Review Prioritization Assistant for BDD100K & CVAT"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

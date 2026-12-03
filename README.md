@@ -5,20 +5,39 @@
 
 ---
 
-## 📖 Tài liệu Định hướng & Kế hoạch Tổng thể (Đọc đầu tiên)
+## 📖 Tài liệu Định hướng & Báo cáo Thực nghiệm MVP
 
-Toàn bộ phân tích bài toán, nỗi đau thực tế của đội Data/QC, đánh giá cấu hình máy, chiến lược lấy dữ liệu BDD100K, kiến trúc 4 luồng tín hiệu và lộ trình triển khai 5 giai đoạn đã được trình bày chi tiết tại:
-
-### 👉 **[MỞ ĐỌC BẢN KẾ HOẠCH CHI TIẾT: M13_SpotlightQC_Master_Plan.md](./M13_SpotlightQC_Master_Plan.md)**
+- 👉 **[Bản Kế hoạch & Kiến trúc Chi tiết (M13_SpotlightQC_Master_Plan.md)](./M13_SpotlightQC_Master_Plan.md)**
+- 📊 **[Báo cáo Kết quả Thực nghiệm MVP (outputs/BENCHMARK_REPORT.md)](./outputs/BENCHMARK_REPORT.md)**
 
 ---
 
-## ⚡ Tóm tắt Nhanh Dự án
+## 🚀 Hướng dẫn Chạy Nhanh Bản MVP trên Máy Mac
 
-| Hạng mục | Nội dung |
-| :--- | :--- |
-| **Mã đề** | `M13` — *Annotation & QC* (Mức độ: **Nâng cao**) |
-| **Dữ liệu** | `BDD100K` (10 class giao thông ADAS + thuộc tính thời tiết/ánh sáng + `occluded` / `truncated`) |
-| **Đầu ra chính** | Web App **Ranked Review Queue** + **Khoanh sáng vùng nghi lỗi (Spotlight)** + **Lý do Tiếng Việt tường minh** + **Deep-Link 1-Click mở đúng Frame trên CVAT** |
-| **Chỉ số mục tiêu** | • **Error Recall@20%:** `78% – 86%+` *(so với ~20% khi kiểm tra ngẫu nhiên)*<br>• **Review Time Saved:** `65% – 75%` *(Pilot thực tế trên CVAT)* |
-| **Kiến trúc chạy** | **Hybrid Cloud–Local:** Kaggle GPU T4 (miễn phí) quét AI & SAHI → `app.cvat.ai` quản lý Job → Máy cá nhân (RAM 8GB chạy mượt) xử lý Luật hình học, `Cleanlab`, `LightGBM + SHAP` & Web UI |
+### 1. Chạy toàn bộ bộ kiểm thử tự động (`pytest` — 9 bài test Unit + E2E + Headless Web UI)
+```bash
+.venv/bin/pytest -v
+```
+
+### 2. Chạy Pipeline Thực nghiệm Benchmark 500 Frames & Xuất Hàng đợi Ưu tiên
+```bash
+.venv/bin/python -m src.cli --frames 500
+```
+Kết quả sinh tự động trong thư mục `outputs/`:
+- `outputs/ranked_review_queue.json`: Hàng đợi ưu tiên kèm điểm rủi ro `0–100`, tọa độ vùng nghi sai, lời giải thích Tiếng Việt và Deep-Link CVAT.
+- `outputs/BENCHMARK_REPORT.md` & `outputs/benchmark_comparison.csv`: Bảng đối chứng `Baseline → Pilot` (`Error Recall@20%`, `Safety Recall@20%`, `Review Time Saved`).
+
+### 3. Mở Giao diện Web App Tương tác `SpotlightQC`
+```bash
+.venv/bin/streamlit run app/streamlit_app.py
+```
+Gồm 3 phân hệ:
+1. **🔍 Bàn làm việc Reviewer:** Hàng đợi ưu tiên + Chế độ **Soi đèn Spotlight** khoanh đúng tọa độ nghi sót/sai + Thẻ lý do Tiếng Việt + Nút nhảy 1-Click sang `app.cvat.ai` + Nút **Báo giả (1-Click Active Pattern Suppression)**.
+2. **📊 Dashboard Nhóm trưởng QC:** Thanh trượt Ngân sách Thời gian + Đèn báo **Điểm dừng An toàn (Smart Stopping)** + Biểu đồ đường cong bắt lỗi tích lũy.
+3. **📥 Kiểm duyệt Batch Mới:** Upload trực tiếp file xuất `CVAT for Images 1.1 (.xml)` hoặc `BDD100K (.json)` để chấm điểm ngay.
+
+---
+
+## ☁️ Mở rộng Quy mô Thực tế trên Kaggle GPU T4 (Miễn phí)
+- `notebooks_cloud/01_prepare_bdd100k_subset.py`: Lọc phân tầng 2.000 ảnh thật từ dataset `solesensei/solesensei_bdd100k` trên Kaggle.
+- `notebooks_cloud/02_kaggle_detector_sahi_export.py`: Chạy `YOLOv11m` + cắt lát vật thể nhỏ `SAHI` xuất ra file nhẹ `model_predictions.parquet` (~15MB) + trọng số `Intel OpenVINO` cho MacBook Core i5.

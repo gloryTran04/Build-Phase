@@ -6,15 +6,21 @@ __pycache__/
 .venv/
 venv/
 env/
+.pytest_cache/
 
-# Data & Heavy Artifacts (do not push raw images/weights to Git)
+# Data & Heavy Binary Artifacts (keep code & lightweight benchmark reports clean)
 data/images_subset_2k/
 data/*.zip
 data/*.tar
+data/*.parquet
+data/annotations_*.json
+data/ground_truth_errors.json
+data/sample_cvat_export.xml
+outputs/*.joblib
+outputs/ranked_review_queue.json
 *.pt
 *.onnx
 *.bin
-*.xml
 
 # macOS & IDE
 .DS_Store
