@@ -27,6 +27,8 @@ from src.ranker.triage_queue import (
     recompute_queue_with_dismissed_patterns,
 )
 from src.signals.extractor import extract_batch_signals
+from src.signals.geometry_rules import evaluate_geometry_and_attribute_rules
+from src.signals.prelabel_diff import evaluate_prelabel_human_diff
 from src.visualizer import render_spotlight_overlay
 
 st.set_page_config(
@@ -84,6 +86,21 @@ def _tier_badge(tier: str) -> str:
     }.get(tier, tier)
 
 
+def _classify_frame_severity(item) -> tuple[str, int, int]:
+    """Phân loại frame thành Lỗi Nặng / Lỗi Nhẹ / Đạt chuẩn dựa trên các lỗi phát hiện."""
+    heavy = sum(1 for r in item.reasons if r.severity in {"CRITICAL", "HIGH"})
+    light = sum(1 for r in item.reasons if r.severity in {"MEDIUM", "LOW"})
+    if heavy > 0 or item.priority_tier in {"CRITICAL", "HIGH"}:
+        return "🔴 Lỗi Nặng", heavy, light
+    if light > 0 or item.priority_tier == "MEDIUM":
+        return "🟡 Lỗi Nhẹ", heavy, light
+    return "🟢 Đạt chuẩn", 0, 0
+
+
+def _reason_severity_vn(severity: str) -> str:
+    return "🔴 Lỗi Nặng" if severity in {"CRITICAL", "HIGH"} else "🟡 Lỗi Nhẹ"
+
+
 def main() -> None:
     if "dismissed_patterns" not in st.session_state:
         st.session_state.dismissed_patterns = set()
@@ -99,6 +116,30 @@ def main() -> None:
     live_queue = recompute_queue_with_dismissed_patterns(
         bundle["base_queue"], st.session_state.dismissed_patterns
     )
+
+    with st.sidebar:
+        st.header("🔗 Cấu hình Liên kết CVAT")
+        cvat_base_url = st.text_input(
+            "CVAT Server URL",
+            value=str(config.get("cvat", {}).get("base_url", "https://cvat.edufun.ai")),
+        ).rstrip("/")
+        cvat_task_id = st.number_input("Task ID trên CVAT", min_value=1, value=90, step=1)
+        cvat_job_id = st.number_input("Job ID trên CVAT", min_value=1, value=298, step=1)
+        xml_sample_path = PROJECT_ROOT / "data" / "sample_cvat_export.xml"
+        if xml_sample_path.exists():
+            st.download_button(
+                "📥 Tải CVAT XML 1.1 để Import",
+                data=xml_sample_path.read_bytes(),
+                file_name="m13_real_street_cvat.xml",
+                mime="application/xml",
+                use_container_width=True,
+            )
+        st.caption(
+            "Bản MVP chạy mẫu trên **ảnh đường phố thật** (nhiều ô tô, xe buýt, đèn giao thông, người đi bộ) đã tiêm lỗi gán nhãn & chạy YOLOv8n + SAHI."
+        )
+
+    for q_item in live_queue:
+        q_item.cvat_url = f"{cvat_base_url}/tasks/{int(cvat_task_id)}/jobs/{int(cvat_job_id)}?frame={q_item.cvat_frame}"
 
     pilot_metrics = summary["comparison"][-1]
     rand_metrics = summary["comparison"][0]
@@ -131,11 +172,12 @@ def main() -> None:
         f"{pilot_metrics['top20_review_minutes']:.1f}p thay vì {pilot_metrics['baseline_100pct_minutes']:.1f}p",
     )
 
-    tab_work, tab_lead, tab_import = st.tabs(
+    tab_work, tab_lead, tab_import, tab_diff = st.tabs(
         [
             "🔍 1. Bàn làm việc Reviewer (Spotlight Queue)",
             "📊 2. Dashboard Nhóm trưởng QC & Điểm dừng Thông minh",
             "📥 3. Kiểm duyệt Batch Mới (Upload CVAT XML / BDD100K JSON)",
+            "⚡ 4. Demo Thực chiến: Soi Vết Sửa Bài (Pre-label Diff)",
         ]
     )
 
@@ -264,8 +306,9 @@ def main() -> None:
             else:
                 for idx_r, rs in enumerate(selected_item.reasons, start=1):
                     with st.container(border=True):
+                        sev_vn = _reason_severity_vn(rs.severity)
                         st.markdown(
-                            f"**#{idx_r} [{rs.issue_type}]** • Mức `{rs.severity}` *(+{rs.risk_contribution:.1f}đ)*"
+                            f"**#{idx_r} [{rs.issue_type}]** • {sev_vn} (`{rs.severity}`) *(+{rs.risk_contribution:.1f}đ)*"
                         )
                         st.write(rs.message_vi)
                         if rs.bbox_hint:
@@ -279,6 +322,58 @@ def main() -> None:
                         ):
                             st.session_state.dismissed_patterns.add(rs.pattern_key)
                             st.rerun()
+
+        st.divider()
+        st.subheader("📑 Bảng Phân loại Lỗi Toàn Batch (Lỗi Nặng / Lỗi Nhẹ / Đạt chuẩn)")
+        cls_rows = []
+        n_heavy_frames = 0
+        n_light_frames = 0
+        n_clean_frames = 0
+        for q_it in live_queue:
+            sev_label, h_cnt, l_cnt = _classify_frame_severity(q_it)
+            if sev_label.startswith("🔴"):
+                n_heavy_frames += 1
+            elif sev_label.startswith("🟡"):
+                n_light_frames += 1
+            else:
+                n_clean_frames += 1
+            cls_rows.append(
+                {
+                    "Hạng": q_it.rank,
+                    "Ảnh": q_it.image_id,
+                    "Frame CVAT": q_it.cvat_frame,
+                    "Phân loại": sev_label,
+                    "Điểm Rủi ro": round(q_it.risk_score, 1),
+                    "Số lỗi Nặng": h_cnt,
+                    "Số lỗi Nhẹ": l_cnt,
+                    "Chi tiết lỗi chính": q_it.reasons[0].message_vi if q_it.reasons else "Đạt chuẩn — Không phát hiện lỗi",
+                    "Link CVAT": q_it.cvat_url,
+                }
+            )
+
+        sc_a, sc_b, sc_c = st.columns(3)
+        sc_a.metric("🔴 Ảnh Lỗi Nặng (Bắt buộc sửa)", f"{n_heavy_frames} ảnh")
+        sc_b.metric("🟡 Ảnh Lỗi Nhẹ (Nên kiểm tra)", f"{n_light_frames} ảnh")
+        sc_c.metric("🟢 Ảnh Đạt chuẩn (Cho qua)", f"{n_clean_frames} ảnh")
+
+        sev_filter = st.radio(
+            "Lọc Bảng Phân loại:",
+            ["Tất cả", "🔴 Lỗi Nặng", "🟡 Lỗi Nhẹ", "🟢 Đạt chuẩn"],
+            horizontal=True,
+        )
+        if sev_filter != "Tất cả":
+            cls_rows_show = [r for r in cls_rows if r["Phân loại"] == sev_filter]
+        else:
+            cls_rows_show = cls_rows
+
+        st.dataframe(
+            pd.DataFrame(cls_rows_show),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Link CVAT": st.column_config.LinkColumn("Mở trên CVAT", display_text="🚀 Mở CVAT"),
+            },
+        )
 
     # ------------------------------------------------------------------
     # TAB 2: QC LEAD SMART STOPPING & BENCHMARK DASHBOARD
@@ -447,6 +542,98 @@ def main() -> None:
                 file_name="spotlightqc_ranked_queue.json",
                 mime="application/json",
             )
+
+    # ------------------------------------------------------------------
+    # TAB 4: REAL-WORLD CASE STUDY (PRE-LABEL VS HUMAN EDIT DIFF)
+    # ------------------------------------------------------------------
+    with tab_diff:
+        st.subheader("⚡ Thử nghiệm Thực tế: Bắt lỗi KHÔNG CẦN chạy model đè Pre-label")
+        st.info(
+            "Giả sử công ty đã dùng **model Pre-label xịn nhất** vẽ sẵn nháp lên ảnh đường phố thật, sau đó Annotator vào sửa trên CVAT. "
+            "M13 dùng **Prelabel-vs-Human Diff + Luật Hình học** để bắt những lỗi mà chính model Pre-label không tự biết."
+        )
+
+        clean_json_path = PROJECT_ROOT / "data" / "annotations_clean.json"
+        if clean_json_path.exists():
+            clean_frames_all = parse_bdd100k_json(
+                clean_json_path, images_dir=PROJECT_ROOT / "data" / "images_subset_2k"
+            )
+            crowded_frame = max(clean_frames_all, key=lambda f: len(f.annotations))
+            import copy
+            from src.schemas import ModelPrediction, RankedFrameResult
+
+            prelabel_snap = [
+                ModelPrediction(
+                    pred_id=a.ann_id,
+                    category=a.category,
+                    bbox=list(a.bbox),
+                    confidence=0.92 if i % 2 == 0 else 0.86,
+                    source="full",
+                )
+                for i, a in enumerate(crowded_frame.annotations)
+            ]
+
+            case_opt = st.radio(
+                "Chọn tình huống thực tế của Annotator trên ảnh đường phố đông đúc:",
+                [
+                    "Ca 1: Annotator lỡ tay XÓA NHẦM 1 box Pre-label + Quên bật Occluded",
+                    "Ca 2: Annotator sửa nhầm Class (xe tải/ô tô -> người đi bộ)",
+                    "Ca 3: Annotator LƯỜI (0% chỉnh sửa bản nháp, bấm Submit trong 3.5 giây)",
+                ],
+            )
+
+            sub_frame = copy.deepcopy(crowded_frame)
+            if case_opt.startswith("Ca 1"):
+                sub_frame.scene_attrs.annotation_time_sec = 22.0
+                victim = next(
+                    (a for a in sub_frame.annotations if a.category in {"pedestrian", "car"}),
+                    sub_frame.annotations[0],
+                )
+                sub_frame.annotations = [a for a in sub_frame.annotations if a.ann_id != victim.ann_id]
+                for a in sub_frame.annotations:
+                    if a.occluded:
+                        a.occluded = False
+                        break
+            elif case_opt.startswith("Ca 2"):
+                sub_frame.scene_attrs.annotation_time_sec = 18.0
+                target_box = next(
+                    (a for a in sub_frame.annotations if a.category in {"car", "truck", "bus"}),
+                    sub_frame.annotations[0],
+                )
+                target_box.category = "pedestrian"
+            else:
+                sub_frame.scene_attrs.annotation_time_sec = 3.5
+
+            diff_feats, diff_reasons = evaluate_prelabel_human_diff(prelabel_snap, sub_frame)
+            _, geom_reasons = evaluate_geometry_and_attribute_rules(sub_frame, config)
+            combined_reasons = diff_reasons + geom_reasons
+
+            dc1, dc2 = st.columns([1.6, 1.2])
+            with dc1:
+                fake_res = RankedFrameResult(
+                    rank=1,
+                    image_id=sub_frame.image_id,
+                    cvat_frame=sub_frame.cvat_frame,
+                    risk_score=min(100.0, sum(r.risk_contribution for r in combined_reasons)),
+                    raw_prob=0.95,
+                    priority_tier="CRITICAL",
+                    estimated_manual_sec=25.0,
+                    estimated_spotlight_sec=8.0,
+                    cvat_url=f"{cvat_base_url}/tasks/{int(cvat_task_id)}/jobs/{int(cvat_job_id)}?frame={sub_frame.cvat_frame}",
+                    reasons=combined_reasons,
+                )
+                st.image(
+                    render_spotlight_overlay(sub_frame, fake_res, enable_spotlight=True, show_human_boxes=True),
+                    use_container_width=True,
+                    caption=f"Ảnh thật: {sub_frame.image_id} ({len(crowded_frame.annotations)} vật thể) — Thời gian xử lý Diff: < 5ms (0đ GPU)",
+                )
+            with dc2:
+                st.metric("Tổng số lỗi M13 bắt được", f"{len(combined_reasons)} lỗi")
+                st.metric("Tỉ lệ giữ nguyên bản nháp", f"{diff_feats['diff_unchanged_ratio']*100:.0f}%")
+                for r in combined_reasons:
+                    st.markdown(f"- **[{r.issue_type} | {_reason_severity_vn(r.severity)}]** {r.message_vi}")
+        else:
+            st.warning("Chưa có dữ liệu annotations_clean.json.")
 
 
 if __name__ == "__main__":

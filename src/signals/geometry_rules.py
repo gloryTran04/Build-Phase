@@ -91,11 +91,12 @@ def evaluate_geometry_and_attribute_rules(
                 )
             )
 
-        # Check physical perspective / horizon plausibility
+        # Check physical perspective / horizon plausibility (scaled to actual frame height)
         if ann_a.category in PERSPECTIVE_BOUNDS:
             min_y2, min_ar, max_ar = PERSPECTIVE_BOUNDS[ann_a.category]
+            scaled_min_y2 = min_y2 * (frame.height / 720.0)
             ar = ann_a.width / max(ann_a.height, 1.0)
-            floating_high = ann_a.bbox[3] < min_y2 and ann_a.height > 36.0
+            floating_high = ann_a.bbox[3] < scaled_min_y2 and ann_a.height > (36.0 * frame.height / 720.0)
             bad_aspect = (ar < min_ar or ar > max_ar) and not ann_a.truncated and not ann_a.occluded
             if floating_high or bad_aspect:
                 n_perspective_outlier += 1

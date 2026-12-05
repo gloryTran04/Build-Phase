@@ -78,6 +78,8 @@ def parse_bdd100k_json(
         timeofday = str(attrs.get("timeofday", "daytime") or "daytime")
 
         img_path_str: str | None = None
+        img_w = int(item.get("width", 1280))
+        img_h = int(item.get("height", 720))
         brightness = float(attrs.get("brightness", 52.0 if timeofday == "night" else 135.0))
         glare_ratio = float(attrs.get("glare_ratio", 0.04 if timeofday == "night" else 0.01))
         blur_score = float(attrs.get("blur_score", 160.0))
@@ -86,6 +88,8 @@ def parse_bdd100k_json(
             candidate = img_root / image_id
             if candidate.exists():
                 img_path_str = str(candidate)
+                with Image.open(candidate) as im:
+                    img_w, img_h = im.size
                 if "brightness" not in attrs:
                     brightness, glare_ratio, blur_score = compute_image_optical_stats(candidate)
 
@@ -127,6 +131,8 @@ def parse_bdd100k_json(
             FrameRecord(
                 image_id=image_id,
                 cvat_frame=int(item.get("cvat_frame", idx)),
+                width=img_w,
+                height=img_h,
                 image_path=img_path_str,
                 scene_attrs=scene_attrs,
                 annotations=annotations,

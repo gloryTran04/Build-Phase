@@ -133,8 +133,15 @@ class SpotlightQCMetaRanker:
         y, sample_weight = self._make_targets_and_weights(ground_truths)
         prior = score_analytical_prior(feature_df)
 
+        n_pos = int(y.sum())
+        n_neg = int(len(y) - n_pos)
+        effective_splits = min(n_splits, max(2, min(n_pos, n_neg)))
+        if min(n_pos, n_neg) < 2:
+            self.is_fitted = False
+            return prior
+
         oof_gbdt = np.zeros(len(feature_df), dtype=np.float64)
-        skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=self.random_state)
+        skf = StratifiedKFold(n_splits=effective_splits, shuffle=True, random_state=self.random_state)
 
         for train_idx, val_idx in skf.split(X, y):
             fold_model = self._build_estimator()

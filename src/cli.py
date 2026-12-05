@@ -18,6 +18,7 @@ from src.data.bdd100k_parser import (
     save_predictions_to_parquet,
 )
 from src.data.error_simulator import generate_synthetic_bdd100k_benchmark
+from src.data.real_coco_runner import build_real_coco_dataset_and_predictions
 from src.evaluation.metrics import build_cumulative_gain_curve, evaluate_ranking_metrics
 from src.ranker.meta_ranker import (
     SpotlightQCMetaRanker,
@@ -27,6 +28,70 @@ from src.ranker.meta_ranker import (
 )
 from src.ranker.triage_queue import build_ranked_review_queue, compute_smart_stopping_summary
 from src.signals.extractor import extract_batch_signals
+
+
+def run_real_coco_benchmark_pipeline(
+    coco_root: Path | str,
+    yolo_weights: Path | str = "yolov8n.pt",
+    error_rate: float = 0.28,
+    data_dir: Path | str | None = None,
+    output_dir: Path | str | None = None,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Run complete M13 pipeline on REAL street photos + REAL YOLOv8n (full + 2x2 SAHI) predictions."""
+    t0 = time.perf_counter()
+    config = load_config()
+    d_dir = Path(data_dir) if data_dir else PROJECT_ROOT / "data"
+    o_dir = Path(output_dir) if output_dir else PROJECT_ROOT / "outputs"
+    d_dir.mkdir(parents=True, exist_ok=True)
+    o_dir.mkdir(parents=True, exist_ok=True)
+
+    img_out_dir = d_dir / "images_subset_2k"
+    if img_out_dir.exists():
+        for old_img in img_out_dir.glob("*.jpg"):
+            old_img.unlink()
+
+    clean_frames, noisy_frames, ground_truths = build_real_coco_dataset_and_predictions(
+        coco_root=coco_root,
+        target_images_dir=img_out_dir,
+        yolo_weights=yolo_weights,
+        error_frame_rate=error_rate,
+        seed=seed,
+    )
+
+    clean_json = d_dir / "annotations_clean.json"
+    noisy_json = d_dir / "annotations_noisy_eval.json"
+    pred_parquet = d_dir / "model_predictions.parquet"
+    gt_errors_json = d_dir / "ground_truth_errors.json"
+    sample_cvat_xml = d_dir / "sample_cvat_export.xml"
+
+    save_frames_to_bdd100k_json(clean_frames, clean_json)
+    save_frames_to_bdd100k_json(noisy_frames, noisy_json)
+    save_predictions_to_parquet(noisy_frames, pred_parquet)
+    export_frames_to_cvat_xml(noisy_frames[:60], sample_cvat_xml)
+    gt_errors_json.write_text(
+        json.dumps(
+            [
+                {
+                    "image_id": gt.image_id,
+                    "has_error": gt.has_error,
+                    "has_safety_critical_error": gt.has_safety_critical_error,
+                    "injected_errors": gt.injected_errors,
+                }
+                for gt in ground_truths
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    loaded_frames = parse_bdd100k_json(
+        noisy_json,
+        images_dir=img_out_dir,
+        predictions_parquet=pred_parquet,
+    )
+    return _score_rank_and_export(loaded_frames, ground_truths, config, o_dir, seed, t0)
 
 
 def run_full_benchmark_pipeline(
@@ -86,6 +151,18 @@ def run_full_benchmark_pipeline(
         images_dir=d_dir / "images_subset_2k",
         predictions_parquet=pred_parquet,
     )
+    return _score_rank_and_export(loaded_frames, ground_truths, config, o_dir, seed, t0)
+
+
+def _score_rank_and_export(
+    loaded_frames: list[Any],
+    ground_truths: list[Any],
+    config: dict[str, Any],
+    o_dir: Path,
+    seed: int,
+    t0: float,
+) -> dict[str, Any]:
+    """Run 4-signal extraction, 5-fold OOF ranking, baseline evaluation, and artifact export."""
 
     # 3. Extract 4-signal feature matrix & pinpointed Vietnamese reasons
     feature_df, reasons_map = extract_batch_signals(loaded_frames, config)
@@ -233,16 +310,26 @@ def run_full_benchmark_pipeline(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="SpotlightQC (M13) CLI Runner")
-    parser.add_argument("--frames", type=int, default=500, help="Number of benchmark frames")
+    parser.add_argument("--frames", type=int, default=500, help="Number of benchmark frames (synthetic mode)")
     parser.add_argument("--error-rate", type=float, default=0.20, help="Fraction of frames with errors")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--real-coco", type=str, default="", help="Path to real COCO128 folder to run real photos + YOLOv8n")
+    parser.add_argument("--yolo-weights", type=str, default="yolov8n.pt", help="Path to YOLO weights")
     args = parser.parse_args()
 
-    summary = run_full_benchmark_pipeline(
-        n_frames=args.frames,
-        error_rate=args.error_rate,
-        seed=args.seed,
-    )
+    if args.real_coco:
+        summary = run_real_coco_benchmark_pipeline(
+            coco_root=args.real_coco,
+            yolo_weights=args.yolo_weights,
+            error_rate=args.error_rate if args.error_rate != 0.20 else 0.28,
+            seed=args.seed,
+        )
+    else:
+        summary = run_full_benchmark_pipeline(
+            n_frames=args.frames,
+            error_rate=args.error_rate,
+            seed=args.seed,
+        )
     print("\n=== SPOTLIGHTQC (M13) BENCHMARK COMPLETED ===")
     print(f"Frames evaluated: {summary['n_frames']} | Elapsed: {summary['elapsed_seconds']}s\n")
     df = pd.DataFrame(summary["comparison"])[

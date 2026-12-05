@@ -121,3 +121,37 @@ def test_rushed_annotation_telemetry_detection() -> None:
     feats, reasons = evaluate_scene_and_telemetry(rushed_frame, cfg, batch_median_sec_per_box=3.8)
     assert feats["tel_is_rushed"] == 1.0
     assert any(r.issue_type == "RUSHED_ANNOTATION" for r in reasons)
+
+
+def test_prelabel_human_diff_catches_deletion_and_rubber_stamp() -> None:
+    from src.signals.prelabel_diff import evaluate_prelabel_human_diff
+
+    pre_boxes = [
+        ModelPrediction(pred_id=i + 1, category="car", bbox=[60.0 * i + 10, 380, 60.0 * i + 55, 430], confidence=0.90)
+        for i in range(8)
+    ]
+    edited = FrameRecord(
+        image_id="diff1.jpg",
+        cvat_frame=1,
+        scene_attrs=SceneAttributes(annotation_time_sec=20.0),
+        annotations=[
+            BBoxAnnotation(ann_id=i + 1, category="car", bbox=[60.0 * i + 10, 380, 60.0 * i + 55, 430])
+            for i in range(1, 8)
+        ],
+    )
+    feats1, reasons1 = evaluate_prelabel_human_diff(pre_boxes, edited)
+    assert feats1["diff_deleted_high_conf"] == 1.0
+    assert any(r.issue_type == "ACCIDENTAL_DELETION" for r in reasons1)
+
+    untouched = FrameRecord(
+        image_id="diff2.jpg",
+        cvat_frame=2,
+        scene_attrs=SceneAttributes(annotation_time_sec=3.0),
+        annotations=[
+            BBoxAnnotation(ann_id=i + 1, category="car", bbox=[60.0 * i + 10, 380, 60.0 * i + 55, 430])
+            for i in range(8)
+        ],
+    )
+    feats2, reasons2 = evaluate_prelabel_human_diff(pre_boxes, untouched)
+    assert feats2["diff_rubber_stamp"] == 1.0
+    assert any(r.issue_type == "RUBBER_STAMP_SUBMISSION" for r in reasons2)

@@ -50,9 +50,10 @@ def render_spotlight_overlay(
     if frame.image_path and Path(frame.image_path).exists():
         base_img = Image.open(frame.image_path).convert("RGBA")
     else:
-        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=True) as tmp:
-            render_driving_scene_image(frame, tmp.name)
-            base_img = Image.open(tmp.name).convert("RGBA")
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_img = Path(tmp_dir) / "preview.jpg"
+            render_driving_scene_image(frame, tmp_img)
+            base_img = Image.open(tmp_img).convert("RGBA")
 
     w, h = base_img.size
     suspect_boxes = [r for r in result.reasons if r.bbox_hint is not None]
@@ -111,9 +112,13 @@ def render_spotlight_overlay(
             draw.rectangle([x1 - 2, y1 - 2, x2 + 2, y2 + 2], outline=rgba, width=4)
             badge = f"[!{idx}] {sr.issue_type}: #{sr.annotation_id or '?'}"
 
-        bw = max(80, len(badge) * 7 + 10)
-        by2 = min(float(h), y2 + 19.0)
-        draw.rectangle([x1, y2 + 2, x1 + bw, by2], fill=(rgb[0], rgb[1], rgb[2], 235))
-        draw.text((x1 + 5, y2 + 4), badge, fill=(15, 15, 20, 255))
+        bw = max(80.0, len(badge) * 7.0 + 10.0)
+        bx1 = max(0.0, min(float(w) - bw, x1))
+        bx2 = min(float(w), bx1 + bw)
+        by1 = min(float(h) - 18.0, y2 + 2.0)
+        by1 = max(0.0, by1)
+        by2 = min(float(h), by1 + 17.0)
+        draw.rectangle([bx1, by1, bx2, by2], fill=(rgb[0], rgb[1], rgb[2], 235))
+        draw.text((bx1 + 5.0, by1 + 2.0), badge, fill=(15, 15, 20, 255))
 
     return Image.alpha_composite(base_img, overlay).convert("RGB")
