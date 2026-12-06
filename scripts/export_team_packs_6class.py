@@ -78,17 +78,17 @@ def _build_6class_config(base_cfg: dict) -> dict:
 
 
 def _filter_and_preclean_frames(frames: list[FrameRecord]) -> tuple[list[FrameRecord], dict[str, int]]:
-    stats = {"dropped_rare_anns": 0, "auto_removed_exact_dups": 0, "dropped_rare_preds": 0}
+    stats = {"dropped_rare_anns": 0, "dropped_rare_preds": 0}
     out: list[FrameRecord] = []
 
     for fr in frames:
-        # 1. Keep only the 6 original BDD100K classes (no renaming)
-        kept_raw_anns: list[BBoxAnnotation] = []
+        # 1. Keep 100% original BDD100K boxes for the 6 classes (no edits, no auto-deletes)
+        kept_anns: list[BBoxAnnotation] = []
         for a in fr.annotations:
             if a.category not in KEEP_SET_6:
                 stats["dropped_rare_anns"] += 1
                 continue
-            kept_raw_anns.append(
+            kept_anns.append(
                 BBoxAnnotation(
                     ann_id=a.ann_id,
                     category=a.category,
@@ -98,19 +98,7 @@ def _filter_and_preclean_frames(frames: list[FrameRecord]) -> tuple[list[FrameRe
                 )
             )
 
-        # 2. AI-assisted auto-clean: remove exact same-class duplicates (IoU >= 0.85)
-        kept_anns: list[BBoxAnnotation] = []
-        for cand in kept_raw_anns:
-            is_exact_dup = any(
-                cur.category == cand.category and compute_iou(cur.bbox, cand.bbox) >= 0.85
-                for cur in kept_anns
-            )
-            if is_exact_dup:
-                stats["auto_removed_exact_dups"] += 1
-            else:
-                kept_anns.append(cand)
-
-        # 3. Filter predictions to the same 6 classes
+        # 2. Filter predictions to the same 6 classes
         kept_preds: list[ModelPrediction] = []
         for p in fr.predictions:
             if p.category not in KEEP_SET_6:
@@ -162,49 +150,22 @@ def main() -> None:
     gt_path = data_dir / "ground_truth_errors.json"
 
     raw_frames = parse_bdd100k_json(
-        data_dir / "annotations_noisy_eval.json",
+        data_dir / "annotations_clean.json",
         images_dir=img_dir,
         predictions_parquet=pred_path,
     )
     frames6, clean_stats = _filter_and_preclean_frames(raw_frames)
-    print("Pre-clean 6-class stats:", clean_stats)
+    print("Original BDD100K 6-class filter stats:", clean_stats)
 
-    # Filter ground truths to the 6 original BDD100K classes
-    gt_raw = json.loads(gt_path.read_text(encoding="utf-8"))
-    gts6: list[ErrorGroundTruth] = []
-    for item in gt_raw:
-        errs = [
-            dict(e)
-            for e in item.get("injected_errors", [])
-            if (e.get("category") is None or e.get("category") in KEEP_SET_6)
-        ]
-        gts6.append(
-            ErrorGroundTruth(
-                image_id=item["image_id"],
-                has_error=len(errs) > 0,
-                has_safety_critical_error=any(
-                    e.get("category") == "pedestrian" for e in errs
-                ),
-                injected_errors=errs,
-            )
-        )
-
-    # Extract 6-class signals & 5-fold OOF scores
+    # Extract 6-class signals & score using saved Pure-Vision Meta-Ranker (no simulated GT needed)
     feat_df, reasons_map = extract_batch_signals(frames6, cfg6)
-    ranker = SpotlightQCMetaRanker(random_state=42)
-    oof_scores = ranker.fit_predict_oof(feat_df, gts6, n_splits=5)
-
-    # Pure-vision OOF check
+    ranker_path = REPO / "outputs" / "ranker_model.joblib"
+    ranker = SpotlightQCMetaRanker.load(ranker_path) if ranker_path.exists() else SpotlightQCMetaRanker(random_state=42)
     df_vis = feat_df.copy()
     for col in df_vis.columns:
         if col.startswith("tel_"):
             df_vis[col] = 0.0
-    oof_vis = ranker.fit_predict_oof(df_vis, gts6, n_splits=5)
-
-    eval_tel = evaluate_ranking_metrics(oof_scores, frames6, gts6, cfg6, method_name="6-Class SpotlightQC (With-Telemetry)")
-    eval_vis = evaluate_ranking_metrics(oof_vis, frames6, gts6, cfg6, method_name="6-Class SpotlightQC (Pure-Vision CVAT)")
-    print("6-Class With-Telemetry:", json.dumps(eval_tel, indent=2))
-    print("6-Class Pure-Vision:", json.dumps(eval_vis, indent=2))
+    oof_vis = ranker.predict_scores(df_vis) if ranker.is_fitted else np.zeros(len(frames6))
 
     # Build full ranked queue (sorted highest risk -> lowest risk)
     queue = build_ranked_review_queue(frames6, feat_df, reasons_map, oof_vis, cfg6)
@@ -227,11 +188,10 @@ def main() -> None:
     df_pq = df_pq[df_pq["category"].isin(KEEP_SET_6)].copy()
 
     manifest: dict[str, object] = {
+        "source": "annotations_clean.json (original BDD100K val subset, zero simulated errors)",
         "classes": CLASSES_6,
         "dropped_classes": DROPPED_4,
         "preclean_stats": clean_stats,
-        "metrics_with_telemetry": eval_tel,
-        "metrics_pure_vision_cvat": eval_vis,
         "members": [],
     }
 
@@ -308,9 +268,10 @@ def main() -> None:
         )
 
         guide = (
-            f"# Gói Duyệt Nhãn `{m_name}` (400 ảnh BDD100K — 6 Class Gốc Quan Trọng)\n\n"
-            f"- **6 Class giữ nguyên tên gốc BDD100K:** `car`, `traffic sign`, `traffic light`, `pedestrian`, `truck`, `bus`\n"
-            f"- **Đã xử lý tự động:** Xóa 4 class hiếm (`train`, `motorcycle`, `rider`, `bicycle`), xóa sẵn box trùng lặp `IoU >= 0.85`.\n\n"
+            f"# Gói Duyệt Nhãn `{m_name}` (400 ảnh BDD100K Gốc — 6 Class)\n\n"
+            f"- **Nguồn dữ liệu:** Bộ nhãn gốc `BDD100K` nguyên bản (chưa tiêm lỗi giả lập).\n"
+            f"- **6 Class giữ nguyên:** `car`, `traffic sign`, `traffic light`, `pedestrian`, `truck`, `bus`\n"
+            f"- **Đã lọc bỏ:** 4 lớp hiếm (`train`, `motorcycle`, `rider`, `bicycle`), giữ nguyên 100% tọa độ các box còn lại.\n\n"
             f"## Cách 1: Kéo lên CVAT để duyệt & sửa trực tiếp\n"
             f"1. Mở CVAT (`http://localhost:8080`) -> **Create Task**.\n"
             f"2. Tạo 6 label: `car`, `traffic sign`, `traffic light`, `pedestrian`, `truck`, `bus` (mỗi label thêm checkbox `occluded`, `truncated`).\n"

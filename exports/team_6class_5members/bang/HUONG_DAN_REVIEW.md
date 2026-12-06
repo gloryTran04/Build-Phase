@@ -1,7 +1,8 @@
-# Gói Duyệt Nhãn `bang` (400 ảnh BDD100K — 6 Class Gốc Quan Trọng)
+# Gói Duyệt Nhãn `bang` (400 ảnh BDD100K Gốc — 6 Class)
 
-- **6 Class giữ nguyên tên gốc BDD100K:** `car`, `traffic sign`, `traffic light`, `pedestrian`, `truck`, `bus`
-- **Đã xử lý tự động:** Xóa 4 class hiếm (`train`, `motorcycle`, `rider`, `bicycle`), xóa sẵn box trùng lặp `IoU >= 0.85`.
+- **Nguồn dữ liệu:** Bộ nhãn gốc `BDD100K` nguyên bản (chưa tiêm lỗi giả lập).
+- **6 Class giữ nguyên:** `car`, `traffic sign`, `traffic light`, `pedestrian`, `truck`, `bus`
+- **Đã lọc bỏ:** 4 lớp hiếm (`train`, `motorcycle`, `rider`, `bicycle`), giữ nguyên 100% tọa độ các box còn lại.
 
 ## Cách 1: Kéo lên CVAT để duyệt & sửa trực tiếp
 1. Mở CVAT (`http://localhost:8080`) -> **Create Task**.
