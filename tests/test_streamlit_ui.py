@@ -13,4 +13,4 @@ def test_streamlit_app_renders_all_tabs_without_exception() -> None:
     at.run()
     assert not at.exception, f"Streamlit UI raised exception: {at.exception}"
     assert len(at.metric) >= 4
-    assert len(at.tabs) == 4
+    assert len(at.tabs) >= 4

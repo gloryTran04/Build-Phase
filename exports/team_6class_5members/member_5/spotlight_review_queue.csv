@@ -1,0 +1,401 @@
+﻿thu_tu_uu_tien,cvat_frame_id,image_id,risk_score,priority_tier,so_box_6class,so_canh_bao,chi_tiet_loi
+1,0,ba5c4fbb-6815f84b.jpg,91.1,CRITICAL,9,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.99 vs t_c=0.76) | [BOUNDARY_MISMATCH] [CCCL] Box #93887 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.30, ContainmentGap=0.39) | [OCCLUSION_CONFLICT] Box #93889 ('car') bị che khuất 53% bởi 2 box (chính: Box #93890) nhưng đang để cờ occluded = False"
+2,1,c5f99fea-d9ccc213.jpg,87.6,CRITICAL,5,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.88 vs t_c=0.76) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 8.0s cho 5 vật thể (1.6s/box)"
+3,2,c5b166fd-3156e611.jpg,85.8,CRITICAL,2,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.97 vs t_c=0.76) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.85 vs t_c=0.76)"
+4,3,b47262a4-3c664e48.jpg,84.7,CRITICAL,15,3,"[CLASS_CONFUSION] [CCCL] Box #29250 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.80, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.67 vs t_c=0.67) | [OCCLUSION_CONFLICT] Box #29238 ('car') bị che khuất 84% bởi Box #29243 nhưng đang để cờ occluded = False"
+5,4,b4235ab3-b305d3e9.jpg,82.2,CRITICAL,11,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.80 vs t_c=0.67) | [BOUNDARY_MISMATCH] Box #25654 ('traffic sign') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.30) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 10.8s cho 11 vật thể (1.0s/box)"
+6,5,be0fdf82-972594ce.jpg,80.7,CRITICAL,23,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.83 vs t_c=0.67) | [CLASS_CONFUSION] [CCCL] Box #135318 gán 'truck' nhưng nghi nhầm với 'bus' (Cleanlab margin=0.91, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 32.1s cho 23 vật thể (1.4s/box)"
+7,6,b99c5931-4e76f057.jpg,79.7,CRITICAL,6,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.94 vs t_c=0.76)"
+8,7,ba112f29-be7a8dfc.jpg,78.4,CRITICAL,22,3,"[BOUNDARY_MISMATCH] [CCCL] Box #91140 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.34, ContainmentGap=0.60) | [TRUNCATION_CONFLICT] Box #91140 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False | [PERSPECTIVE_OUTLIER] Box #91120 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.7)"
+9,8,c13829a7-761a16ef.jpg,77.8,CRITICAL,8,3,"[CLASS_CONFUSION] [CCCL] Box #171341 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.82, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #171343 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.87, đồng thuận=100%) | [TRUNCATION_CONFLICT] Box #171340 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+10,9,c5a4ccc0-2bc61efc.jpg,77.0,CRITICAL,22,2,"[BOUNDARY_MISMATCH] [CCCL] Box #223313 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.53, ContainmentGap=0.39) | [BOUNDARY_MISMATCH] [CCCL] Box #223311 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.63, ContainmentGap=0.37)"
+11,10,b242f6b2-eaa39345.jpg,76.4,CRITICAL,11,3,"[CLASS_CONFUSION] [CCCL] Box #5485 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.94, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.76 vs t_c=0.76) | [PERSPECTIVE_OUTLIER] Box #5485 ('traffic light') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.5)"
+12,11,b44ee0ec-a0786e4c.jpg,75.9,CRITICAL,8,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.78 vs t_c=0.64) | [BOUNDARY_MISMATCH] [CCCL] Box #27357 ('traffic light') nghi vẽ rộng dư mép (loose) (IoU=0.51, ContainmentGap=0.49) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 13.9s cho 8 vật thể (1.7s/box)"
+13,12,c5843165-79210a52.jpg,75.3,CRITICAL,19,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.88 vs t_c=0.76) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 28.3s cho 19 vật thể (1.5s/box)"
+14,13,b555a636-270a146b.jpg,74.7,CRITICAL,17,2,"[CLASS_CONFUSION] [CCCL] Box #40483 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.90, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 29.0s cho 17 vật thể (1.7s/box)"
+15,14,c91a84db-f40ee6d0.jpg,73.7,CRITICAL,4,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.96 vs t_c=0.76)"
+16,15,b9bafa5a-4b999671.jpg,73.1,CRITICAL,7,2,"[CLASS_CONFUSION] [CCCL] Box #87371 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.64, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 11.5s cho 7 vật thể (1.6s/box)"
+17,16,b3b64b42-403091d9.jpg,72.7,CRITICAL,24,2,"[CLASS_CONFUSION] [CCCL] Box #21510 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.75, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+18,17,b99f7c8d-b97ed7dc.jpg,72.1,CRITICAL,43,4,"[CLASS_CONFUSION] [CCCL] Box #86777 gán 'pedestrian' nhưng nghi nhầm với 'car' (Cleanlab margin=0.84, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #86779 gán 'traffic light' nhưng nghi nhầm với 'pedestrian' (Cleanlab margin=0.84, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #86794 gán 'car' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.73, đồng thuận=100%) | [PERSPECTIVE_OUTLIER] Box #86777 ('pedestrian') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=1.79, |z|=6.8)"
+19,18,c12dc478-0d43272d.jpg,71.5,HIGH,4,1,"[CLASS_CONFUSION] [CCCL] Box #170716 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.80, đồng thuận=100%)"
+20,19,c90bf06d-5782a8fb.jpg,70.9,HIGH,17,2,"[CLASS_CONFUSION] [CCCL] Box #261903 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.77, đồng thuận=100%) | [BOUNDARY_MISMATCH] [CCCL] Box #261901 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.42, ContainmentGap=0.58)"
+21,20,b3a969fe-5181b89f.jpg,70.5,HIGH,33,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.75 vs t_c=0.67) | [OCCLUSION_CONFLICT] Box #21200 ('car') bị che khuất 67% bởi Box #21219 nhưng đang để cờ occluded = False | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 47.9s cho 33 vật thể (1.5s/box)"
+22,21,b7636303-2036ba2d.jpg,69.9,HIGH,15,2,"[CLASS_CONFUSION] [CCCL] Box #63929 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.63, đồng thuận=100%) | [OCCLUSION_CONFLICT] Box #63934 ('car') bị che khuất 76% bởi 2 box (chính: Box #63935) nhưng đang để cờ occluded = False"
+23,22,c2ccdd66-8cf38323.jpg,69.5,HIGH,17,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 27.4s cho 17 vật thể (1.6s/box)
+24,23,bffc4ac6-583caa9e.jpg,69.1,HIGH,13,4,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.74 vs t_c=0.67) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.67 vs t_c=0.59) | [CLASS_CONFUSION] [CCCL] Box #156894 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.87, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 13.7s cho 13 vật thể (1.1s/box)"
+25,24,bf4af26f-44beba25.jpg,68.3,HIGH,24,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 32.7s cho 24 vật thể (1.4s/box)
+26,25,c009571d-dec7e775.jpg,68.2,HIGH,15,5,"[CLASS_CONFUSION] [CCCL] Box #157667 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.82, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #157675 gán 'car' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.89, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.68 vs t_c=0.67) | [OCCLUSION_CONFLICT] Box #157669 ('pedestrian') bị che khuất 94% bởi 2 box (chính: Box #157670) nhưng đang để cờ occluded = False | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 19.7s cho 15 vật thể (1.3s/box)"
+27,26,b6270d75-6999f310.jpg,67.5,HIGH,3,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.91 vs t_c=0.67) | [GHOST_BOX] [CCCL] Box #50365 ('car') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+28,27,b29511e5-0e7c7013.jpg,67.0,HIGH,16,1,"[CLASS_CONFUSION] [CCCL] Box #10334 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.90, đồng thuận=100%)"
+29,28,b77e197d-572d6c7b.jpg,66.6,HIGH,15,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 21.0s cho 15 vật thể (1.4s/box)
+30,29,c748c1a1-2f810acf.jpg,66.1,HIGH,31,3,"[CLASS_CONFUSION] [CCCL] Box #242385 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.88, đồng thuận=100%) | [BOUNDARY_MISMATCH] [CCCL] Box #242387 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.45, ContainmentGap=0.55) | [OCCLUSION_CONFLICT] Box #242386 ('car') bị che khuất 100% bởi Box #242387 nhưng đang để cờ occluded = False"
+31,30,c2b79a27-6c31cf15.jpg,65.9,HIGH,15,4,"[CLASS_CONFUSION] [CCCL] Box #188766 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.72, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.70 vs t_c=0.67) | [BOUNDARY_MISMATCH] [CCCL] Box #188765 ('traffic sign') nghi cắt hẹp thiếu thân (tight) (IoU=0.59, ContainmentGap=0.38) | [TRUNCATION_CONFLICT] Box #188773 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+32,31,c54a2f90-4762b269.jpg,65.5,HIGH,28,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.91 vs t_c=0.76) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.75 vs t_c=0.76)"
+33,32,b585f637-93030b36.jpg,65.2,HIGH,24,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 31.7s cho 24 vật thể (1.3s/box)
+34,33,c96e6559-2b1401da.jpg,65.0,HIGH,11,4,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.81 vs t_c=0.67) | [CLASS_CONFUSION] [CCCL] Box #267544 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.58, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.70 vs t_c=0.76) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 12.8s cho 11 vật thể (1.2s/box)"
+35,34,b61f19ba-2f34ba9f.jpg,64.9,HIGH,32,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng bên phải (đồng thuận 100%, conf=0.84 vs t_c=0.59) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.67 vs t_c=0.64)"
+36,35,bf1af4ce-dcf62242.jpg,64.6,HIGH,25,1,"[BOUNDARY_MISMATCH] [CCCL] Box #147637 ('pedestrian') nghi vẽ rộng dư mép (loose) (IoU=0.50, ContainmentGap=0.48)"
+37,36,c5a4ccc0-87c6df6e.jpg,64.3,HIGH,38,3,"[CLASS_CONFUSION] [CCCL] Box #223357 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.86, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #223354 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.59, đồng thuận=100%) | [TRUNCATION_CONFLICT] Box #223333 ('traffic light') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+38,37,c4e8705f-39bf4a26.jpg,63.8,HIGH,13,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.97 vs t_c=0.76)"
+39,38,b73de6c1-907ea814.jpg,63.2,HIGH,10,3,"[BOUNDARY_MISMATCH] [CCCL] Box #61700 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.50, ContainmentGap=0.50) | [OCCLUSION_CONFLICT] Box #61701 ('car') bị che khuất 100% bởi Box #61700 nhưng đang để cờ occluded = False | [PERSPECTIVE_OUTLIER] Box #61700 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.01, |z|=3.8)"
+40,39,b737b268-3e81c0e9.jpg,62.5,HIGH,19,2,"[CLASS_CONFUSION] [CCCL] Box #61453 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.74, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 16.1s cho 19 vật thể (0.8s/box)"
+41,40,c28b60fb-a5e9b955.jpg,62.0,HIGH,38,2,"[CLASS_CONFUSION] [CCCL] Box #187342 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.85, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 41.2s cho 38 vật thể (1.1s/box)"
+42,41,c80cf60a-8bb33a63.jpg,61.7,HIGH,17,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 15.7s cho 17 vật thể (0.9s/box)
+43,42,b386d34e-a6a9ea07.jpg,61.4,HIGH,10,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 12.4s cho 10 vật thể (1.2s/box)
+44,43,c56ad92a-ef30489c.jpg,60.6,HIGH,22,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.94 vs t_c=0.76) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.92 vs t_c=0.76) | [TRUNCATION_CONFLICT] Box #220090 ('truck') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+45,44,c8333fbd-e2650427.jpg,60.5,HIGH,17,1,"[BOUNDARY_MISMATCH] [CCCL] Box #252511 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.61, ContainmentGap=0.39)"
+46,45,c8c97803-8f294a3f.jpg,60.0,HIGH,18,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.69 vs t_c=0.64) | [CLASS_CONFUSION] [CCCL] Box #259258 gán 'truck' nhưng nghi nhầm với 'bus' (Cleanlab margin=0.57, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+47,46,c74c11fc-1f6d4cb3.jpg,59.6,HIGH,9,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 16.4s cho 9 vật thể (1.8s/box)
+48,47,bd3bd3ab-79f6d287.jpg,59.2,HIGH,20,2,"[OCCLUSION_CONFLICT] Box #126094 ('pedestrian') bị che khuất 90% bởi Box #126099 nhưng đang để cờ occluded = False | [BOUNDARY_MISMATCH] [CCCL] Box #126101 ('traffic sign') nghi cắt hẹp thiếu thân (tight) (IoU=0.58, ContainmentGap=0.42)"
+49,48,c4d58b70-d6d1bc1b.jpg,59.0,HIGH,23,3,"[CLASS_CONFUSION] [CCCL] Box #213088 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.58, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #213097 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.39, đồng thuận=100%) | [OCCLUSION_CONFLICT] Box #213091 ('pedestrian') bị che khuất 81% bởi Box #213093 nhưng đang để cờ occluded = False"
+50,49,b53f23c3-3d2cea8b.jpg,58.7,HIGH,20,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.65 vs t_c=0.67) | [OCCLUSION_CONFLICT] Box #38882 ('car') bị che khuất 56% bởi Box #38886 nhưng đang để cờ occluded = False | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 25.1s cho 20 vật thể (1.3s/box)"
+51,50,b258a38b-0126cc8c.jpg,58.6,HIGH,11,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.81 vs t_c=0.67) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.81 vs t_c=0.67)"
+52,51,b5046f1e-7b9d98d0.jpg,58.3,HIGH,22,2,"[CLASS_CONFUSION] [CCCL] Box #36590 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.68, đồng thuận=100%) | [TRUNCATION_CONFLICT] Box #36594 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+53,52,bb7696a2-4c117c92.jpg,57.8,HIGH,33,4,"[CLASS_CONFUSION] [CCCL] Box #104976 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.50, đồng thuận=100%) | [OCCLUSION_CONFLICT] Box #104996 ('car') bị che khuất 100% bởi Box #104997 nhưng đang để cờ occluded = False | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 34.7s cho 33 vật thể (1.1s/box) | [PERSPECTIVE_OUTLIER] Box #104976 ('traffic light') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.93, |z|=3.6)"
+54,53,b4715825-7c265849.jpg,57.5,HIGH,8,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 11.7s cho 8 vật thể (1.5s/box)
+55,54,b1cac6a7-04e33135.jpg,56.8,HIGH,15,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.94 vs t_c=0.76)"
+56,55,b685cf4e-e1378204.jpg,56.5,HIGH,18,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.73 vs t_c=0.76)"
+57,56,b6f2176b-fcca7545.jpg,56.1,HIGH,28,3,"[CLASS_CONFUSION] [CCCL] Box #58106 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.32, đồng thuận=67%) | [OCCLUSION_CONFLICT] Box #58120 ('pedestrian') bị che khuất 75% bởi Box #58125 nhưng đang để cờ occluded = False | [PERSPECTIVE_OUTLIER] Box #58127 ('bus') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=278px, joint_z=4.0)"
+58,57,c8418e1b-5d58f814.jpg,55.7,HIGH,11,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.68 vs t_c=0.76)"
+59,58,c9768773-d9cf584c.jpg,55.5,HIGH,9,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.74 vs t_c=0.67) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+60,59,be651ed5-02659bee.jpg,55.1,HIGH,10,2,"[BOUNDARY_MISMATCH] [CCCL] Box #139325 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.61, ContainmentGap=0.39) | [PERSPECTIVE_OUTLIER] Box #139326 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.18, |z|=4.1)"
+61,60,c8c0c00c-39ef4894.jpg,54.5,HIGH,21,3,"[CLASS_CONFUSION] [CCCL] Box #258694 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.60, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #258705 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.39, đồng thuận=100%) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.71 vs t_c=0.76)"
+62,61,bb7792f1-e7ef3677.jpg,54.4,HIGH,23,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng giữa đường (đồng thuận 100%, conf=0.72 vs t_c=0.64) | [OCCLUSION_CONFLICT] Box #105229 ('pedestrian') bị che khuất 91% bởi 3 box (chính: Box #105232) nhưng đang để cờ occluded = False | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 23.1s cho 23 vật thể (1.0s/box)"
+63,62,c65628b7-b1f37776.jpg,54.2,HIGH,21,4,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.76 vs t_c=0.67) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.86 vs t_c=0.76) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.62 vs t_c=0.67) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 22.6s cho 21 vật thể (1.1s/box)"
+64,63,b84dbc8e-94bbc315.jpg,53.8,HIGH,13,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 18.8s cho 13 vật thể (1.4s/box)
+65,64,b3c3f8ef-8f40dc74.jpg,53.0,HIGH,5,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.68 vs t_c=0.67) | [OCCLUSION_CONFLICT] Box #22038 ('car') bị che khuất 85% bởi Box #22036 nhưng đang để cờ occluded = False"
+66,65,b5465c6e-c4d582f4.jpg,52.7,HIGH,19,1,[TRUNCATION_CONFLICT] Box #39380 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False
+67,66,ba4432a9-3956a266.jpg,52.0,HIGH,15,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.80 vs t_c=0.64) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.59 vs t_c=0.59)"
+68,67,bb78fe06-3994d745.jpg,51.8,HIGH,16,1,"[CLASS_CONFUSION] [CCCL] Box #105325 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.87, đồng thuận=100%)"
+69,68,c0200910-e470c541.jpg,51.3,HIGH,4,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+70,69,b8781f69-81bcdb6a.jpg,50.4,HIGH,18,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.83 vs t_c=0.67) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.71 vs t_c=0.64) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.67 vs t_c=0.67)"
+71,70,bd812175-fc557aa4.jpg,49.9,HIGH,8,2,"[PERSPECTIVE_OUTLIER] Box #129098 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.40, |z|=5.7) | [PERSPECTIVE_OUTLIER] Box #129099 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.50, |z|=4.7)"
+72,71,b5046f1e-fa3ac127.jpg,49.5,HIGH,22,1,"[HIGH_COMPLEXITY_SCENE] Ảnh độ khó cao (daytime, undefined, 22 box) — nên kiểm tra lướt nhanh"
+73,72,c94d8213-1f593522.jpg,49.3,HIGH,11,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.82 vs t_c=0.67) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 15.8s cho 11 vật thể (1.4s/box)"
+74,73,c7b32a0d-ffed4ed6.jpg,49.2,HIGH,7,1,"[BOUNDARY_MISMATCH] [CCCL] Box #247403 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.20, ContainmentGap=0.44)"
+75,74,bc328c1f-28b41b8d.jpg,48.8,HIGH,24,1,"[CLASS_CONFUSION] [CCCL] Box #114748 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.92, đồng thuận=67%)"
+76,75,ba479cb3-a99a833a.jpg,48.6,HIGH,23,1,"[CLASS_CONFUSION] [CCCL] Box #93003 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.59, đồng thuận=100%)"
+77,76,b9ca94a2-df527b5a.jpg,48.2,HIGH,29,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.67 vs t_c=0.67) | [BOUNDARY_MISMATCH] [CCCL] Box #88015 ('pedestrian') nghi vẽ rộng dư mép (loose) (IoU=0.61, ContainmentGap=0.39)"
+78,77,c0de9100-1b2704ac.jpg,48.1,HIGH,27,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 37.2s cho 27 vật thể (1.4s/box)
+79,78,bc64dc6f-3693a933.jpg,48.0,HIGH,24,1,[OCCLUSION_CONFLICT] Box #116289 ('car') bị che khuất 71% bởi 2 box (chính: Box #116287) nhưng đang để cờ occluded = False
+80,79,c346c42b-748697b5.jpg,47.9,MEDIUM,24,2,"[CLASS_CONFUSION] [CCCL] Box #195633 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.40, đồng thuận=67%) | [PERSPECTIVE_OUTLIER] Box #195644 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.23, |z|=4.2)"
+81,80,b44b6eff-dda9780d.jpg,47.4,MEDIUM,35,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.69 vs t_c=0.59) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 47.6s cho 35 vật thể (1.4s/box) | [PERSPECTIVE_OUTLIER] Box #27252 ('pedestrian') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.6)"
+82,81,ba908c74-4e0a63ae.jpg,47.0,MEDIUM,34,4,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.69 vs t_c=0.64) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.62 vs t_c=0.64) | [PERSPECTIVE_OUTLIER] Box #95610 ('truck') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=256px, joint_z=3.9) | [PERSPECTIVE_OUTLIER] Box #95611 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=249px, joint_z=3.8)"
+83,82,b3841888-101ea0f3.jpg,46.8,MEDIUM,17,1,"[CLASS_CONFUSION] [CCCL] Box #18976 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.86, đồng thuận=100%)"
+84,83,bdcda664-848e5b1e.jpg,46.7,MEDIUM,18,3,[BOUNDARY_MISMATCH] Box #132585 ('car') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.22) | [BOUNDARY_MISMATCH] Box #132586 ('car') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.31) | [TRUNCATION_CONFLICT] Box #132587 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False
+85,84,b291cfd6-a6275049.jpg,46.4,MEDIUM,28,2,"[CLASS_CONFUSION] [CCCL] Box #9971 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.71, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #9997 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.95, đồng thuận=100%)"
+86,85,c65628b7-8260b5b1.jpg,46.1,MEDIUM,19,1,[BOUNDARY_MISMATCH] Box #231295 ('car') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.30)
+87,86,c72c701f-82bf3c37.jpg,45.9,MEDIUM,34,1,"[CLASS_CONFUSION] [CCCL] Box #241292 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.90, đồng thuận=100%)"
+88,87,c390eca8-8beac58f.jpg,45.7,MEDIUM,22,3,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.85 vs t_c=0.67) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.65 vs t_c=0.67) | [PERSPECTIVE_OUTLIER] Box #198782 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.43, |z|=5.4)"
+89,88,c93f8df2-9f9687f1.jpg,45.5,MEDIUM,10,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.80 vs t_c=0.59) | [CLASS_CONFUSION] [CCCL] Box #264909 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.51, đồng thuận=100%)"
+90,89,c036f281-a0c90e9a.jpg,45.1,MEDIUM,29,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.74 vs t_c=0.59)"
+91,90,b87ca2c5-47ae44e3.jpg,44.7,MEDIUM,39,4,"[CLASS_CONFUSION] [CCCL] Box #75567 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.75, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #75569 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.36, đồng thuận=100%) | [OCCLUSION_CONFLICT] Box #75560 ('pedestrian') bị che khuất 67% bởi Box #75574 nhưng đang để cờ occluded = False | [OCCLUSION_CONFLICT] Box #75562 ('pedestrian') bị che khuất 45% bởi Box #75574 nhưng đang để cờ occluded = False"
+92,91,c11a0015-fc7c0b35.jpg,44.3,MEDIUM,13,2,"[CLASS_CONFUSION] [CCCL] Box #169820 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.57, đồng thuận=100%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 11.3s cho 13 vật thể (0.9s/box)"
+93,92,c0da08cc-444b48f0.jpg,44.1,MEDIUM,10,1,[OCCLUSION_CONFLICT] Box #166720 ('car') bị che khuất 66% bởi Box #166721 nhưng đang để cờ occluded = False
+94,93,bf24495d-c9787981.jpg,43.7,MEDIUM,18,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.78 vs t_c=0.64) | [PERSPECTIVE_OUTLIER] Box #148330 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.6)"
+95,94,bb7fcbb9-cef5777d.jpg,43.5,MEDIUM,9,5,"[PERSPECTIVE_OUTLIER] Box #105469 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=60px, joint_z=6.4) | [PERSPECTIVE_OUTLIER] Box #105471 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=111px, joint_z=6.2) | [PERSPECTIVE_OUTLIER] Box #105472 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=161px, joint_z=5.9) | [PERSPECTIVE_OUTLIER] Box #105474 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=42px, joint_z=6.2) | [TRUNCATION_CONFLICT] Box #105470 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+96,95,c675081b-c71e159b.jpg,43.4,MEDIUM,9,2,"[CLASS_CONFUSION] [CCCL] Box #233061 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.77, đồng thuận=100%) | [CLASS_CONFUSION] [CCCL] Box #233064 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.63, đồng thuận=100%)"
+97,96,b310be3f-c5d5e18c.jpg,43.1,MEDIUM,11,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng giữa đường (đồng thuận 100%, conf=0.70 vs t_c=0.64) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+98,97,b1d22449-15fb948f.jpg,42.6,MEDIUM,15,1,"[CLASS_CONFUSION] [CCCL] Box #863 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.72, đồng thuận=100%)"
+99,98,c889c950-1bafea05.jpg,42.2,MEDIUM,18,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+100,99,c31aa969-9a2a8c52.jpg,41.6,MEDIUM,25,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 37.2s cho 25 vật thể (1.5s/box)
+101,100,be18edca-1dac55eb.jpg,41.5,MEDIUM,19,3,"[BOUNDARY_MISMATCH] [CCCL] Box #135623 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.27, ContainmentGap=0.40) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 25.3s cho 19 vật thể (1.3s/box) | [PERSPECTIVE_OUTLIER] Box #135619 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.54, |z|=4.3)"
+102,101,c239ab3d-61c3912f.jpg,41.0,MEDIUM,19,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.63 vs t_c=0.64) | [BOUNDARY_MISMATCH] [CCCL] Box #184545 ('pedestrian') nghi vẽ rộng dư mép (loose) (IoU=0.48, ContainmentGap=0.52)"
+103,102,bd5d35a0-1357b0da.jpg,40.8,MEDIUM,6,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.77 vs t_c=0.67)"
+104,103,c328b7ab-8bb33358.jpg,40.6,MEDIUM,27,1,"[CLASS_CONFUSION] [CCCL] Box #194311 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.54, đồng thuận=100%)"
+105,104,bc97328c-1869fa3c.jpg,40.4,MEDIUM,31,2,"[CLASS_CONFUSION] [CCCL] Box #118680 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.43, đồng thuận=67%) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 31.4s cho 31 vật thể (1.0s/box)"
+106,105,b953efc6-455bdde1.jpg,40.2,MEDIUM,19,1,[OCCLUSION_CONFLICT] Box #84099 ('car') bị che khuất 63% bởi Box #84097 nhưng đang để cờ occluded = False
+107,106,bbaf1cf2-5c7315e0.jpg,39.9,MEDIUM,41,1,"[CLASS_CONFUSION] [CCCL] Box #108079 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.90, đồng thuận=100%)"
+108,107,b9c9d815-3f9d9a8a.jpg,39.7,MEDIUM,28,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.67) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 28.6s cho 28 vật thể (1.0s/box)"
+109,108,bd0829be-0bb0f1cb.jpg,39.4,MEDIUM,11,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.79 vs t_c=0.59) | [CLASS_CONFUSION] [CCCL] Box #124004 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.70, đồng thuận=100%)"
+110,109,babf991d-a86f60ab.jpg,39.2,MEDIUM,11,1,"[CLASS_CONFUSION] [CCCL] Box #97562 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.56, đồng thuận=100%)"
+111,110,ca551156-5999d6d4.jpg,39.1,MEDIUM,19,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.71 vs t_c=0.64) | [RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 27.7s cho 19 vật thể (1.5s/box)"
+112,111,c0de0a97-69386814.jpg,38.8,MEDIUM,18,1,"[PERSPECTIVE_OUTLIER] Box #167192 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.64, |z|=3.5)"
+113,112,be42e5e6-73d1f920.jpg,38.5,MEDIUM,21,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.74 vs t_c=0.67)"
+114,113,bb425c3f-4e35dc9d.jpg,38.2,MEDIUM,28,1,"[DUPLICATE_BOX] Nghi vẽ đúp Box #103117 trùng với Box #103116 ('car', lồng nhau IoA = 0.93, IoU = 0.71)"
+115,114,c59500f0-f26be735.jpg,38.1,MEDIUM,29,3,"[CLASS_CONFUSION] [CCCL] Box #222636 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.61, đồng thuận=100%) | [PERSPECTIVE_OUTLIER] Box #222616 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.7) | [PERSPECTIVE_OUTLIER] Box #222617 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.7)"
+116,115,c262c510-15478ba1.jpg,38.0,MEDIUM,19,1,"[HIGH_COMPLEXITY_SCENE] Ảnh độ khó cao (daytime, rainy, 19 box) — nên kiểm tra lướt nhanh"
+117,116,b35cfd7c-33d93645.jpg,37.8,MEDIUM,8,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.71 vs t_c=0.67)"
+118,117,c6424a42-272aa782.jpg,37.5,MEDIUM,22,1,"[CLASS_CONFUSION] [CCCL] Box #230497 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.84, đồng thuận=100%)"
+119,118,bbce5b2c-df2c682b.jpg,36.9,MEDIUM,29,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 67%, conf=0.67 vs t_c=0.67) | [TRUNCATION_CONFLICT] Box #109750 ('traffic light') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+120,119,ca56898d-f6400cb3.jpg,36.6,MEDIUM,4,1,"[CLASS_CONFUSION] [CCCL] Box #278208 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.78, đồng thuận=100%)"
+121,120,c7d87387-45ccc76d.jpg,36.4,MEDIUM,17,1,"[CLASS_CONFUSION] [CCCL] Box #248934 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.42, đồng thuận=100%)"
+122,121,b804f988-233a12a1.jpg,35.9,MEDIUM,17,1,[OCCLUSION_CONFLICT] Box #71575 ('car') bị che khuất 100% bởi Box #71573 nhưng đang để cờ occluded = False
+123,122,b2e54795-6d4ef5f9.jpg,35.7,MEDIUM,16,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+124,123,c49e96b9-24ec6193.jpg,35.3,MEDIUM,51,1,"[CLASS_CONFUSION] [CCCL] Box #210712 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.53, đồng thuận=100%)"
+125,124,c5e8457e-381c8a85.jpg,35.0,MEDIUM,21,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.78 vs t_c=0.64) | [CLASS_CONFUSION] [CCCL] Box #226680 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.35, đồng thuận=100%)"
+126,125,c7729bd7-e38ccf62.jpg,34.8,MEDIUM,24,1,[OCCLUSION_CONFLICT] Box #245022 ('bus') bị che khuất 92% bởi Box #245031 nhưng đang để cờ occluded = False
+127,126,c75d7961-49f17231.jpg,34.5,MEDIUM,14,2,[OCCLUSION_CONFLICT] Box #243701 ('car') bị che khuất 100% bởi Box #243703 nhưng đang để cờ occluded = False | [OCCLUSION_CONFLICT] Box #243702 ('car') bị che khuất 100% bởi Box #243703 nhưng đang để cờ occluded = False
+128,127,c863c0b3-b53e2a37.jpg,34.5,MEDIUM,11,1,[BOUNDARY_MISMATCH] Box #254700 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.32)
+129,128,c249fd49-2b590a59.jpg,34.3,MEDIUM,9,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.71 vs t_c=0.76)"
+130,129,bbf7e280-19aed161.jpg,34.2,MEDIUM,23,1,"[CLASS_CONFUSION] [CCCL] Box #111929 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.72, đồng thuận=100%)"
+131,130,b7559b8d-1ca5f88f.jpg,33.9,MEDIUM,11,1,"[BOUNDARY_MISMATCH] [CCCL] Box #63045 ('traffic sign') nghi cắt hẹp thiếu thân (tight) (IoU=0.52, ContainmentGap=0.48)"
+132,131,c9a9290b-86ad51fb.jpg,33.9,MEDIUM,22,1,[TRUNCATION_CONFLICT] Box #270353 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False
+133,132,c1a5825c-b8528fc1.jpg,33.6,MEDIUM,26,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.65 vs t_c=0.67)"
+134,133,c8a6707c-ce95509d.jpg,33.2,MEDIUM,10,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+135,134,b26cfcdc-eb092da8.jpg,32.9,MEDIUM,18,1,[OCCLUSION_CONFLICT] Box #8107 ('car') bị che khuất 100% bởi Box #8111 nhưng đang để cờ occluded = False
+136,135,b87299bf-d30f284c.jpg,32.7,MEDIUM,27,1,[OCCLUSION_CONFLICT] Box #75007 ('car') bị che khuất 82% bởi Box #75003 nhưng đang để cờ occluded = False
+137,136,b77405dc-08d4db28.jpg,32.5,MEDIUM,33,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.72 vs t_c=0.59) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.71 vs t_c=0.59)"
+138,137,bf29e65c-53d90f54.jpg,32.2,MEDIUM,15,1,[OCCLUSION_CONFLICT] Box #148580 ('car') bị che khuất 71% bởi Box #148583 nhưng đang để cờ occluded = False
+139,138,c8c97803-657086fb.jpg,32.1,MEDIUM,15,1,"[HIGH_COMPLEXITY_SCENE] Ảnh độ khó cao (night, snowy, 15 box) — nên kiểm tra lướt nhanh"
+140,139,b4901f32-5e356f74.jpg,31.9,MEDIUM,13,1,"[HIGH_COMPLEXITY_SCENE] Ảnh độ khó cao (dawn/dusk, rainy, 13 box) — nên kiểm tra lướt nhanh"
+141,140,b9087534-f5d49005.jpg,31.8,MEDIUM,14,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 67%, conf=0.76 vs t_c=0.59)"
+142,141,c897a9ab-4e006e94.jpg,31.5,MEDIUM,20,1,[TRUNCATION_CONFLICT] Box #256690 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False
+143,142,c9a653e3-533efdd4.jpg,31.2,MEDIUM,20,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+144,143,b674bc13-8a296606.jpg,30.9,MEDIUM,8,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 10.7s cho 8 vật thể (1.3s/box)
+145,144,c1fdd182-89c4beb5.jpg,30.8,MEDIUM,4,1,"[CLASS_CONFUSION] [CCCL] Box #182459 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.85, đồng thuận=100%)"
+146,145,c927d51b-5c078571.jpg,30.6,MEDIUM,15,1,[OCCLUSION_CONFLICT] Box #263462 ('car') bị che khuất 48% bởi Box #263464 nhưng đang để cờ occluded = False
+147,146,c0c183ff-1b24f541.jpg,30.5,MEDIUM,23,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'bus' ở vùng giữa đường (đồng thuận 100%, conf=0.83 vs t_c=0.78)"
+148,147,b9aca3ce-181f2909.jpg,30.3,MEDIUM,23,1,[PERSPECTIVE_OUTLIER] Box #87085 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.7)
+149,148,c57a44ff-5cf5202c.jpg,30.2,MEDIUM,23,1,[RUSHED_ANNOTATION] Tốc độ gán nhanh bất thường: ann_01 chỉ mất 18.7s cho 23 vật thể (0.8s/box)
+150,149,c5d13cf9-038d680e.jpg,30.1,MEDIUM,16,1,"[BOUNDARY_MISMATCH] [CCCL] Box #225801 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.40, ContainmentGap=0.60)"
+151,150,c79e45ca-9ad90248.jpg,29.9,MEDIUM,21,0,
+152,151,c60144b6-74583c0d.jpg,29.6,MEDIUM,31,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.67 vs t_c=0.64) | [BOUNDARY_MISMATCH] Box #227785 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.23)"
+153,152,b6f81988-1083f3fa.jpg,29.4,MEDIUM,33,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.68 vs t_c=0.76)"
+154,153,c13b9590-500de09d.jpg,29.1,MEDIUM,15,1,[TRUNCATION_CONFLICT] Box #171604 ('truck') chạm sát mép khung hình nhưng đang để cờ truncated = False
+155,154,b2a9d547-f7f6fa92.jpg,29.0,MEDIUM,8,0,
+156,155,ca095e13-3477eff3.jpg,28.8,MEDIUM,19,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng giữa đường (đồng thuận 100%, conf=0.64 vs t_c=0.64) | [MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.71 vs t_c=0.67)"
+157,156,b62e6504-1be1ddd7.jpg,28.6,MEDIUM,21,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.70 vs t_c=0.67) | [CLASS_CONFUSION] [CCCL] Box #50576 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.41, đồng thuận=100%)"
+158,157,bdf775d9-3cb15a15.jpg,28.3,MEDIUM,32,1,[TRUNCATION_CONFLICT] Box #134510 ('traffic light') chạm sát mép khung hình nhưng đang để cờ truncated = False
+159,158,c26abe13-497f3abf.jpg,28.2,MEDIUM,16,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.69 vs t_c=0.67)"
+160,159,bd16f675-095a9e20.jpg,28.0,MEDIUM,17,1,[TRUNCATION_CONFLICT] Box #124416 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False
+161,160,c5eb7f02-6ddd1f4e.jpg,27.9,MEDIUM,12,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.76 vs t_c=0.67)"
+162,161,b46478b0-167fe009.jpg,27.5,MEDIUM,4,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+163,162,b2331b83-a28e6b57.jpg,27.3,MEDIUM,25,1,"[CLASS_CONFUSION] [CCCL] Box #4774 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.71, đồng thuận=100%)"
+164,163,bb61c2ee-35ca0081.jpg,27.2,MEDIUM,28,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.70 vs t_c=0.67)"
+165,164,b2860d72-0b43e851.jpg,27.0,MEDIUM,10,0,
+166,165,c9c6949a-14eea22b.jpg,26.9,MEDIUM,14,0,
+167,166,c5d864fa-dec84644.jpg,26.8,MEDIUM,21,1,[OCCLUSION_CONFLICT] Box #226278 ('pedestrian') bị che khuất 99% bởi 2 box (chính: Box #226286) nhưng đang để cờ occluded = False
+168,167,bfd32194-f4ea20e9.jpg,26.6,MEDIUM,39,1,"[PERSPECTIVE_OUTLIER] Box #155140 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.45, |z|=5.2)"
+169,168,b90327ce-86c1d1f4.jpg,26.4,MEDIUM,6,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.75 vs t_c=0.67)"
+170,169,b5465c6e-b2fb645f.jpg,26.3,MEDIUM,21,1,"[CLASS_CONFUSION] [CCCL] Box #39361 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.54, đồng thuận=100%)"
+171,170,c3061560-e5d3971d.jpg,26.1,MEDIUM,6,1,"[CLASS_CONFUSION] [CCCL] Box #192259 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.54, đồng thuận=100%)"
+172,171,c9a3a466-84e613da.jpg,26.0,MEDIUM,20,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.62 vs t_c=0.64)"
+173,172,b3e72283-d9fc39b0.jpg,25.8,MEDIUM,27,0,
+174,173,c002c544-26fdb4d1.jpg,25.6,MEDIUM,31,0,
+175,174,c389631f-a4b2d909.jpg,25.4,MEDIUM,8,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'pedestrian' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.64)"
+176,175,b5e3d0f7-4ed391cd.jpg,25.3,MEDIUM,12,1,[TRUNCATION_CONFLICT] Box #47372 ('truck') chạm sát mép khung hình nhưng đang để cờ truncated = False
+177,176,bd99cc57-f7a56498.jpg,25.1,MEDIUM,22,1,[BOUNDARY_MISMATCH] Box #129866 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.30)
+178,177,bcaf73c1-da948771.jpg,24.9,LOW,9,1,"[CLASS_CONFUSION] [CCCL] Box #120318 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.34, đồng thuận=67%)"
+179,178,bdf3c743-95dacd5d.jpg,24.8,LOW,11,1,"[CLASS_CONFUSION] [CCCL] Box #134394 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.47, đồng thuận=100%)"
+180,179,b7bfad97-d095e272.jpg,24.7,LOW,28,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.76 vs t_c=0.67)"
+181,180,b804f988-6eff91ef.jpg,24.4,LOW,18,1,[GHOST_BOX] [CCCL] Box #71586 ('traffic sign') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)
+182,181,b42b0859-0e5601ac.jpg,24.3,LOW,22,1,[OCCLUSION_CONFLICT] Box #26102 ('car') bị che khuất 100% bởi Box #26101 nhưng đang để cờ occluded = False
+183,182,ba6f0064-18848d0f.jpg,24.0,LOW,7,0,
+184,183,c566a4d9-0504c08b.jpg,23.9,LOW,5,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.67 vs t_c=0.67)"
+185,184,b58436bb-213f1b3d.jpg,23.7,LOW,18,0,
+186,185,bc79227e-51c8d967.jpg,23.6,LOW,25,0,
+187,186,bc88c0cd-a78224ad.jpg,23.4,LOW,38,0,
+188,187,c74bbfcc-5814e80f.jpg,23.2,LOW,31,1,"[CLASS_CONFUSION] [CCCL] Box #242889 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.51, đồng thuận=100%)"
+189,188,b97124d9-bea19450.jpg,23.1,LOW,28,0,
+190,189,c1978334-ee0b01df.jpg,23.1,LOW,4,1,[TRUNCATION_CONFLICT] Box #176320 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False
+191,190,c37b8378-9c23f3b3.jpg,22.8,LOW,29,0,
+192,191,b5cb8753-b8a2ddb5.jpg,22.7,LOW,12,1,[BOUNDARY_MISMATCH] Box #46211 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.23)
+193,192,bcb441fc-a88da923.jpg,22.5,LOW,5,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+194,193,b6f2176b-20c2f527.jpg,22.4,LOW,27,2,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng bên phải (đồng thuận 100%, conf=0.60 vs t_c=0.59) | [BOUNDARY_MISMATCH] Box #58063 ('car') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.17)"
+195,194,c3dc6d37-450bc114.jpg,22.2,LOW,8,1,[PERSPECTIVE_OUTLIER] Box #202090 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.8)
+196,195,c1f4b883-97d48a35.jpg,22.1,LOW,20,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.71 vs t_c=0.67)"
+197,196,b25fd5d3-fa4bfca0.jpg,21.9,LOW,31,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.73 vs t_c=0.67)"
+198,197,bb2c5719-38a69465.jpg,21.9,LOW,28,0,
+199,198,c7a953a8-d284f244.jpg,21.6,LOW,23,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+200,199,c4742900-1afc30eb.jpg,21.2,LOW,28,0,
+201,200,bca3720a-79a8dc89.jpg,21.1,LOW,14,0,
+202,201,bac9c292-e91eed49.jpg,20.9,LOW,28,0,
+203,202,c37b9726-6e562435.jpg,20.8,LOW,40,1,"[CLASS_CONFUSION] [CCCL] Box #197706 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.41, đồng thuận=67%)"
+204,203,bd507fe5-eca39153.jpg,20.6,LOW,16,0,
+205,204,c9aa50be-8c87193e.jpg,20.4,LOW,27,1,[OCCLUSION_CONFLICT] Box #270451 ('pedestrian') bị che khuất 100% bởi Box #270465 nhưng đang để cờ occluded = False
+206,205,befce81b-f743c561.jpg,20.3,LOW,26,1,[TRUNCATION_CONFLICT] Box #145968 ('pedestrian') chạm sát mép khung hình nhưng đang để cờ truncated = False
+207,206,b4a8ec73-1c6196a0.jpg,20.1,LOW,19,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.70 vs t_c=0.67)"
+208,207,bedcfa26-e2d45cac.jpg,20.1,LOW,21,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+209,208,baf89af3-46fd3da9.jpg,20.0,LOW,10,0,
+210,209,b2648a7f-42f72f67.jpg,19.8,LOW,12,0,
+211,210,b246c8e8-4dd36bfc.jpg,19.8,LOW,4,0,
+212,211,b1ceb32e-a106591d.jpg,19.5,LOW,21,0,
+213,212,bae16c60-e19bbf7a.jpg,19.4,LOW,15,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+214,213,c2d051a0-007fa10e.jpg,19.3,LOW,25,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.69 vs t_c=0.59)"
+215,214,b4c62929-8d5e3448.jpg,19.1,LOW,12,1,"[CLASS_CONFUSION] [CCCL] Box #33624 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.66, đồng thuận=100%)"
+216,215,bc6154a5-933918ac.jpg,19.0,LOW,11,1,"[PERSPECTIVE_OUTLIER] Box #115981 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.13, |z|=4.0)"
+217,216,b75bda07-d83a04eb.jpg,18.9,LOW,36,0,
+218,217,c147e8f1-42dac06d.jpg,18.6,LOW,20,0,
+219,218,be3159f3-16212270.jpg,18.3,LOW,16,1,[PERSPECTIVE_OUTLIER] Box #136829 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.6)
+220,219,c84feccd-b5e6cf53.jpg,18.3,LOW,22,0,
+221,220,b3e51564-d2ac524c.jpg,18.0,LOW,24,1,[TRUNCATION_CONFLICT] Box #23391 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False
+222,221,bc621584-fdabaa99.jpg,17.9,LOW,17,1,"[CLASS_CONFUSION] [CCCL] Box #116164 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.46, đồng thuận=100%)"
+223,222,c889c950-9604f14d.jpg,17.8,LOW,11,0,
+224,223,bfea6630-64c40790.jpg,17.7,LOW,15,0,
+225,224,bdc7adfd-ac352f36.jpg,17.6,LOW,5,0,
+226,225,beb41a39-89ceabe8.jpg,17.5,LOW,9,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+227,226,be52b29f-0ae76ecf.jpg,17.4,LOW,31,0,
+228,227,c14c42e1-a83bad41.jpg,17.2,LOW,11,0,
+229,228,c3949a9e-7ee214aa.jpg,17.0,LOW,3,0,
+230,229,c292800e-fd3697ee.jpg,16.9,LOW,13,0,
+231,230,bca15e46-ea057e87.jpg,16.8,LOW,7,0,
+232,231,c16a24ab-c8c540e1.jpg,16.6,LOW,24,0,
+233,232,b5f6f399-ca14804c.jpg,16.5,LOW,4,0,
+234,233,bb3d0b90-81400890.jpg,16.4,LOW,17,0,
+235,234,c96d485d-63a73865.jpg,16.2,LOW,5,0,
+236,235,bb110f9d-f9e57c74.jpg,16.1,LOW,31,0,
+237,236,b3969458-7c67d658.jpg,15.9,LOW,18,0,
+238,237,c1583ab8-1c0feef0.jpg,15.8,LOW,15,0,
+239,238,c5853065-e066b724.jpg,15.6,LOW,10,0,
+240,239,c59500f0-1e9d31c1.jpg,15.4,LOW,9,0,
+241,240,c9ece337-ff38bdec.jpg,15.3,LOW,28,0,
+242,241,c8d7cfb3-83ab1da7.jpg,15.2,LOW,8,0,
+243,242,baecebd1-0c93fa0d.jpg,15.1,LOW,23,0,
+244,243,b6d0b9d1-a2c6c924.jpg,15.1,LOW,13,0,
+245,244,bef016fa-761bfbc6.jpg,14.9,LOW,12,0,
+246,245,b5bfa85b-d0700971.jpg,14.8,LOW,21,0,
+247,246,b3ea802a-c689de9a.jpg,14.8,LOW,24,1,"[MISSING_OBJECT] [CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+248,247,c769da9c-f1ad8284.jpg,14.6,LOW,11,0,
+249,248,c7d8925a-f469385d.jpg,14.5,LOW,6,0,
+250,249,b4542860-40cc6d5a.jpg,14.4,LOW,10,0,
+251,250,c3968de8-ba91cf82.jpg,14.3,LOW,22,0,
+252,251,b78032b6-f85e30bb.jpg,14.1,LOW,11,0,
+253,252,bae16c60-cf344206.jpg,14.1,LOW,23,0,
+254,253,c6bf8d8a-3bfd59ec.jpg,13.9,LOW,21,0,
+255,254,c051661b-c3b862eb.jpg,13.9,LOW,6,0,
+256,255,b5a09604-13bc9a70.jpg,13.8,LOW,19,0,
+257,256,c45e9809-f95fd1e2.jpg,13.7,LOW,11,0,
+258,257,c91da210-bc038b99.jpg,13.6,LOW,6,0,
+259,258,be554fed-d4a627d0.jpg,13.6,LOW,8,0,
+260,259,c9b0054d-c043599e.jpg,13.5,LOW,11,0,
+261,260,b83d28bd-a9ab3f1d.jpg,13.4,LOW,28,0,
+262,261,ca2c7c84-ba7685fc.jpg,13.4,LOW,20,0,
+263,262,c2509294-e36cd975.jpg,13.4,LOW,13,0,
+264,263,c98c1005-7d014761.jpg,13.3,LOW,22,0,
+265,264,bf77e9b1-ebc57a82.jpg,13.2,LOW,5,0,
+266,265,b3a102ed-6ef54f5e.jpg,13.1,LOW,20,0,
+267,266,c7f97365-68b7e100.jpg,13.0,LOW,22,0,
+268,267,c25956aa-0dba6cc7.jpg,13.0,LOW,13,0,
+269,268,c0625a26-8bacfe16.jpg,12.9,LOW,29,0,
+270,269,c1a5825c-4e25e6ef.jpg,12.8,LOW,17,0,
+271,270,b733b13d-e5dccc44.jpg,12.8,LOW,23,0,
+272,271,bcbd5ef7-af0cef1a.jpg,12.8,LOW,17,0,
+273,272,c124e51c-31bb804d.jpg,12.7,LOW,24,0,
+274,273,c6387d9e-26028281.jpg,12.6,LOW,6,0,
+275,274,b898a22f-d6bcd9d3.jpg,12.6,LOW,39,0,
+276,275,c0200910-8ac0f85d.jpg,12.6,LOW,28,0,
+277,276,b3e08585-cb03a2fb.jpg,12.5,LOW,11,0,
+278,277,c6758a15-d4e2e5ac.jpg,12.5,LOW,11,0,
+279,278,c0eba0ba-db5d7deb.jpg,12.5,LOW,12,0,
+280,279,b24380ab-6dbeb908.jpg,12.4,LOW,13,0,
+281,280,bdd316c8-a0c21dcc.jpg,12.4,LOW,28,0,
+282,281,c8618b44-65da0bb3.jpg,12.4,LOW,26,0,
+283,282,c08c6940-0248e76d.jpg,12.3,LOW,13,0,
+284,283,c8c4134b-6e17c1d0.jpg,12.2,LOW,23,0,
+285,284,b5e6efc0-ac69d492.jpg,12.2,LOW,24,0,
+286,285,bb0dced8-65a75aec.jpg,12.2,LOW,17,0,
+287,286,be5c5aae-50668a30.jpg,12.1,LOW,5,0,
+288,287,c8476b52-3f18494f.jpg,12.1,LOW,5,0,
+289,288,c2148d05-b52ebea0.jpg,12.1,LOW,27,0,
+290,289,bc31a829-85e563f4.jpg,12.0,LOW,23,0,
+291,290,b2be7200-b6f7fe0a.jpg,12.0,LOW,24,0,
+292,291,c1f35f18-b78de93e.jpg,11.9,LOW,10,0,
+293,292,b20eae11-6817ba7a.jpg,11.9,LOW,14,0,
+294,293,b596ea23-44b2e05a.jpg,11.8,LOW,8,0,
+295,294,ba70dfe3-b948e66d.jpg,11.8,LOW,19,0,
+296,295,b9054a76-5266134b.jpg,11.7,LOW,4,0,
+297,296,b5ed8eaa-03e27c26.jpg,11.7,LOW,24,0,
+298,297,c811793c-68a3c310.jpg,11.6,LOW,11,0,
+299,298,c0d85a76-8187c669.jpg,11.5,LOW,12,0,
+300,299,b3121071-cac49b3a.jpg,11.5,LOW,9,0,
+301,300,c25f97e6-3fe484e6.jpg,11.4,LOW,19,0,
+302,301,c4e92086-d5d22167.jpg,11.3,LOW,6,0,
+303,302,b988086f-1811f9d3.jpg,11.3,LOW,24,0,
+304,303,be41362b-f6a4eb1c.jpg,11.1,LOW,12,0,
+305,304,c0771fb7-d03aa33e.jpg,11.1,LOW,13,0,
+306,305,b6afe56b-ec85d002.jpg,11.0,LOW,23,0,
+307,306,b21c86ac-0dc77d82.jpg,11.0,LOW,10,0,
+308,307,b90bcbaa-99b962db.jpg,10.9,LOW,20,0,
+309,308,befbf2cc-bec128ef.jpg,10.9,LOW,4,0,
+310,309,c6dca574-6e641016.jpg,10.8,LOW,19,0,
+311,310,b3079ec6-df7b2d92.jpg,10.7,LOW,4,0,
+312,311,bb3d0123-3c8183bd.jpg,10.7,LOW,5,0,
+313,312,c2eb1910-39269c22.jpg,10.6,LOW,21,0,
+314,313,c9c9235f-c15e8390.jpg,10.6,LOW,6,0,
+315,314,c82b6633-15bb4cf5.jpg,10.6,LOW,5,0,
+316,315,bbc64a91-4df79c20.jpg,10.5,LOW,24,0,
+317,316,c5bbf929-8c3d6c80.jpg,10.5,LOW,16,0,
+318,317,b394dd7a-fe45748a.jpg,10.4,LOW,15,0,
+319,318,bb2c8f70-d58d2ef6.jpg,10.4,LOW,21,0,
+320,319,bbdfa37f-a37db6bd.jpg,10.3,LOW,20,0,
+321,320,c9195e43-b2fdd978.jpg,10.3,LOW,4,0,
+322,321,bab692c9-4d1f2bdd.jpg,10.2,LOW,17,0,
+323,322,c26b2918-1cb13443.jpg,10.2,LOW,6,0,
+324,323,c97c0d3c-70e91ccf.jpg,10.2,LOW,5,0,
+325,324,bbe91656-3ca9f506.jpg,10.1,LOW,13,0,
+326,325,b39fe3cd-d5fb9508.jpg,10.0,LOW,13,0,
+327,326,c889c950-e75d6454.jpg,10.0,LOW,13,0,
+328,327,bafeadd4-9add2eaf.jpg,9.9,LOW,14,0,
+329,328,bdb610dc-15dd7f0f.jpg,9.9,LOW,18,0,
+330,329,bd5cf21a-e6b9587e.jpg,9.8,LOW,22,0,
+331,330,b90f7487-7fb37cf4.jpg,9.8,LOW,11,0,
+332,331,ba7efc39-e3e9eecf.jpg,9.7,LOW,17,0,
+333,332,b7a43d54-9a0a14f5.jpg,9.7,LOW,34,0,
+334,333,c00d0859-8e02615e.jpg,9.6,LOW,27,0,
+335,334,c928c559-7cd84c9f.jpg,9.6,LOW,46,0,
+336,335,b4561bec-26a99096.jpg,9.5,LOW,3,0,
+337,336,c1f35f18-bfad084b.jpg,9.5,LOW,11,0,
+338,337,bfaa6e54-147a080d.jpg,9.4,LOW,8,0,
+339,338,b7fc572c-aff1b54d.jpg,9.4,LOW,26,0,
+340,339,b54578dc-95b41097.jpg,9.4,LOW,14,0,
+341,340,ca08d93c-c406e9aa.jpg,9.3,LOW,15,0,
+342,341,b82f91d7-7c84fdc5.jpg,9.2,LOW,4,0,
+343,342,baefe65c-bb9793d9.jpg,9.2,LOW,30,0,
+344,343,c5def92b-7c703f2f.jpg,9.2,LOW,6,0,
+345,344,c7bc6671-fc3f4552.jpg,9.1,LOW,23,0,
+346,345,ba1612fa-392883a2.jpg,9.1,LOW,26,0,
+347,346,ba5df354-9ff8402c.jpg,9.0,LOW,19,0,
+348,347,c90a2111-6d28bf04.jpg,9.0,LOW,22,0,
+349,348,b1d10d08-ec660956.jpg,8.9,LOW,12,0,
+350,349,bfc62f16-f0cc96d9.jpg,8.9,LOW,5,0,
+351,350,c664605e-44460227.jpg,8.8,LOW,21,0,
+352,351,c09f3c10-25c675f4.jpg,8.8,LOW,9,0,
+353,352,b2fe5d69-f31d4c9b.jpg,8.7,LOW,9,0,
+354,353,c17fd4de-d4f40b90.jpg,8.7,LOW,15,0,
+355,354,c11c833f-3673eff3.jpg,8.6,LOW,15,0,
+356,355,c9f5283d-8e8344c6.jpg,8.6,LOW,16,0,
+357,356,bfbe2ad2-03a46467.jpg,8.5,LOW,18,0,
+358,357,c6921a51-c3847215.jpg,8.5,LOW,20,0,
+359,358,bdcb68eb-4a3561a4.jpg,8.4,LOW,12,0,
+360,359,b869965a-fa59f431.jpg,8.4,LOW,5,0,
+361,360,c7346130-9d225646.jpg,8.3,LOW,5,0,
+362,361,c9240f77-93292ea6.jpg,8.3,LOW,10,0,
+363,362,c2511583-9b7d39a0.jpg,8.3,LOW,16,0,
+364,363,c0c3d5f5-f17f878d.jpg,8.2,LOW,17,0,
+365,364,c1f8d9b3-c550f84e.jpg,8.2,LOW,6,0,
+366,365,b554e4c9-dd8f7f1f.jpg,8.1,LOW,8,0,
+367,366,c18b5a00-f7a987d8.jpg,8.1,LOW,20,0,
+368,367,c806608d-592923fd.jpg,8.0,LOW,18,0,
+369,368,ba2e8260-5b48768d.jpg,8.0,LOW,7,0,
+370,369,c6735e95-d11ae6b2.jpg,8.0,LOW,15,0,
+371,370,ca55fb23-83a86167.jpg,7.9,LOW,10,0,
+372,371,c389631f-34a8e513.jpg,7.9,LOW,8,0,
+373,372,bcf70f06-5bd41cdd.jpg,7.8,LOW,7,0,
+374,373,c2a26f9b-634ed98f.jpg,7.8,LOW,13,0,
+375,374,c56ad92a-8b473204.jpg,7.7,LOW,10,0,
+376,375,c3ee4b9b-1929ab81.jpg,7.6,LOW,5,0,
+377,376,c6313a48-d945108a.jpg,7.5,LOW,16,0,
+378,377,b7bb0d6e-0fa5f5ae.jpg,7.4,LOW,4,0,
+379,378,c1c2aba5-5d0757aa.jpg,7.3,LOW,18,0,
+380,379,be41362b-587a17b4.jpg,7.3,LOW,4,0,
+381,380,c14a83f1-89a60357.jpg,7.2,LOW,14,0,
+382,381,c2e294a9-8b108774.jpg,7.1,LOW,20,0,
+383,382,c4494f87-59e5c703.jpg,7.0,LOW,5,0,
+384,383,b1d7b3ac-995f9d8a.jpg,6.9,LOW,7,0,
+385,384,b6df605f-5f035267.jpg,6.8,LOW,9,0,
+386,385,b7799f64-736f7f7e.jpg,6.7,LOW,8,0,
+387,386,c39375fb-ecf20028.jpg,6.6,LOW,6,0,
+388,387,c17a1579-d4af565a.jpg,6.5,LOW,9,0,
+389,388,c95fecc3-4e289a4e.jpg,6.4,LOW,5,0,
+390,389,c4c60257-a432f6b0.jpg,6.4,LOW,15,0,
+391,390,c57cda5b-7783c7cb.jpg,6.2,LOW,4,0,
+392,391,bd512863-2e6735a4.jpg,6.2,LOW,18,0,
+393,392,b7e68039-9ea5f87c.jpg,6.0,LOW,23,0,
+394,393,c75a249b-f1341238.jpg,6.0,LOW,9,0,
+395,394,c155b6d9-3f10e2e8.jpg,5.9,LOW,12,0,
+396,395,b7457987-06803d89.jpg,5.7,LOW,7,0,
+397,396,bd998983-63d9420a.jpg,5.5,LOW,7,0,
+398,397,b8125aef-74d00aed.jpg,5.3,LOW,4,0,
+399,398,bf671862-75861ff3.jpg,5.1,LOW,24,0,
+400,399,b57a2edf-71efe713.jpg,4.4,LOW,5,0,

@@ -1,0 +1,102 @@
+{
+  "classes": [
+    "car",
+    "traffic sign",
+    "traffic light",
+    "pedestrian",
+    "truck",
+    "bus"
+  ],
+  "dropped_classes": [
+    "train",
+    "motorcycle",
+    "rider",
+    "bicycle"
+  ],
+  "preclean_stats": {
+    "dropped_rare_anns": 394,
+    "auto_removed_exact_dups": 30,
+    "dropped_rare_preds": 484
+  },
+  "metrics_with_telemetry": {
+    "method": "6-Class SpotlightQC (With-Telemetry)",
+    "total_frames": 2000,
+    "total_error_frames": 469,
+    "error_recall_at_10pct": 41.58,
+    "error_recall_at_20pct": 62.69,
+    "error_recall_at_30pct": 73.13,
+    "bug_instance_recall_at_20pct": 64.3,
+    "safety_critical_recall_at_20pct": 55.0,
+    "precision_at_20pct": 73.5,
+    "lift_at_20pct": 3.13,
+    "baseline_100pct_minutes": 1321.45,
+    "top20_review_minutes": 157.89,
+    "review_time_saved_top20_pct": 88.05,
+    "pct_frames_for_80pct_recall": 37.55,
+    "time_saved_at_80pct_recall": 76.83
+  },
+  "metrics_pure_vision_cvat": {
+    "method": "6-Class SpotlightQC (Pure-Vision CVAT)",
+    "total_frames": 2000,
+    "total_error_frames": 469,
+    "error_recall_at_10pct": 27.72,
+    "error_recall_at_20pct": 48.61,
+    "error_recall_at_30pct": 66.31,
+    "bug_instance_recall_at_20pct": 52.31,
+    "safety_critical_recall_at_20pct": 50.0,
+    "precision_at_20pct": 57.0,
+    "lift_at_20pct": 2.43,
+    "baseline_100pct_minutes": 1321.45,
+    "top20_review_minutes": 160.43,
+    "review_time_saved_top20_pct": 87.86,
+    "pct_frames_for_80pct_recall": 45.25,
+    "time_saved_at_80pct_recall": 72.14
+  },
+  "members": [
+    {
+      "member": "member_1",
+      "n_frames": 400,
+      "total_boxes": 7382,
+      "frames_with_issues": 203,
+      "top80_with_issues": 80,
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_1_bdd100k_6class_400imgs.zip",
+      "zip_size_mb": 22.64
+    },
+    {
+      "member": "member_2",
+      "n_frames": 400,
+      "total_boxes": 7049,
+      "frames_with_issues": 206,
+      "top80_with_issues": 80,
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_2_bdd100k_6class_400imgs.zip",
+      "zip_size_mb": 23.01
+    },
+    {
+      "member": "member_3",
+      "n_frames": 400,
+      "total_boxes": 7365,
+      "frames_with_issues": 191,
+      "top80_with_issues": 80,
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_3_bdd100k_6class_400imgs.zip",
+      "zip_size_mb": 22.6
+    },
+    {
+      "member": "member_4",
+      "n_frames": 400,
+      "total_boxes": 7286,
+      "frames_with_issues": 198,
+      "top80_with_issues": 80,
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_4_bdd100k_6class_400imgs.zip",
+      "zip_size_mb": 23.29
+    },
+    {
+      "member": "member_5",
+      "n_frames": 400,
+      "total_boxes": 6748,
+      "frames_with_issues": 200,
+      "top80_with_issues": 80,
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_5_bdd100k_6class_400imgs.zip",
+      "zip_size_mb": 22.45
+    }
+  ]
+}

@@ -248,12 +248,13 @@ def main() -> None:
         f"{pilot_metrics['top20_review_minutes']:.1f}p thay vì {pilot_metrics['baseline_100pct_minutes']:.1f}p",
     )
 
-    tab_work, tab_lead, tab_import, tab_diff = st.tabs(
+    tab_work, tab_lead, tab_import, tab_diff, tab_bdd_gt = st.tabs(
         [
             "🔍 1. Bàn làm việc Reviewer (Spotlight Queue)",
             "📊 2. Dashboard Nhóm trưởng QC & Điểm dừng Thông minh",
             "📥 3. Kiểm duyệt Batch Mới (Upload CVAT XML / BDD100K JSON)",
             "⚡ 4. Demo Thực chiến: Soi Vết Sửa Bài (Pre-label Diff)",
+            "🎯 5. Đối chiếu Nhãn Gốc BDD100K (Kiểm chứng Tool)",
         ]
     )
 
@@ -1056,6 +1057,322 @@ def main() -> None:
                             st.warning(f"Phát hiện {len(res_live.reasons)} cảnh báo:")
                             for gr in res_live.reasons[:8]:
                                 st.write(f"- **[{gr.issue_type}]** {gr.message_vi}")
+
+    # ------------------------------------------------------------------
+    # TAB 5: BDD100K ORIGINAL GROUND-TRUTH VS TOOL AUDIT
+    # ------------------------------------------------------------------
+    with tab_bdd_gt:
+        st.subheader("🎯 Đối chiếu trực tiếp với Bộ Dữ liệu Gốc BDD100K & CVAT Job 31")
+        st.caption(
+            "So sánh song song nhãn gốc sạch BDD100K (`annotations_clean.json`) + lỗi thật (`ground_truth_errors.json`) "
+            "với kết quả mà tool SpotlightQC/CCCL bắt được để tự kiểm chứng ĐÚNG (TP) / BÁO NHẦM (FP) / BỎ SÓT (FN)."
+        )
+
+        @st.cache_data(show_spinner=False)
+        def _load_bdd_gt_lookup() -> tuple[dict[str, list[dict[str, Any]]], dict[str, list[dict[str, Any]]], list[str]]:
+            clean_path = PROJECT_ROOT / "data" / "annotations_clean.json"
+            noisy_path = PROJECT_ROOT / "data" / "annotations_noisy_eval.json"
+            gt_err_path = PROJECT_ROOT / "data" / "ground_truth_errors.json"
+            clean_by_id: dict[str, list[dict[str, Any]]] = {}
+            gt_by_id: dict[str, list[dict[str, Any]]] = {}
+            ordered_ids: list[str] = []
+            if clean_path.exists():
+                for rec in json.loads(clean_path.read_text(encoding="utf-8")):
+                    clean_by_id[str(rec["name"])] = rec.get("labels", [])
+            if noisy_path.exists():
+                for rec in json.loads(noisy_path.read_text(encoding="utf-8")):
+                    ordered_ids.append(str(rec["name"]))
+            if gt_err_path.exists():
+                for rec in json.loads(gt_err_path.read_text(encoding="utf-8")):
+                    gt_by_id[str(rec["image_id"])] = rec.get("injected_errors", [])
+            return clean_by_id, gt_by_id, ordered_ids
+
+        clean_by_id, gt_by_id, ordered_ids = _load_bdd_gt_lookup()
+        queue_by_id = {q.image_id: q for q in live_queue}
+        cvat_100_idx = {img_id: idx for idx, img_id in enumerate(ordered_ids[:100])}
+
+        # Support direct URL deep-link: http://localhost:8501/?frame=52
+        qp_frame = st.query_params.get("frame")
+        if qp_frame is not None and "bdd_gt_qp_applied" not in st.session_state:
+            try:
+                qp_idx = int(qp_frame)
+                if 0 <= qp_idx < len(ordered_ids) and ordered_ids[qp_idx] in queue_by_id:
+                    st.session_state["bdd_gt_select_img"] = ordered_ids[qp_idx]
+                    st.session_state["bdd_gt_qp_applied"] = qp_frame
+            except Exception:
+                pass
+
+        f_col1, f_col_sort, f_col2 = st.columns([1.2, 1.3, 1.9])
+        with f_col1:
+            gt_scope = st.selectbox(
+                "Phạm vi ảnh BDD100K:",
+                [
+                    "100 ảnh đang nạp trên CVAT (Task 34 / Job 31)",
+                    "Tất cả 2.000 ảnh BDD100K",
+                    "Chỉ ảnh có lỗi thật trong GT (471 ảnh)",
+                    "Chỉ ảnh sạch gốc BDD100K (1.529 ảnh)",
+                ],
+                key="bdd_gt_scope",
+            )
+        with f_col_sort:
+            gt_sort = st.selectbox(
+                "Sắp xếp theo:",
+                [
+                    "🔥 Tự tin cao nhất & bắt đúng nhất",
+                    "📈 Điểm rủi ro (Risk Score) cao nhất",
+                    "🔢 Thứ tự Frame gốc",
+                ],
+                key="bdd_gt_sort",
+            )
+
+        if gt_scope.startswith("100 ảnh"):
+            cand_ids = [iid for iid in ordered_ids[:100] if iid in queue_by_id]
+        elif gt_scope.startswith("Chỉ ảnh có lỗi"):
+            cand_ids = [iid for iid in ordered_ids if gt_by_id.get(iid) and iid in queue_by_id]
+        elif gt_scope.startswith("Chỉ ảnh sạch"):
+            cand_ids = [iid for iid in ordered_ids if not gt_by_id.get(iid) and iid in queue_by_id]
+        else:
+            cand_ids = [iid for iid in ordered_ids if iid in queue_by_id]
+
+        from src.signals.geometry_rules import compute_iou as _gt_iou
+
+        def _score_cand(iid: str) -> tuple[int, int, float]:
+            q_i = queue_by_id[iid]
+            gts = gt_by_id.get(iid, [])
+            m_gt: set[int] = set()
+            tp_c = 0
+            for reg in q_i.reasons:
+                for gi, g in enumerate(gts):
+                    if gi in m_gt or g.get("type") != reg.issue_type:
+                        continue
+                    gid = g.get("ann_id") or g.get("annotation_id")
+                    if reg.annotation_id is not None and gid is not None and int(reg.annotation_id) == int(gid):
+                        m_gt.add(gi)
+                        tp_c += 1
+                        break
+                    gb = g.get("bbox")
+                    if reg.bbox_hint is not None and gb is not None and _gt_iou(reg.bbox_hint, gb) >= 0.30:
+                        m_gt.add(gi)
+                        tp_c += 1
+                        break
+            fp_c = len(q_i.reasons) - tp_c
+            return tp_c, fp_c, float(q_i.risk_score)
+
+        cand_stats = {iid: _score_cand(iid) for iid in cand_ids}
+        if gt_sort.startswith("🔥"):
+            cand_ids = sorted(
+                cand_ids,
+                key=lambda iid: (
+                    cand_stats[iid][0] > 0 and cand_stats[iid][1] == 0,
+                    cand_stats[iid][0],
+                    cand_stats[iid][0] / max(1, cand_stats[iid][0] + cand_stats[iid][1]),
+                    cand_stats[iid][2],
+                ),
+                reverse=True,
+            )
+        elif gt_sort.startswith("📈"):
+            cand_ids = sorted(cand_ids, key=lambda iid: cand_stats[iid][2], reverse=True)
+
+        # Quick navigation bar: Jump by CVAT Frame #, Prev/Next, Next GT Error
+        if cand_ids:
+            cur_sel = st.session_state.get("bdd_gt_select_img")
+            if cur_sel not in cand_ids:
+                cur_sel = cand_ids[0]
+                st.session_state["bdd_gt_select_img"] = cur_sel
+            cur_pos = cand_ids.index(cur_sel)
+
+            nav1, nav2, nav3, nav4, nav5 = st.columns([0.85, 0.85, 1.25, 1.1, 1.25])
+            with nav1:
+                if st.button("⬅️ Ảnh trước", use_container_width=True, key="gt_prev_btn"):
+                    st.session_state["bdd_gt_select_img"] = cand_ids[(cur_pos - 1) % len(cand_ids)]
+                    st.rerun()
+            with nav2:
+                if st.button("Ảnh sau ➡️", use_container_width=True, key="gt_next_btn"):
+                    st.session_state["bdd_gt_select_img"] = cand_ids[(cur_pos + 1) % len(cand_ids)]
+                    st.rerun()
+            with nav3:
+                jump_num = st.number_input(
+                    "Gõ số Frame CVAT (0-99):",
+                    min_value=0,
+                    max_value=max(0, min(99, len(ordered_ids) - 1)),
+                    value=int(cvat_100_idx.get(cur_sel, 0)),
+                    step=1,
+                    key="gt_jump_frame_num",
+                )
+            with nav4:
+                if st.button("🚀 Nhảy tới Frame", use_container_width=True, key="gt_jump_btn"):
+                    target_iid = ordered_ids[int(jump_num)]
+                    if target_iid in queue_by_id:
+                        if target_iid not in cand_ids:
+                            st.session_state["bdd_gt_scope"] = "100 ảnh đang nạp trên CVAT (Task 34 / Job 31)"
+                        st.session_state["bdd_gt_select_img"] = target_iid
+                        st.rerun()
+            with nav5:
+                if st.button("🎯 Lỗi thật tiếp theo", use_container_width=True, key="gt_next_err_btn"):
+                    for offset in range(1, len(cand_ids) + 1):
+                        nxt_iid = cand_ids[(cur_pos + offset) % len(cand_ids)]
+                        if gt_by_id.get(nxt_iid):
+                            st.session_state["bdd_gt_select_img"] = nxt_iid
+                            st.rerun()
+                            break
+
+        with f_col2:
+            sel_img_id = st.selectbox(
+                f"Chọn ảnh để đối chiếu ({len(cand_ids)} ảnh):",
+                cand_ids,
+                format_func=lambda iid: (
+                    f"{'[CVAT #' + str(cvat_100_idx[iid]) + '] ' if iid in cvat_100_idx else ''}"
+                    f"{iid} | Risk:{cand_stats[iid][2]:.0f} | Đúng:{cand_stats[iid][0]} Nhầm:{cand_stats[iid][1]}"
+                ),
+                key="bdd_gt_select_img",
+            )
+
+        if sel_img_id and sel_img_id in queue_by_id:
+            q_item = queue_by_id[sel_img_id]
+            fr_obj = frames_by_id.get(sel_img_id)
+            gt_errs_here = gt_by_id.get(sel_img_id, [])
+            clean_lbls = clean_by_id.get(sel_img_id, [])
+
+            # Match tool alerts vs GT injected_errors using the same IoU >= 0.30 / ann_id rule
+            from src.signals.geometry_rules import compute_iou as _gt_iou
+
+            matched_gt_idx: set[int] = set()
+            tool_verdicts: list[tuple[Any, str]] = []
+            for reg in q_item.reasons:
+                hit_idx = -1
+                for gi, g in enumerate(gt_errs_here):
+                    if gi in matched_gt_idx or g.get("type") != reg.issue_type:
+                        continue
+                    gid = g.get("ann_id") or g.get("annotation_id")
+                    if reg.annotation_id is not None and gid is not None and int(reg.annotation_id) == int(gid):
+                        hit_idx = gi
+                        break
+                    gb = g.get("bbox")
+                    if reg.bbox_hint is not None and gb is not None and _gt_iou(reg.bbox_hint, gb) >= 0.30:
+                        hit_idx = gi
+                        break
+                if hit_idx >= 0:
+                    matched_gt_idx.add(hit_idx)
+                    tool_verdicts.append((reg, "✅ ĐÚNG (TP)"))
+                else:
+                    tool_verdicts.append((reg, "⚠️ BÁO NHẦM (FP)"))
+
+            missed_gts = [g for gi, g in enumerate(gt_errs_here) if gi not in matched_gt_idx]
+
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Box gốc sạch BDD100K", len(clean_lbls))
+            m2.metric("Lỗi thật (Ground Truth)", len(gt_errs_here))
+            m3.metric("Tool bắt đúng (TP)", len(matched_gt_idx))
+            m4.metric("Báo nhầm (FP) / Sót (FN)", f"{len(q_item.reasons) - len(matched_gt_idx)} / {len(missed_gts)}")
+
+            if sel_img_id in cvat_100_idx:
+                c_idx = cvat_100_idx[sel_img_id]
+                cvat_base = config.get("cvat", {}).get("base_url", "http://localhost:8080").rstrip("/")
+                st.markdown(
+                    f"🔗 **Link mở thẳng ảnh này trên CVAT (Task 34 / Job 31, Frame #{c_idx}):** "
+                    f"[{cvat_base}/tasks/34/jobs/31?frame={c_idx}]({cvat_base}/tasks/34/jobs/31?frame={c_idx})"
+                )
+
+            img_disk_path = PROJECT_ROOT / "data" / "images_subset_2k" / sel_img_id
+            if img_disk_path.exists():
+                from PIL import Image as _PilImage, ImageDraw as _PilDraw
+
+                view_mode = st.radio(
+                    "Chế độ soi ảnh:",
+                    [
+                        "So sánh 3 lớp (Nhãn gốc BDD100K | Phần đánh sai GT | Tool nhận diện)",
+                        "Chỉ xem Nhãn gốc sạch BDD100K (Phóng to)",
+                        "Chỉ xem Phần bị đánh sai / Lỗi thật (Phóng to)",
+                        "Chỉ xem Tool nhận diện TP/FP/FN (Phóng to)",
+                    ],
+                    horizontal=True,
+                    key="bdd_gt_view_mode",
+                )
+
+                with _PilImage.open(img_disk_path) as im_base:
+                    im_clean_vis = im_base.convert("RGB")
+                d_clean = _PilDraw.Draw(im_clean_vis)
+                for lbl in clean_lbls:
+                    b2 = lbl.get("box2d") or {}
+                    if b2:
+                        coords = [float(b2["x1"]), float(b2["y1"]), float(b2["x2"]), float(b2["y2"])]
+                        d_clean.rectangle(coords, outline=(0, 212, 255), width=2)
+                        d_clean.text((coords[0] + 2, max(0.0, coords[1] - 12.0)), str(lbl.get("category", "")), fill=(0, 230, 255))
+
+                with _PilImage.open(img_disk_path) as im_base_err:
+                    im_err_vis = im_base_err.convert("RGB")
+                d_err = _PilDraw.Draw(im_err_vis)
+                if fr_obj is not None:
+                    for a in fr_obj.annotations:
+                        d_err.rectangle(a.bbox, outline=(180, 190, 205), width=1)
+                for g in gt_errs_here:
+                    gb = g.get("bbox")
+                    if gb:
+                        d_err.rectangle(gb, outline=(255, 45, 95), width=4)
+                        cat_txt = g.get("category", "")
+                        d_err.text((gb[0] + 2, max(0.0, gb[1] - 13.0)), f"SAI THẬT: {g.get('type')} ({cat_txt})", fill=(255, 70, 110))
+
+                with _PilImage.open(img_disk_path) as im_base2:
+                    im_tl = im_base2.convert("RGB")
+                d_tl = _PilDraw.Draw(im_tl)
+                if fr_obj is not None:
+                    for a in fr_obj.annotations:
+                        d_tl.rectangle(a.bbox, outline=(160, 175, 190), width=1)
+                for reg, verdict in tool_verdicts:
+                    if reg.bbox_hint:
+                        col_rgb = (40, 220, 110) if verdict.startswith("✅") else (255, 175, 25)
+                        d_tl.rectangle(reg.bbox_hint, outline=col_rgb, width=4)
+                        d_tl.text((reg.bbox_hint[0] + 2, max(0.0, reg.bbox_hint[1] - 13.0)), f"{verdict[:2]} {reg.issue_type}", fill=col_rgb)
+                for mg in missed_gts:
+                    gb = mg.get("bbox")
+                    if gb:
+                        d_tl.rectangle(gb, outline=(255, 45, 45), width=3)
+                        d_tl.text((gb[0] + 2, min(im_tl.height - 14.0, gb[3] + 2.0)), f"SÓT (FN): {mg.get('type')}", fill=(255, 70, 70))
+
+                if view_mode.startswith("So sánh 3 lớp"):
+                    c_1, c_2, c_3 = st.columns(3, gap="small")
+                    with c_1:
+                        st.image(im_clean_vis, use_container_width=True, caption="1) Nhãn gốc sạch BDD100K")
+                    with c_2:
+                        st.image(im_err_vis, use_container_width=True, caption="2) Phần đánh label sai (GT Lỗi)")
+                    with c_3:
+                        st.image(im_tl, use_container_width=True, caption="3) Tool bắt (Xanh: Đúng | Cam: Nhầm | Đỏ: Sót)")
+                elif "Nhãn gốc sạch" in view_mode:
+                    st.image(im_clean_vis, use_container_width=True, caption="1) Nhãn gốc sạch BDD100K (annotations_clean.json)")
+                elif "Phần bị đánh sai" in view_mode:
+                    st.image(im_err_vis, use_container_width=True, caption="2) Nhãn đang có + Phần đánh label sai (ground_truth_errors.json)")
+                else:
+                    st.image(im_tl, use_container_width=True, caption="3) Tool nhận diện (Xanh lá: Đúng TP | Cam: Báo nhầm FP | Đỏ: Bỏ sót FN)")
+
+            tool_verdicts.sort(
+                key=lambda item: (
+                    1 if item[1].startswith("✅") else 0,
+                    float(getattr(item[0], "risk_contribution", 0.0)),
+                ),
+                reverse=True,
+            )
+
+            tbl_rows = []
+            for reg, verdict in tool_verdicts:
+                tbl_rows.append({
+                    "Kết luận": verdict,
+                    "Độ tự tin (Risk)": round(float(getattr(reg, "risk_contribution", 0.0)), 1),
+                    "Loại lỗi": reg.issue_type,
+                    "Mức độ": reg.severity,
+                    "Chi tiết từ Tool": reg.message_vi,
+                })
+            for mg in missed_gts:
+                tbl_rows.append({
+                    "Kết luận": "❌ BỎ SÓT (FN)",
+                    "Độ tự tin (Risk)": 0.0,
+                    "Loại lỗi": mg.get("type", ""),
+                    "Mức độ": "GT",
+                    "Chi tiết từ Tool": f"Lỗi thật trên '{mg.get('category', '')}' nhưng tool chưa bắt được.",
+                })
+            if tbl_rows:
+                st.dataframe(pd.DataFrame(tbl_rows), use_container_width=True, hide_index=True)
+            else:
+                st.success("✅ Ảnh sạch gốc BDD100K và tool cũng không báo lỗi giả nào!")
 
 
 if __name__ == "__main__":

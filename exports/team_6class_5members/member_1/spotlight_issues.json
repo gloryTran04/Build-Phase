@@ -1,0 +1,5270 @@
+[
+  {
+    "cvat_frame": 0,
+    "image_id": "bacbfdaa-837ca39c.jpg",
+    "risk_score": 93.9,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          639.79,
+          384.75,
+          683.67,
+          440.44
+        ],
+        "annotation_id": 98130,
+        "message_vi": "[CCCL] Box #98130 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.81, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          537.5,
+          389.7,
+          571.5,
+          420.3
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.85 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 20.6s cho 20 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 1,
+    "image_id": "bfe7b25a-08e67541.jpg",
+    "risk_score": 89.7,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          218.6,
+          282.8,
+          257.7,
+          372.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.82 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          82.05,
+          439.83,
+          196.41,
+          508.66
+        ],
+        "annotation_id": 155753,
+        "message_vi": "[CCCL] Box #155753 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.50, ContainmentGap=0.47)"
+      },
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          941.42,
+          120.02,
+          1049.1,
+          233.32
+        ],
+        "annotation_id": 155756,
+        "message_vi": "[CCCL] Box #155756 ('car') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          941.42,
+          120.02,
+          1049.1,
+          233.32
+        ],
+        "annotation_id": 155756,
+        "message_vi": "Box #155756 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=233px, joint_z=4.1)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 2,
+    "image_id": "b8a135c9-434a126d.jpg",
+    "risk_score": 87.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          894.5,
+          356.2,
+          1014.5,
+          460.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.94 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          94.7,
+          409.0,
+          187.8,
+          443.3
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.71 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 30.1s cho 33 vật thể (0.9s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 3,
+    "image_id": "bf0eda09-d1773b85.jpg",
+    "risk_score": 85.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          957.9,
+          246.1,
+          977.3,
+          267.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          426.14,
+          209.94,
+          508.67,
+          312.59
+        ],
+        "annotation_id": 147118,
+        "message_vi": "[CCCL] Box #147118 ('car') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 29.8s cho 22 vật thể (1.4s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 4,
+    "image_id": "c963d910-fa6c706d.jpg",
+    "risk_score": 83.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          461.66,
+          451.55,
+          485.63,
+          472.52
+        ],
+        "annotation_id": 266897,
+        "message_vi": "[CCCL] Box #266897 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.76, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          201.6,
+          453.6,
+          265.6,
+          479.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.90 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 5,
+    "image_id": "b7007510-f6b3b182.jpg",
+    "risk_score": 81.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          402.0,
+          125.0,
+          430.8,
+          135.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1053.31,
+          348.45,
+          1233.01,
+          515.77
+        ],
+        "annotation_id": 58974,
+        "message_vi": "Box #58974 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.35)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 12.7s cho 10 vật thể (1.3s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 6,
+    "image_id": "b380ae2f-afd868dc.jpg",
+    "risk_score": 80.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.23,
+          293.96,
+          670.17,
+          680.4
+        ],
+        "annotation_id": 18811,
+        "message_vi": "[CCCL] Box #18811 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.91, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 4.9s cho 5 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 7,
+    "image_id": "be0fdf82-5cb62b50.jpg",
+    "risk_score": 78.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          127.6,
+          244.5,
+          166.4,
+          276.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.63 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          771.42,
+          341.21,
+          840.61,
+          418.84
+        ],
+        "annotation_id": 135302,
+        "message_vi": "[CCCL] Box #135302 gán 'bus' nhưng nghi nhầm với 'car' (Cleanlab margin=0.63, đồng thuận=33%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 13.6s cho 8 vật thể (1.7s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 8,
+    "image_id": "b4a99fcc-cc3d571d.jpg",
+    "risk_score": 78.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          492.2,
+          272.8,
+          501.6,
+          291.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.70 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          621.71,
+          350.29,
+          638.22,
+          370.46
+        ],
+        "annotation_id": 32108,
+        "message_vi": "Box #32108 ('car') bị che khuất 100% bởi Box #32117 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 37.1s cho 31 vật thể (1.2s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 9,
+    "image_id": "b20b1e63-4d8478a4.jpg",
+    "risk_score": 77.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          891.9,
+          342.3,
+          1109.5,
+          413.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.83 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1234.62,
+          166.89,
+          1278.64,
+          199.9
+        ],
+        "annotation_id": 3343,
+        "message_vi": "Box #3343 ('traffic light') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 10,
+    "image_id": "b7fbffdb-e6bc2ef1.jpg",
+    "risk_score": 76.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          651.71,
+          392.66,
+          714.06,
+          446.1
+        ],
+        "annotation_id": 70667,
+        "message_vi": "[CCCL] Box #70667 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.93, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 9.8s cho 11 vật thể (0.9s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 11,
+    "image_id": "bfe2b817-f79474a3.jpg",
+    "risk_score": 76.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          696.25,
+          309.44,
+          798.56,
+          393.04
+        ],
+        "annotation_id": 155572,
+        "message_vi": "[CCCL] Box #155572 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.96, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          608.7,
+          321.0,
+          633.2,
+          343.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.76 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 12,
+    "image_id": "b41ace08-830c808c.jpg",
+    "risk_score": 75.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          182.48,
+          261.56,
+          293.86,
+          329.06
+        ],
+        "annotation_id": 25151,
+        "message_vi": "[CCCL] Box #25151 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.91, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          359.67,
+          253.12,
+          482.86,
+          335.81
+        ],
+        "annotation_id": 25149,
+        "message_vi": "[CCCL] Box #25149 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.60, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 13.7s cho 15 vật thể (0.9s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 13,
+    "image_id": "baefe65c-de9ef3eb.jpg",
+    "risk_score": 75.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          543.1,
+          319.2,
+          571.8,
+          339.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.86 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          767.7,
+          304.8,
+          824.1,
+          332.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.75 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          617.6,
+          315.2,
+          648.8,
+          330.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.72 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 27.6s cho 18 vật thể (1.5s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 14,
+    "image_id": "bfa89962-9698bc68.jpg",
+    "risk_score": 74.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          70.63,
+          258.73,
+          222.72,
+          347.89
+        ],
+        "annotation_id": 153115,
+        "message_vi": "[CCCL] Box #153115 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.93, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          451.6,
+          256.9,
+          526.6,
+          315.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.84 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          88.11,
+          0.0,
+          112.58,
+          24.47
+        ],
+        "annotation_id": 153117,
+        "message_vi": "Box #153117 ('traffic light') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 15,
+    "image_id": "c21fba09-8236eb51.jpg",
+    "risk_score": 73.5,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 13.3s cho 15 vật thể (0.9s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 16,
+    "image_id": "bb3bb8c0-c83acdad.jpg",
+    "risk_score": 73.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          98.0,
+          27.9,
+          171.0,
+          101.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.84 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          169.52,
+          84.53,
+          259.01,
+          115.47
+        ],
+        "annotation_id": 102961,
+        "message_vi": "[CCCL] Box #102961 ('traffic sign') nghi vẽ rộng dư mép (loose) (IoU=0.41, ContainmentGap=0.59)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 12.1s cho 12 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 17,
+    "image_id": "b4b47b81-90c3dbae.jpg",
+    "risk_score": 72.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1134.23,
+          44.21,
+          1164.61,
+          133.65
+        ],
+        "annotation_id": 32979,
+        "message_vi": "[CCCL] Box #32979 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.85, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.23,
+          212.96,
+          27.23,
+          253.46
+        ],
+        "annotation_id": 32993,
+        "message_vi": "[CCCL] Box #32993 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.46, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          18.8,
+          320.2,
+          35.2,
+          333.8
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 18,
+    "image_id": "c3db3042-11a5ab24.jpg",
+    "risk_score": 72.0,
+    "reasons": [
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          944.55,
+          390.8,
+          1211.57,
+          476.89
+        ],
+        "annotation_id": 202085,
+        "message_vi": "[CCCL] Box #202085 ('car') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          944.55,
+          390.8,
+          1211.57,
+          476.89
+        ],
+        "annotation_id": 202085,
+        "message_vi": "Box #202085 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.10, |z|=4.0)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 19,
+    "image_id": "b95c97a9-48663434.jpg",
+    "risk_score": 71.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          175.3,
+          211.6,
+          600.7,
+          424.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.99 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          682.16,
+          179.35,
+          813.26,
+          286.3
+        ],
+        "annotation_id": 84407,
+        "message_vi": "Box #84407 ('truck') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.34)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 25.7s cho 17 vật thể (1.5s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 20,
+    "image_id": "b93942f9-65eda0a3.jpg",
+    "risk_score": 70.7,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1013.94,
+          297.8,
+          1089.35,
+          355.55
+        ],
+        "annotation_id": 82675,
+        "message_vi": "[CCCL] Box #82675 ('car') nghi cắt hẹp thiếu thân (tight) (IoU=0.57, ContainmentGap=0.43)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 21,
+    "image_id": "baa59d18-90fc3158.jpg",
+    "risk_score": 70.3,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1097.2,
+          230.1,
+          1146.3,
+          278.8
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.87 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          693.37,
+          240.94,
+          762.72,
+          303.24
+        ],
+        "annotation_id": 96427,
+        "message_vi": "[CCCL] Box #96427 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.74, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1086.0,
+          75.2,
+          1112.4,
+          131.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên phải (đồng thuận 100%, conf=0.63 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          506.49,
+          255.05,
+          533.53,
+          289.13
+        ],
+        "annotation_id": 96424,
+        "message_vi": "Box #96424 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.17)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          932.45,
+          0.39,
+          988.87,
+          42.7
+        ],
+        "annotation_id": 96431,
+        "message_vi": "Box #96431 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 22,
+    "image_id": "c72db42a-c9ea9102.jpg",
+    "risk_score": 69.8,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.0,
+          292.24,
+          376.96,
+          614.1
+        ],
+        "annotation_id": 241375,
+        "message_vi": "[CCCL] Box #241375 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.88, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          527.58,
+          342.45,
+          648.6,
+          410.69
+        ],
+        "annotation_id": 241377,
+        "message_vi": "[CCCL] Box #241377 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.90, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 23,
+    "image_id": "bc07d865-b2971089.jpg",
+    "risk_score": 69.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          562.66,
+          364.96,
+          597.51,
+          394.3
+        ],
+        "annotation_id": 112666,
+        "message_vi": "[CCCL] Box #112666 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.79, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          546.15,
+          397.97,
+          575.5,
+          408.97
+        ],
+        "annotation_id": 112667,
+        "message_vi": "[CCCL] Box #112667 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.58, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          634.18,
+          405.31,
+          656.19,
+          421.81
+        ],
+        "annotation_id": 112668,
+        "message_vi": "[CCCL] Box #112668 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.74, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          487.47,
+          377.8,
+          511.31,
+          394.3
+        ],
+        "annotation_id": 112669,
+        "message_vi": "[CCCL] Box #112669 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.51, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 24,
+    "image_id": "c0d8d6d0-f2152200.jpg",
+    "risk_score": 69.0,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          455.86,
+          396.9,
+          498.04,
+          466.09
+        ],
+        "annotation_id": 166690,
+        "message_vi": "[CCCL] Box #166690 gán 'truck' nhưng nghi nhầm với 'pedestrian' (Cleanlab margin=0.58, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          536.86,
+          435.71,
+          550.36,
+          469.46
+        ],
+        "annotation_id": 166688,
+        "message_vi": "Box #166688 ('pedestrian') bị che khuất 57% bởi Box #166696 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 25,
+    "image_id": "bf971590-0308762e.jpg",
+    "risk_score": 68.3,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 8.9s cho 5 vật thể (1.8s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 26,
+    "image_id": "bd82f517-793eb747.jpg",
+    "risk_score": 68.0,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1229.42,
+          212.41,
+          1276.63,
+          282.33
+        ],
+        "annotation_id": 129217,
+        "message_vi": "[CCCL] Box #129217 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.81, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 27,
+    "image_id": "b645271a-42c7ec52.jpg",
+    "risk_score": 67.2,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          84.4,
+          212.77,
+          131.85,
+          260.22
+        ],
+        "annotation_id": 51109,
+        "message_vi": "[CCCL] Box #51109 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.47, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          56.2,
+          340.8,
+          214.2,
+          426.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.86 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          632.39,
+          339.82,
+          679.85,
+          385.74
+        ],
+        "annotation_id": 51122,
+        "message_vi": "Box #51122 ('car') bị che khuất 46% bởi Box #51121 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 43.6s cho 32 vật thể (1.4s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 28,
+    "image_id": "c84744c1-4307c1e2.jpg",
+    "risk_score": 67.0,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          219.6,
+          247.06,
+          348.12,
+          581.45
+        ],
+        "annotation_id": 253598,
+        "message_vi": "[CCCL] Box #253598 ('pedestrian') nghi vẽ rộng dư mép (loose) (IoU=0.56, ContainmentGap=0.44)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 29,
+    "image_id": "b85b0853-e2b7537e.jpg",
+    "risk_score": 66.5,
+    "reasons": [
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          838.56,
+          55.44,
+          888.76,
+          156.17
+        ],
+        "annotation_id": 74360,
+        "message_vi": "[CCCL] Box #74360 ('traffic sign') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      },
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          830.0,
+          147.6,
+          905.89,
+          223.5
+        ],
+        "annotation_id": 74361,
+        "message_vi": "[CCCL] Box #74361 ('traffic sign') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          796.94,
+          1.93,
+          832.23,
+          32.94
+        ],
+        "annotation_id": 74357,
+        "message_vi": "Box #74357 ('traffic light') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.31)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 30,
+    "image_id": "b57b9ee8-e2a6d34d.jpg",
+    "risk_score": 66.0,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 9.4s cho 7 vật thể (1.3s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 31,
+    "image_id": "b3e72283-d1f9593d.jpg",
+    "risk_score": 65.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          710.8,
+          380.4,
+          727.8,
+          393.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          710.6,
+          359.5,
+          727.5,
+          372.8
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.65 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          599.75,
+          398.6,
+          644.29,
+          426.8
+        ],
+        "annotation_id": 23554,
+        "message_vi": "[CCCL] Box #23554 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.33, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          433.48,
+          389.69,
+          501.77,
+          455.01
+        ],
+        "annotation_id": 23559,
+        "message_vi": "[CCCL] Box #23559 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.31, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 32,
+    "image_id": "c65628b7-82c1aa6f.jpg",
+    "risk_score": 65.5,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          878.3,
+          197.3,
+          920.8,
+          240.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.82 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          863.6,
+          242.2,
+          881.1,
+          266.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 33,
+    "image_id": "b825dfb7-442f3c75.jpg",
+    "risk_score": 65.1,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 14.1s cho 14 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 34,
+    "image_id": "c4cb6f64-283904da.jpg",
+    "risk_score": 64.9,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          950.79,
+          343.13,
+          1127.97,
+          471.65
+        ],
+        "annotation_id": 212556,
+        "message_vi": "[CCCL] Box #212556 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.55, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 30.6s cho 27 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 35,
+    "image_id": "c56ad92a-40a9f774.jpg",
+    "risk_score": 64.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          274.9,
+          380.0,
+          428.4,
+          428.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.94 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 36,
+    "image_id": "c1207647-f966579a.jpg",
+    "risk_score": 64.4,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 18.2s cho 23 vật thể (0.8s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 37,
+    "image_id": "b59413ff-5885b827.jpg",
+    "risk_score": 64.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          921.2,
+          81.2,
+          947.8,
+          151.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.74 vs t_c=0.64)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1088.18,
+          58.79,
+          1145.29,
+          211.09
+        ],
+        "annotation_id": 43303,
+        "message_vi": "Box #43303 ('pedestrian') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=211px, joint_z=4.7)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          956.04,
+          80.07,
+          1027.71,
+          226.76
+        ],
+        "annotation_id": 43305,
+        "message_vi": "Box #43305 ('pedestrian') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=227px, joint_z=4.3)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1234.88,
+          44.23,
+          1278.55,
+          206.61
+        ],
+        "annotation_id": 43307,
+        "message_vi": "Box #43307 ('pedestrian') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=207px, joint_z=4.9)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          491.88,
+          106.94,
+          579.22,
+          186.45
+        ],
+        "annotation_id": 43309,
+        "message_vi": "Box #43309 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=186px, joint_z=4.5)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 38,
+    "image_id": "b5e387a7-6a010e5e.jpg",
+    "risk_score": 63.7,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          851.08,
+          299.5,
+          864.54,
+          315.66
+        ],
+        "annotation_id": 47222,
+        "message_vi": "Box #47222 ('traffic light') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.27)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          497.02,
+          225.46,
+          527.98,
+          260.46
+        ],
+        "annotation_id": 47208,
+        "message_vi": "Box #47208 ('traffic light') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.35)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 39,
+    "image_id": "bedbeb83-fe19f8c6.jpg",
+    "risk_score": 63.1,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          584.55,
+          505.19,
+          607.58,
+          517.48
+        ],
+        "annotation_id": 144431,
+        "message_vi": "Box #144431 ('car') bị che khuất 100% bởi Box #144433 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          616.79,
+          503.66,
+          632.15,
+          512.87
+        ],
+        "annotation_id": 144423,
+        "message_vi": "Box #144423 ('car') bị che khuất 88% bởi Box #144433 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          25.54,
+          480.63,
+          200.66,
+          534.37
+        ],
+        "annotation_id": 144430,
+        "message_vi": "Box #144430 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.26, |z|=4.2)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 40,
+    "image_id": "b204a5c1-064b0040.jpg",
+    "risk_score": 62.4,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1024.6,
+          128.91,
+          1068.43,
+          167.59
+        ],
+        "annotation_id": 3163,
+        "message_vi": "[CCCL] Box #3163 ('traffic sign') nghi vẽ rộng dư mép (loose) (IoU=0.35, ContainmentGap=0.59)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          676.53,
+          284.9,
+          685.56,
+          295.21
+        ],
+        "annotation_id": 3157,
+        "message_vi": "Box #3157 ('car') bị che khuất 100% bởi Box #3158 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 41,
+    "image_id": "c050ecbc-968adb56.jpg",
+    "risk_score": 61.9,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          633.04,
+          324.0,
+          649.92,
+          342.56
+        ],
+        "annotation_id": 159966,
+        "message_vi": "Box #159966 ('truck') bị che khuất 49% bởi Box #159967 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 16.2s cho 17 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 42,
+    "image_id": "b5bd48b6-c1f01e7a.jpg",
+    "risk_score": 61.6,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          486.0,
+          355.1,
+          671.7,
+          502.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.98 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          706.23,
+          286.98,
+          726.19,
+          313.19
+        ],
+        "annotation_id": 45765,
+        "message_vi": "[CCCL] Box #45765 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.78, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 43,
+    "image_id": "c3968de8-21d6c364.jpg",
+    "risk_score": 61.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          692.0,
+          221.73,
+          757.75,
+          291.34
+        ],
+        "annotation_id": 198950,
+        "message_vi": "[CCCL] Box #198950 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.37, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          584.1,
+          258.1,
+          628.1,
+          284.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.70 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 44,
+    "image_id": "b8f2d63d-9a3923f7.jpg",
+    "risk_score": 60.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          396.66,
+          119.15,
+          424.87,
+          148.94
+        ],
+        "annotation_id": 79865,
+        "message_vi": "[CCCL] Box #79865 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.86, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          341.78,
+          84.66,
+          355.89,
+          97.2
+        ],
+        "annotation_id": 79860,
+        "message_vi": "[CCCL] Box #79860 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.58, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          503.26,
+          125.42,
+          569.11,
+          191.26
+        ],
+        "annotation_id": 79870,
+        "message_vi": "Box #79870 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=191px, joint_z=4.2)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          0.0,
+          100.34,
+          42.35,
+          203.81
+        ],
+        "annotation_id": 79880,
+        "message_vi": "Box #79880 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=204px, joint_z=4.5)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 37.1s cho 34 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 45,
+    "image_id": "c8b46126-d3019096.jpg",
+    "risk_score": 60.2,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          460.4,
+          298.14,
+          532.87,
+          389.51
+        ],
+        "annotation_id": 257936,
+        "message_vi": "[CCCL] Box #257936 gán 'bus' nhưng nghi nhầm với 'car' (Cleanlab margin=0.93, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          233.55,
+          197.31,
+          442.68,
+          367.45
+        ],
+        "annotation_id": 257938,
+        "message_vi": "[CCCL] Box #257938 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.57, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          435.19,
+          290.26,
+          488.76,
+          342.25
+        ],
+        "annotation_id": 257935,
+        "message_vi": "Box #257935 ('car') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.24)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          556.89,
+          277.66,
+          864.09,
+          510.81
+        ],
+        "annotation_id": 257939,
+        "message_vi": "[CCCL] Box #257939 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.63, ContainmentGap=0.37)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 46,
+    "image_id": "c1a5825c-f41039d1.jpg",
+    "risk_score": 59.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          669.5,
+          360.2,
+          679.8,
+          390.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng giữa đường (đồng thuận 100%, conf=0.62 vs t_c=0.64)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          928.33,
+          349.37,
+          952.04,
+          424.24
+        ],
+        "annotation_id": 177511,
+        "message_vi": "Box #177511 ('pedestrian') bị che khuất 100% bởi Box #177524 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 32.3s cho 31 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 47,
+    "image_id": "bc6a6534-e950719c.jpg",
+    "risk_score": 59.5,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1128.1,
+          295.2,
+          1162.1,
+          326.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên phải (đồng thuận 100%, conf=0.75 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 43.4s cho 58 vật thể (0.7s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 48,
+    "image_id": "c5ca1272-c0d0ab9a.jpg",
+    "risk_score": 59.2,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          628.26,
+          204.18,
+          656.53,
+          214.95
+        ],
+        "annotation_id": 225600,
+        "message_vi": "[CCCL] Box #225600 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.74, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 43.5s cho 41 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 49,
+    "image_id": "b20b69d2-6e2b9e73.jpg",
+    "risk_score": 58.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.6,
+          315.9,
+          326.2,
+          617.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên trái (đồng thuận 100%, conf=0.99 vs t_c=0.76)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          744.16,
+          250.8,
+          775.35,
+          281.67
+        ],
+        "annotation_id": 3400,
+        "message_vi": "[CCCL] Box #3400 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.83, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 50,
+    "image_id": "c3f50821-74cff39b.jpg",
+    "risk_score": 58.7,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (dawn/dusk, clear, 10 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 51,
+    "image_id": "bfea6630-3fa3b8fb.jpg",
+    "risk_score": 58.5,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          169.6,
+          338.88,
+          206.75,
+          420.54
+        ],
+        "annotation_id": 156010,
+        "message_vi": "[CCCL] Box #156010 ('pedestrian') nghi cắt hẹp thiếu thân (tight) (IoU=0.39, ContainmentGap=0.61)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 42.2s cho 39 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 52,
+    "image_id": "c05f6683-01c5215b.jpg",
+    "risk_score": 58.1,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          463.27,
+          318.9,
+          477.24,
+          327.55
+        ],
+        "annotation_id": 160482,
+        "message_vi": "Box #160482 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.12)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 38.1s cho 33 vật thể (1.2s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 53,
+    "image_id": "c2021f20-6c78f954.jpg",
+    "risk_score": 57.7,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          775.6,
+          128.3,
+          810.2,
+          194.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.74 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 54,
+    "image_id": "b61456bb-5bfb50ee.jpg",
+    "risk_score": 57.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.0,
+          313.76,
+          240.58,
+          519.53
+        ],
+        "annotation_id": 49330,
+        "message_vi": "[CCCL] Box #49330 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.34, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          469.38,
+          393.61,
+          500.09,
+          485.74
+        ],
+        "annotation_id": 49327,
+        "message_vi": "Box #49327 ('pedestrian') bị che khuất 61% bởi Box #49329 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 55,
+    "image_id": "c7b41787-4e83c33d.jpg",
+    "risk_score": 56.8,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          533.02,
+          292.91,
+          547.47,
+          311.3
+        ],
+        "annotation_id": 247419,
+        "message_vi": "[CCCL] Box #247419 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.56, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          602.64,
+          340.2,
+          623.66,
+          355.96
+        ],
+        "annotation_id": 247427,
+        "message_vi": "Box #247427 ('car') bị che khuất 100% bởi Box #247422 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          588.19,
+          338.89,
+          605.27,
+          355.96
+        ],
+        "annotation_id": 247428,
+        "message_vi": "Box #247428 ('car') bị che khuất 100% bởi Box #247422 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 16.0s cho 18 vật thể (0.9s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 56,
+    "image_id": "c2e4e91e-cf165083.jpg",
+    "risk_score": 56.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          291.97,
+          291.97,
+          461.67,
+          391.79
+        ],
+        "annotation_id": 190852,
+        "message_vi": "[CCCL] Box #190852 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.82, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          945.8,
+          281.99,
+          1278.95,
+          534.04
+        ],
+        "annotation_id": 190853,
+        "message_vi": "[CCCL] Box #190853 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.98, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 57,
+    "image_id": "b255cd6c-5ccba454.jpg",
+    "risk_score": 56.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          368.7,
+          248.7,
+          399.9,
+          297.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.82 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 58,
+    "image_id": "c836f138-aa4d7408.jpg",
+    "risk_score": 55.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          499.01,
+          339.82,
+          665.86,
+          381.15
+        ],
+        "annotation_id": 252720,
+        "message_vi": "[CCCL] Box #252720 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.67, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 12.8s cho 15 vật thể (0.9s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 59,
+    "image_id": "bccad38e-0f5097a8.jpg",
+    "risk_score": 55.5,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          749.1,
+          334.3,
+          763.0,
+          358.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          648.6,
+          288.0,
+          664.5,
+          305.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 60,
+    "image_id": "b26ba07a-38f78442.jpg",
+    "risk_score": 55.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1104.4,
+          136.9,
+          1206.9,
+          203.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.83 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 61,
+    "image_id": "c3d39d44-4ee18d50.jpg",
+    "risk_score": 54.5,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          109.1,
+          70.4,
+          143.8,
+          121.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 67%, conf=0.67 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          219.8,
+          119.8,
+          237.6,
+          148.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 67%, conf=0.64 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          682.52,
+          154.72,
+          761.13,
+          200.89
+        ],
+        "annotation_id": 201904,
+        "message_vi": "[CCCL] Box #201904 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.47, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 27.5s cho 22 vật thể (1.2s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 62,
+    "image_id": "be3a20e2-7791c4b9.jpg",
+    "risk_score": 54.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          109.6,
+          371.8,
+          142.1,
+          458.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.75 vs t_c=0.64)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 36.8s cho 34 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 63,
+    "image_id": "ca5f8e49-0df2e0a1.jpg",
+    "risk_score": 54.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          240.2,
+          262.5,
+          272.2,
+          292.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.83 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          191.49,
+          293.32,
+          320.68,
+          349.55
+        ],
+        "annotation_id": 278385,
+        "message_vi": "[CCCL] Box #278385 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.69, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 64,
+    "image_id": "c9403737-33cab241.jpg",
+    "risk_score": 53.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          535.75,
+          498.63,
+          569.8,
+          535.97
+        ],
+        "annotation_id": 264975,
+        "message_vi": "[CCCL] Box #264975 gán 'traffic sign' nhưng nghi nhầm với 'car' (Cleanlab margin=0.80, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          466.56,
+          498.63,
+          547.83,
+          562.33
+        ],
+        "annotation_id": 264976,
+        "message_vi": "[CCCL] Box #264976 gán 'traffic sign' nhưng nghi nhầm với 'car' (Cleanlab margin=0.94, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          331.47,
+          507.42,
+          366.61,
+          520.6
+        ],
+        "annotation_id": 264974,
+        "message_vi": "[CCCL] Box #264974 gán 'traffic sign' nhưng nghi nhầm với 'car' (Cleanlab margin=0.44, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 65,
+    "image_id": "beeaded5-9bb26175.jpg",
+    "risk_score": 52.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          675.0,
+          347.5,
+          694.9,
+          371.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 67%, conf=0.69 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          199.8,
+          382.05,
+          309.15,
+          446.85
+        ],
+        "annotation_id": 145125,
+        "message_vi": "Box #145125 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.13)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 66,
+    "image_id": "bb2f678a-af43ed71.jpg",
+    "risk_score": 52.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          75.87,
+          436.0,
+          131.31,
+          465.78
+        ],
+        "annotation_id": 102308,
+        "message_vi": "[CCCL] Box #102308 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.73, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 67,
+    "image_id": "b462d8a3-a32ccc75.jpg",
+    "risk_score": 52.0,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          515.16,
+          400.31,
+          562.48,
+          447.63
+        ],
+        "annotation_id": 28585,
+        "message_vi": "[CCCL] Box #28585 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.62, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          515.16,
+          400.31,
+          562.48,
+          447.63
+        ],
+        "annotation_id": 28585,
+        "message_vi": "Box #28585 ('bus') bị che khuất 52% bởi 3 box (chính: Box #28584) nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 68,
+    "image_id": "c6a4abc9-e999da65.jpg",
+    "risk_score": 51.7,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          777.58,
+          270.41,
+          1139.74,
+          461.75
+        ],
+        "annotation_id": 235815,
+        "message_vi": "[CCCL] Box #235815 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.42, ContainmentGap=0.58)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 69,
+    "image_id": "bcec9d23-1430d31c.jpg",
+    "risk_score": 50.7,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          521.6,
+          294.9,
+          543.5,
+          308.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          510.84,
+          365.97,
+          523.12,
+          393.61
+        ],
+        "annotation_id": 122936,
+        "message_vi": "Box #122936 ('pedestrian') bị che khuất 45% bởi Box #122946 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 70,
+    "image_id": "bf234dae-307f8179.jpg",
+    "risk_score": 50.4,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          164.75,
+          354.95,
+          245.62,
+          408.87
+        ],
+        "annotation_id": 148237,
+        "message_vi": "[CCCL] Box #148237 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.53, ContainmentGap=0.42)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 71,
+    "image_id": "bf928096-34a8405b.jpg",
+    "risk_score": 49.9,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (night, clear, 31 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 72,
+    "image_id": "b81771ca-32f6b949.jpg",
+    "risk_score": 49.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          428.11,
+          291.47,
+          518.31,
+          351.87
+        ],
+        "annotation_id": 71865,
+        "message_vi": "[CCCL] Box #71865 gán 'car' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.94, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          554.0,
+          286.98,
+          615.14,
+          345.63
+        ],
+        "annotation_id": 71866,
+        "message_vi": "[CCCL] Box #71866 gán 'car' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.91, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 73,
+    "image_id": "c1ca33ef-2b3cedac.jpg",
+    "risk_score": 49.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          746.11,
+          275.59,
+          869.29,
+          369.9
+        ],
+        "annotation_id": 179374,
+        "message_vi": "[CCCL] Box #179374 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.76, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 74,
+    "image_id": "b67a1d26-573dee1f.jpg",
+    "risk_score": 49.1,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          418.87,
+          386.4,
+          445.83,
+          416.36
+        ],
+        "annotation_id": 53042,
+        "message_vi": "[CCCL] Box #53042 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.54, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 32.8s cho 29 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 75,
+    "image_id": "c9a4c2a2-e2ef482c.jpg",
+    "risk_score": 48.8,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1.09,
+          100.4,
+          39.55,
+          109.14
+        ],
+        "annotation_id": 270146,
+        "message_vi": "Box #270146 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 76,
+    "image_id": "c179d309-0e034578.jpg",
+    "risk_score": 48.6,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          271.5,
+          289.7,
+          293.9,
+          317.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.80 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 77,
+    "image_id": "c606dc56-2a64e82c.jpg",
+    "risk_score": 48.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          532.5,
+          266.0,
+          556.2,
+          292.0
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 78,
+    "image_id": "b784ff27-14060d57.jpg",
+    "risk_score": 48.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1040.9,
+          430.6,
+          1278.4,
+          555.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.95 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 79,
+    "image_id": "c2e3fe05-fa312f4d.jpg",
+    "risk_score": 48.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          410.2,
+          95.7,
+          436.2,
+          122.0
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.82 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 80,
+    "image_id": "c1797ffb-633a7ed8.jpg",
+    "risk_score": 47.8,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (night, snowy, 12 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 81,
+    "image_id": "b3c094d3-75cda540.jpg",
+    "risk_score": 47.3,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          973.6,
+          468.6,
+          1000.9,
+          489.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên phải (đồng thuận 100%, conf=0.70 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          136.9,
+          519.2,
+          158.1,
+          537.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.66 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          494.7,
+          544.12,
+          520.72,
+          574.73
+        ],
+        "annotation_id": 21867,
+        "message_vi": "Box #21867 ('car') nghi lệch tâm viền (IoU với gợi ý chuẩn chỉ đạt 0.33)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 82,
+    "image_id": "bb3bb8c0-2ef3abc6.jpg",
+    "risk_score": 47.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          51.5,
+          199.4,
+          81.7,
+          227.8
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          596.65,
+          278.76,
+          706.69,
+          331.95
+        ],
+        "annotation_id": 102744,
+        "message_vi": "[CCCL] Box #102744 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.53, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          486.15,
+          96.23,
+          594.17,
+          166.3
+        ],
+        "annotation_id": 102782,
+        "message_vi": "[CCCL] Box #102782 ('car') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          486.15,
+          96.23,
+          594.17,
+          166.3
+        ],
+        "annotation_id": 102782,
+        "message_vi": "Box #102782 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=166px, joint_z=4.7)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 30.9s cho 42 vật thể (0.7s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 83,
+    "image_id": "b888e048-8018b284.jpg",
+    "risk_score": 46.8,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          38.68,
+          306.95,
+          87.34,
+          341.88
+        ],
+        "annotation_id": 76012,
+        "message_vi": "Box #76012 ('car') bị che khuất 100% bởi Box #76013 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 84,
+    "image_id": "be2c1849-662a650d.jpg",
+    "risk_score": 46.7,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          675.11,
+          414.48,
+          755.07,
+          475.3
+        ],
+        "annotation_id": 136378,
+        "message_vi": "Box #136378 ('car') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.33)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 85,
+    "image_id": "bcbbfe2a-33e57bea.jpg",
+    "risk_score": 46.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          367.45,
+          353.09,
+          414.96,
+          384.26
+        ],
+        "annotation_id": 120983,
+        "message_vi": "[CCCL] Box #120983 gán 'pedestrian' nhưng nghi nhầm với 'car' (Cleanlab margin=0.50, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          259.08,
+          369.42,
+          349.64,
+          403.56
+        ],
+        "annotation_id": 120985,
+        "message_vi": "[CCCL] Box #120985 gán 'pedestrian' nhưng nghi nhầm với 'car' (Cleanlab margin=0.84, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 86,
+    "image_id": "c21f174e-63f35244.jpg",
+    "risk_score": 46.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          691.0,
+          236.6,
+          710.5,
+          254.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng giữa đường (đồng thuận 100%, conf=0.67 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          430.85,
+          281.57,
+          460.8,
+          304.03
+        ],
+        "annotation_id": 183753,
+        "message_vi": "Box #183753 ('car') bị che khuất 51% bởi 2 box (chính: Box #183730) nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 87,
+    "image_id": "c95f4860-c29c8118.jpg",
+    "risk_score": 45.9,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          271.11,
+          372.31,
+          324.83,
+          407.29
+        ],
+        "annotation_id": 266507,
+        "message_vi": "[CCCL] Box #266507 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.69, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 88,
+    "image_id": "b783536b-93708b03.jpg",
+    "risk_score": 45.6,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1050.6,
+          226.8,
+          1078.5,
+          246.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          172.94,
+          151.36,
+          206.72,
+          175.93
+        ],
+        "annotation_id": 65323,
+        "message_vi": "Box #65323 ('traffic light') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.34)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 89,
+    "image_id": "beccfad4-d24a29c5.jpg",
+    "risk_score": 45.4,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          363.58,
+          150.88,
+          375.82,
+          176.59
+        ],
+        "annotation_id": 143759,
+        "message_vi": "[CCCL] Box #143759 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.46, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          903.85,
+          190.97,
+          1171.95,
+          350.12
+        ],
+        "annotation_id": 143743,
+        "message_vi": "[CCCL] Box #143743 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.39, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1217.45,
+          136.5,
+          1278.66,
+          207.5
+        ],
+        "annotation_id": 143763,
+        "message_vi": "Box #143763 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 90,
+    "image_id": "c1d9b74d-57a10465.jpg",
+    "risk_score": 45.0,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          961.25,
+          164.94,
+          1279.13,
+          435.83
+        ],
+        "annotation_id": 179764,
+        "message_vi": "[CCCL] Box #179764 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.80, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 91,
+    "image_id": "b710d831-faa2aa67.jpg",
+    "risk_score": 44.7,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          925.1,
+          326.1,
+          991.5,
+          355.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.76 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 92,
+    "image_id": "bf4b0c94-a416bc37.jpg",
+    "risk_score": 44.3,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          511.5,
+          321.2,
+          532.6,
+          334.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 93,
+    "image_id": "c2302f7c-85b15ee2.jpg",
+    "risk_score": 44.0,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (daytime, overcast, 24 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 94,
+    "image_id": "bcef3e08-801cf8bd.jpg",
+    "risk_score": 43.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          685.94,
+          363.05,
+          912.52,
+          496.94
+        ],
+        "annotation_id": 123148,
+        "message_vi": "[CCCL] Box #123148 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.69, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 95,
+    "image_id": "be66a004-91dbe123.jpg",
+    "risk_score": 43.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          614.92,
+          328.69,
+          722.97,
+          396.87
+        ],
+        "annotation_id": 139677,
+        "message_vi": "[CCCL] Box #139677 gán 'bus' nhưng nghi nhầm với 'car' (Cleanlab margin=0.46, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          886.05,
+          391.69,
+          1207.7,
+          501.35
+        ],
+        "annotation_id": 139681,
+        "message_vi": "Box #139681 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=2.93, |z|=3.7)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 96,
+    "image_id": "c5b2506d-1c31cee3.jpg",
+    "risk_score": 43.3,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          921.9,
+          285.1,
+          967.7,
+          360.1
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.64 vs t_c=0.64)"
+      },
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          39.5,
+          316.96,
+          81.77,
+          332.57
+        ],
+        "annotation_id": 223779,
+        "message_vi": "Box #223779 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.21)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 97,
+    "image_id": "c44bf71d-c073c94e.jpg",
+    "risk_score": 43.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          25.8,
+          191.6,
+          40.8,
+          218.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.65 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          804.1,
+          285.6,
+          896.5,
+          333.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng giữa đường (đồng thuận 100%, conf=0.72 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 98,
+    "image_id": "c690ecdd-1dd0cb93.jpg",
+    "risk_score": 42.5,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          396.45,
+          321.83,
+          410.23,
+          341.73
+        ],
+        "annotation_id": 234465,
+        "message_vi": "Box #234465 ('pedestrian') bị che khuất 100% bởi Box #234455 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 99,
+    "image_id": "b1d968b9-ce42734f.jpg",
+    "risk_score": 42.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          891.0,
+          306.7,
+          903.8,
+          330.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 100,
+    "image_id": "b4b7133e-5672ca28.jpg",
+    "risk_score": 41.6,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          776.1,
+          202.14,
+          806.05,
+          220.85
+        ],
+        "annotation_id": 33179,
+        "message_vi": "Box #33179 ('traffic light') nghi vẽ quá rộng (loose box) (IoU với gợi ý chuẩn chỉ đạt 0.30)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 101,
+    "image_id": "b2932832-df9384eb.jpg",
+    "risk_score": 41.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          454.04,
+          406.65,
+          544.41,
+          476.08
+        ],
+        "annotation_id": 10132,
+        "message_vi": "[CCCL] Box #10132 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.43, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          233.16,
+          401.62,
+          258.51,
+          408.23
+        ],
+        "annotation_id": 10137,
+        "message_vi": "Box #10137 ('traffic light') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.84, |z|=3.6)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 102,
+    "image_id": "bb94c68a-820fd793.jpg",
+    "risk_score": 41.0,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.62,
+          271.73,
+          187.24,
+          526.2
+        ],
+        "annotation_id": 106705,
+        "message_vi": "[CCCL] Box #106705 gán 'traffic sign' nhưng nghi nhầm với 'car' (Cleanlab margin=0.93, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          0.62,
+          271.73,
+          187.24,
+          526.2
+        ],
+        "annotation_id": 106705,
+        "message_vi": "Box #106705 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          0.62,
+          271.73,
+          187.24,
+          526.2
+        ],
+        "annotation_id": 106705,
+        "message_vi": "Box #106705 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=4.4)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 103,
+    "image_id": "c11c833f-e77889aa.jpg",
+    "risk_score": 40.7,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          810.5,
+          220.4,
+          849.0,
+          248.3
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.72 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          189.9,
+          134.9,
+          228.3,
+          162.3
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.70 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 104,
+    "image_id": "c2021f20-421a5da4.jpg",
+    "risk_score": 40.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          567.62,
+          357.95,
+          593.09,
+          377.42
+        ],
+        "annotation_id": 182550,
+        "message_vi": "[CCCL] Box #182550 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.52, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 17.3s cho 16 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 105,
+    "image_id": "b803d91d-6687e7f0.jpg",
+    "risk_score": 40.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          515.42,
+          294.58,
+          569.13,
+          312.49
+        ],
+        "annotation_id": 71444,
+        "message_vi": "[CCCL] Box #71444 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.61, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 33.2s cho 24 vật thể (1.4s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 106,
+    "image_id": "c98232a2-66e6e1fb.jpg",
+    "risk_score": 40.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1147.6,
+          293.1,
+          1206.8,
+          336.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.81 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 107,
+    "image_id": "c8d838f3-750f337e.jpg",
+    "risk_score": 39.9,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 22.8s cho 27 vật thể (0.8s/box)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          0.0,
+          298.21,
+          235.4,
+          581.22
+        ],
+        "annotation_id": 259863,
+        "message_vi": "Box #259863 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 108,
+    "image_id": "c7292daf-0761f9c4.jpg",
+    "risk_score": 39.7,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          702.68,
+          233.51,
+          741.24,
+          270.24
+        ],
+        "annotation_id": 241191,
+        "message_vi": "[CCCL] Box #241191 ('traffic sign') nghi cắt hẹp thiếu thân (tight) (IoU=0.43, ContainmentGap=0.54)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 109,
+    "image_id": "bb8f6c9a-690cfda6.jpg",
+    "risk_score": 39.3,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          231.86,
+          342.4,
+          259.83,
+          398.34
+        ],
+        "annotation_id": 106273,
+        "message_vi": "Box #106273 ('car') bị che khuất 46% bởi 2 box (chính: Box #106281) nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 10.9s cho 11 vật thể (1.0s/box)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          231.86,
+          342.4,
+          259.83,
+          398.34
+        ],
+        "annotation_id": 106273,
+        "message_vi": "Box #106273 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.50, |z|=4.7)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 110,
+    "image_id": "b769f2fa-026548da.jpg",
+    "risk_score": 39.2,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          463.8,
+          270.43,
+          483.7,
+          317.88
+        ],
+        "annotation_id": 64236,
+        "message_vi": "[CCCL] Box #64236 gán 'car' nhưng nghi nhầm với 'pedestrian' (Cleanlab margin=0.76, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          495.95,
+          268.89,
+          514.32,
+          324.0
+        ],
+        "annotation_id": 64239,
+        "message_vi": "[CCCL] Box #64239 gán 'car' nhưng nghi nhầm với 'pedestrian' (Cleanlab margin=0.64, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          511.26,
+          265.83,
+          525.03,
+          313.29
+        ],
+        "annotation_id": 64240,
+        "message_vi": "[CCCL] Box #64240 gán 'car' nhưng nghi nhầm với 'pedestrian' (Cleanlab margin=0.54, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 111,
+    "image_id": "c0a6cfd6-c22af944.jpg",
+    "risk_score": 39.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          336.2,
+          344.1,
+          362.1,
+          355.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          914.69,
+          422.27,
+          1063.64,
+          505.19
+        ],
+        "annotation_id": 164529,
+        "message_vi": "Box #164529 ('car') bị che khuất 32% bởi 2 box (chính: Box #164534) nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 112,
+    "image_id": "c747bbbf-683dbc92.jpg",
+    "risk_score": 38.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          536.86,
+          242.62,
+          550.36,
+          268.72
+        ],
+        "annotation_id": 242335,
+        "message_vi": "[CCCL] Box #242335 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.73, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 113,
+    "image_id": "bd1cf9f7-e0d0fcd9.jpg",
+    "risk_score": 38.4,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 41.6s cho 31 vật thể (1.3s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 114,
+    "image_id": "c889c950-af58a038.jpg",
+    "risk_score": 38.2,
+    "reasons": [
+      {
+        "issue_type": "GHOST_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          261.57,
+          373.59,
+          389.41,
+          432.0
+        ],
+        "annotation_id": 256329,
+        "message_vi": "[CCCL] Box #256329 ('car') không khớp tín hiệu đồng thuận nào (Nghi hộp ma / bóng phản chiếu)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 115,
+    "image_id": "b62bef56-3f15e2c9.jpg",
+    "risk_score": 38.1,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          101.25,
+          123.19,
+          148.5,
+          195.75
+        ],
+        "annotation_id": 50461,
+        "message_vi": "Box #50461 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=196px, joint_z=4.2)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          0.0,
+          106.31,
+          101.25,
+          229.5
+        ],
+        "annotation_id": 50462,
+        "message_vi": "Box #50462 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=230px, joint_z=4.3)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1208.92,
+          82.69,
+          1246.05,
+          178.87
+        ],
+        "annotation_id": 50464,
+        "message_vi": "Box #50464 ('pedestrian') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=179px, joint_z=4.5)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          731.36,
+          106.31,
+          807.3,
+          178.87
+        ],
+        "annotation_id": 50465,
+        "message_vi": "Box #50465 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=179px, joint_z=4.5)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          570.37,
+          104.62,
+          695.25,
+          226.12
+        ],
+        "annotation_id": 50466,
+        "message_vi": "Box #50466 ('car') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=226px, joint_z=4.3)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 116,
+    "image_id": "c428e890-674ecc9d.jpg",
+    "risk_score": 38.0,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          948.95,
+          132.95,
+          963.33,
+          150.02
+        ],
+        "annotation_id": 205098,
+        "message_vi": "[CCCL] Box #205098 ('traffic light') nghi cắt hẹp thiếu thân (tight) (IoU=0.15, ContainmentGap=0.85)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 117,
+    "image_id": "bf1a30f8-59a115d8.jpg",
+    "risk_score": 37.8,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (night, clear, 20 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 118,
+    "image_id": "b79d7247-1b5a4f2c.jpg",
+    "risk_score": 37.4,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          695.53,
+          277.29,
+          806.46,
+          376.14
+        ],
+        "annotation_id": 66240,
+        "message_vi": "[CCCL] Box #66240 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.49, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 119,
+    "image_id": "c1ed2bc1-883eb236.jpg",
+    "risk_score": 36.8,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          641.22,
+          282.19,
+          658.47,
+          322.95
+        ],
+        "annotation_id": 180691,
+        "message_vi": "Box #180691 ('pedestrian') bị che khuất 100% bởi Box #180688 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 120,
+    "image_id": "ba3d031c-e85b19e4.jpg",
+    "risk_score": 36.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          680.03,
+          298.21,
+          701.24,
+          316.93
+        ],
+        "annotation_id": 92229,
+        "message_vi": "[CCCL] Box #92229 gán 'bus' nhưng nghi nhầm với 'car' (Cleanlab margin=0.47, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1025.65,
+          303.2,
+          1279.36,
+          425.48
+        ],
+        "annotation_id": 92228,
+        "message_vi": "Box #92228 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      },
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          0.0,
+          207.9,
+          211.17,
+          407.02
+        ],
+        "annotation_id": 92241,
+        "message_vi": "Box #92241 ('bus') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 121,
+    "image_id": "bf8332bd-2f11c278.jpg",
+    "risk_score": 36.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1084.2,
+          363.3,
+          1109.0,
+          434.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.65 vs t_c=0.64)"
+      },
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          181.63,
+          325.53,
+          210.57,
+          342.5
+        ],
+        "annotation_id": 151686,
+        "message_vi": "[CCCL] Box #151686 gán 'traffic sign' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.35, đồng thuận=100%)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1020.65,
+          68.36,
+          1265.15,
+          149.19
+        ],
+        "annotation_id": 151707,
+        "message_vi": "Box #151707 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.6)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 122,
+    "image_id": "c21fba09-53381e9a.jpg",
+    "risk_score": 35.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          877.3,
+          159.2,
+          889.9,
+          172.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.65 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 123,
+    "image_id": "b582c0e7-5f9f8860.jpg",
+    "risk_score": 35.6,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          598.39,
+          256.2,
+          635.73,
+          267.78
+        ],
+        "annotation_id": 42783,
+        "message_vi": "Box #42783 ('car') bị che khuất 67% bởi Box #42792 nhưng đang để cờ occluded = False"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          598.39,
+          256.2,
+          635.73,
+          267.78
+        ],
+        "annotation_id": 42783,
+        "message_vi": "Box #42783 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.22, |z|=4.2)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 124,
+    "image_id": "bbadf190-864c9a43.jpg",
+    "risk_score": 35.2,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          594.45,
+          75.84,
+          619.4,
+          136.72
+        ],
+        "annotation_id": 108053,
+        "message_vi": "[CCCL] Box #108053 gán 'truck' nhưng nghi nhầm với 'traffic light' (Cleanlab margin=0.83, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 125,
+    "image_id": "c62cf532-b431541d.jpg",
+    "risk_score": 35.0,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          646.18,
+          433.83,
+          665.95,
+          454.7
+        ],
+        "annotation_id": 229716,
+        "message_vi": "Box #229716 ('car') bị che khuất 83% bởi Box #229718 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 126,
+    "image_id": "b3c0357a-10fef986.jpg",
+    "risk_score": 34.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1027.9,
+          476.4,
+          1058.2,
+          504.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên phải (đồng thuận 100%, conf=0.63 vs t_c=0.59)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          912.29,
+          183.53,
+          1067.93,
+          350.92
+        ],
+        "annotation_id": 21769,
+        "message_vi": "Box #21769 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=3.8)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 127,
+    "image_id": "c33251a6-e75f8824.jpg",
+    "risk_score": 34.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          72.57,
+          324.66,
+          203.66,
+          394.04
+        ],
+        "annotation_id": 194817,
+        "message_vi": "[CCCL] Box #194817 gán 'truck' nhưng nghi nhầm với 'bus' (Cleanlab margin=0.41, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 128,
+    "image_id": "b2d8704e-9e7dddd6.jpg",
+    "risk_score": 34.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          227.8,
+          122.3,
+          247.4,
+          143.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 67%, conf=0.69 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 129,
+    "image_id": "b2e54795-698ce97f.jpg",
+    "risk_score": 34.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          128.1,
+          372.4,
+          167.1,
+          440.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên trái (đồng thuận 100%, conf=0.79 vs t_c=0.64)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 130,
+    "image_id": "c0e834fd-b666a542.jpg",
+    "risk_score": 34.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          405.5,
+          206.6,
+          426.4,
+          224.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 131,
+    "image_id": "b5548481-6ffc0c74.jpg",
+    "risk_score": 33.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          483.1,
+          302.8,
+          502.6,
+          322.8
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.67 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 132,
+    "image_id": "b93f2cee-48325ee0.jpg",
+    "risk_score": 33.7,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          64.2,
+          30.8,
+          127.0,
+          56.0
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.73 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 133,
+    "image_id": "c7776076-222a8092.jpg",
+    "risk_score": 33.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1.01,
+          296.54,
+          236.15,
+          546.66
+        ],
+        "annotation_id": 245337,
+        "message_vi": "[CCCL] Box #245337 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.64, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 134,
+    "image_id": "c9cf1065-8dbf1363.jpg",
+    "risk_score": 33.1,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          996.7,
+          223.48,
+          1212.86,
+          290.99
+        ],
+        "annotation_id": 272049,
+        "message_vi": "Box #272049 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.20, |z|=4.1)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 135,
+    "image_id": "bc692855-56d61af4.jpg",
+    "risk_score": 32.9,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          315.49,
+          148.69,
+          326.73,
+          169.93
+        ],
+        "annotation_id": 116585,
+        "message_vi": "[CCCL] Box #116585 ('traffic light') nghi cắt hẹp thiếu thân (tight) (IoU=0.26, ContainmentGap=0.74)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 136,
+    "image_id": "bc574681-0a675ff3.jpg",
+    "risk_score": 32.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          314.12,
+          208.68,
+          396.49,
+          309.57
+        ],
+        "annotation_id": 115412,
+        "message_vi": "[CCCL] Box #115412 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.52, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 137,
+    "image_id": "bfef4a55-cb6a5afa.jpg",
+    "risk_score": 32.4,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (daytime, rainy, 13 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 138,
+    "image_id": "bb3bb8c0-89d55028.jpg",
+    "risk_score": 32.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          614.6,
+          268.6,
+          629.4,
+          287.5
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.73 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 139,
+    "image_id": "b44f2475-c80a51b7.jpg",
+    "risk_score": 32.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          943.8,
+          388.8,
+          964.9,
+          436.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng bên phải (đồng thuận 100%, conf=0.74 vs t_c=0.64)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 140,
+    "image_id": "ba19e1c4-c243da22.jpg",
+    "risk_score": 31.9,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          618.99,
+          220.15,
+          638.3,
+          239.46
+        ],
+        "annotation_id": 91444,
+        "message_vi": "[CCCL] Box #91444 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.67, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 141,
+    "image_id": "bebc6162-bf494364.jpg",
+    "risk_score": 31.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          576.87,
+          34.29,
+          626.01,
+          86.5
+        ],
+        "annotation_id": 143184,
+        "message_vi": "[CCCL] Box #143184 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.77, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          745.78,
+          5.12,
+          1062.1,
+          146.39
+        ],
+        "annotation_id": 143185,
+        "message_vi": "Box #143185 ('traffic sign') bất thường hình học/phối cảnh: diện tích bất thường so với batch (|z|=4.4)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 142,
+    "image_id": "b668a2f1-71cdf31d.jpg",
+    "risk_score": 31.4,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          575.41,
+          249.51,
+          657.68,
+          275.36
+        ],
+        "annotation_id": 52429,
+        "message_vi": "[CCCL] Box #52429 gán 'traffic light' nhưng nghi nhầm với 'traffic sign' (Cleanlab margin=0.86, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 143,
+    "image_id": "c585c0c4-f0596352.jpg",
+    "risk_score": 31.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          761.4,
+          242.1,
+          789.2,
+          286.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.70 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 144,
+    "image_id": "c317c38b-ce5550bb.jpg",
+    "risk_score": 30.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          608.0,
+          288.6,
+          676.3,
+          310.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 19.1s cho 23 vật thể (0.8s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 145,
+    "image_id": "bd0a1433-99c735e8.jpg",
+    "risk_score": 30.8,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          329.75,
+          200.04,
+          544.78,
+          416.82
+        ],
+        "annotation_id": 124101,
+        "message_vi": "[CCCL] Box #124101 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.70, đồng thuận=67%)"
+      },
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          680.1,
+          248.6,
+          703.6,
+          271.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 146,
+    "image_id": "bdf58c55-dee0b9f7.jpg",
+    "risk_score": 30.6,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          569.27,
+          327.92,
+          591.79,
+          348.47
+        ],
+        "annotation_id": 134431,
+        "message_vi": "[CCCL] Box #134431 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.42, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 147,
+    "image_id": "bac391de-5885bad6.jpg",
+    "risk_score": 30.4,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          259.37,
+          151.87,
+          318.94,
+          208.47
+        ],
+        "annotation_id": 97697,
+        "message_vi": "[CCCL] Box #97697 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.49, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 148,
+    "image_id": "b6976dce-3c045c22.jpg",
+    "risk_score": 30.2,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          396.28,
+          435.51,
+          413.63,
+          476.53
+        ],
+        "annotation_id": 54066,
+        "message_vi": "Box #54066 ('pedestrian') bị che khuất 100% bởi Box #54061 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 149,
+    "image_id": "b3a94ee5-68ed7d65.jpg",
+    "risk_score": 30.2,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (dawn/dusk, overcast, 23 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 150,
+    "image_id": "bf6315ee-ab762696.jpg",
+    "risk_score": 30.1,
+    "reasons": [
+      {
+        "issue_type": "HIGH_COMPLEXITY_SCENE",
+        "severity": "LOW",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Ảnh độ khó cao (night, undefined, 14 box) — nên kiểm tra lướt nhanh"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 151,
+    "image_id": "c993615f-768a9187.jpg",
+    "risk_score": 29.9,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          530.11,
+          381.71,
+          698.86,
+          439.09
+        ],
+        "annotation_id": 269408,
+        "message_vi": "Box #269408 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=2.94, |z|=3.7)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 152,
+    "image_id": "bfa5fc6e-e4c87cf7.jpg",
+    "risk_score": 29.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          303.2,
+          492.86,
+          434.65,
+          575.91
+        ],
+        "annotation_id": 153054,
+        "message_vi": "[CCCL] Box #153054 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.39, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 153,
+    "image_id": "b7c5b8ef-b233d513.jpg",
+    "risk_score": 29.3,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          1225.29,
+          370.58,
+          1277.7,
+          420.49
+        ],
+        "annotation_id": 68602,
+        "message_vi": "Box #68602 ('car') nghi cắt quá hẹp (tight box) (IoU với gợi ý chuẩn chỉ đạt 0.12)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 154,
+    "image_id": "b255cd6c-f2f28aff.jpg",
+    "risk_score": 29.1,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          195.32,
+          0.0,
+          300.74,
+          95.37
+        ],
+        "annotation_id": 6797,
+        "message_vi": "Box #6797 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 155,
+    "image_id": "b61212a0-78ccafee.jpg",
+    "risk_score": 29.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          742.9,
+          176.1,
+          792.8,
+          196.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 156,
+    "image_id": "b9fc97df-9b839325.jpg",
+    "risk_score": 28.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          153.7,
+          124.1,
+          196.2,
+          154.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.81 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 158,
+    "image_id": "c752e922-355b0f70.jpg",
+    "risk_score": 28.3,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          362.21,
+          317.54,
+          418.72,
+          349.83
+        ],
+        "annotation_id": 243242,
+        "message_vi": "Box #243242 ('car') bị che khuất 39% bởi 2 box (chính: Box #243244) nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 159,
+    "image_id": "c1fa7950-56a78519.jpg",
+    "risk_score": 28.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          434.1,
+          255.7,
+          450.6,
+          284.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 160,
+    "image_id": "b415cc29-7371aa85.jpg",
+    "risk_score": 27.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          555.7,
+          253.3,
+          597.5,
+          273.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.68 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 161,
+    "image_id": "b1d7b3ac-0bdb47dc.jpg",
+    "risk_score": 27.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          218.09,
+          285.29,
+          412.13,
+          453.27
+        ],
+        "annotation_id": 1045,
+        "message_vi": "[CCCL] Box #1045 gán 'truck' nhưng nghi nhầm với 'bus' (Cleanlab margin=0.81, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 162,
+    "image_id": "b651ca9e-a11f85d6.jpg",
+    "risk_score": 27.4,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          591.1,
+          256.1,
+          642.03,
+          314.51
+        ],
+        "annotation_id": 51471,
+        "message_vi": "[CCCL] Box #51471 gán 'bus' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.61, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 163,
+    "image_id": "c2841851-644a8cfe.jpg",
+    "risk_score": 27.3,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          518.52,
+          316.32,
+          578.4,
+          402.31
+        ],
+        "annotation_id": 187140,
+        "message_vi": "[CCCL] Box #187140 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.67, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 164,
+    "image_id": "b45d3222-6a6544e2.jpg",
+    "risk_score": 27.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          296.6,
+          137.3,
+          323.3,
+          195.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic light' ở vùng bên trái (đồng thuận 100%, conf=0.70 vs t_c=0.59)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 165,
+    "image_id": "becccb13-74e09a25.jpg",
+    "risk_score": 27.0,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          759.86,
+          149.82,
+          1027.13,
+          304.42
+        ],
+        "annotation_id": 143731,
+        "message_vi": "[CCCL] Box #143731 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.65, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 166,
+    "image_id": "bd6c7aef-f3373443.jpg",
+    "risk_score": 26.9,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          827.0,
+          280.1,
+          843.5,
+          289.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.62 vs t_c=0.67)"
+      },
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          718.29,
+          309.86,
+          749.48,
+          336.06
+        ],
+        "annotation_id": 128452,
+        "message_vi": "Box #128452 ('car') bị che khuất 62% bởi Box #128453 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 167,
+    "image_id": "c7bc7797-e6749988.jpg",
+    "risk_score": 26.7,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          389.3,
+          234.58,
+          420.49,
+          257.04
+        ],
+        "annotation_id": 247747,
+        "message_vi": "Box #247747 ('car') bị che khuất 100% bởi 2 box (chính: Box #247742) nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 168,
+    "image_id": "be8962cd-17e6f610.jpg",
+    "risk_score": 26.5,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          884.3,
+          311.8,
+          926.1,
+          341.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'car' ở vùng bên phải (đồng thuận 100%, conf=0.82 vs t_c=0.76)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 169,
+    "image_id": "b8b0554a-35795cdf.jpg",
+    "risk_score": 26.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          453.2,
+          271.5,
+          503.0,
+          298.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.72 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 171,
+    "image_id": "bb3bb8c0-4fa74f43.jpg",
+    "risk_score": 26.0,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 38.7s cho 28 vật thể (1.4s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 172,
+    "image_id": "b714a088-e91ac24f.jpg",
+    "risk_score": 26.0,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1190.87,
+          369.62,
+          1278.15,
+          413.27
+        ],
+        "annotation_id": 59704,
+        "message_vi": "Box #59704 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 173,
+    "image_id": "b27cde22-56abd0e1.jpg",
+    "risk_score": 25.8,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1254.39,
+          74.18,
+          1279.97,
+          95.92
+        ],
+        "annotation_id": 9123,
+        "message_vi": "Box #9123 ('car') bị che khuất 100% bởi Box #9121 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 175,
+    "image_id": "c56ad92a-8744e902.jpg",
+    "risk_score": 25.4,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          425.32,
+          550.0,
+          430.31,
+          551.5
+        ],
+        "annotation_id": 219972,
+        "message_vi": "Box #219972 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.33, |z|=4.3)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 177,
+    "image_id": "b953a340-d936cbba.jpg",
+    "risk_score": 25.1,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          328.47,
+          420.25,
+          444.49,
+          498.89
+        ],
+        "annotation_id": 84067,
+        "message_vi": "[CCCL] Box #84067 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.65, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 178,
+    "image_id": "b509067e-188e1123.jpg",
+    "risk_score": 24.9,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          855.9,
+          213.88,
+          884.25,
+          236.83
+        ],
+        "annotation_id": 36848,
+        "message_vi": "[CCCL] Box #36848 gán 'bus' nhưng nghi nhầm với 'car' (Cleanlab margin=0.64, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 179,
+    "image_id": "c71751ee-b6f43370.jpg",
+    "risk_score": 24.8,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          619.56,
+          357.95,
+          634.54,
+          377.42
+        ],
+        "annotation_id": 240500,
+        "message_vi": "Box #240500 ('car') bị che khuất 100% bởi Box #240503 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 180,
+    "image_id": "b2cce432-e17e840e.jpg",
+    "risk_score": 24.6,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          345.6,
+          341.1,
+          371.3,
+          374.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.70 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 181,
+    "image_id": "be3d3a81-326a032d.jpg",
+    "risk_score": 24.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          903.6,
+          243.3,
+          926.6,
+          257.3
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.72 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 182,
+    "image_id": "c93c1596-372a77b9.jpg",
+    "risk_score": 24.3,
+    "reasons": [
+      {
+        "issue_type": "BOUNDARY_MISMATCH",
+        "severity": "HIGH",
+        "bbox_hint": [
+          164.18,
+          343.61,
+          264.53,
+          400.53
+        ],
+        "annotation_id": 264771,
+        "message_vi": "[CCCL] Box #264771 ('car') nghi vẽ rộng dư mép (loose) (IoU=0.50, ContainmentGap=0.50)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 183,
+    "image_id": "b364b881-5dd3ec28.jpg",
+    "risk_score": 23.9,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1.92,
+          197.77,
+          37.36,
+          216.34
+        ],
+        "annotation_id": 17608,
+        "message_vi": "Box #17608 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 185,
+    "image_id": "c9a9a2a9-57519e11.jpg",
+    "risk_score": 23.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          0.0,
+          341.19,
+          186.12,
+          523.69
+        ],
+        "annotation_id": 270373,
+        "message_vi": "[CCCL] Box #270373 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.52, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 188,
+    "image_id": "c2d051a0-a1590f05.jpg",
+    "risk_score": 23.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          557.5,
+          218.7,
+          617.5,
+          254.2
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.71 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 189,
+    "image_id": "b7d9a95e-f9901594.jpg",
+    "risk_score": 23.1,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          429.8,
+          274.94,
+          485.82,
+          334.25
+        ],
+        "annotation_id": 69302,
+        "message_vi": "[CCCL] Box #69302 gán 'car' nhưng nghi nhầm với 'truck' (Cleanlab margin=0.55, đồng thuận=67%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 190,
+    "image_id": "c2ac826b-a3056d98.jpg",
+    "risk_score": 23.0,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          682.2,
+          360.2,
+          704.4,
+          373.8
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 191,
+    "image_id": "b605d5d8-d9310a5c.jpg",
+    "risk_score": 22.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          1026.6,
+          184.6,
+          1046.3,
+          209.9
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.66 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 193,
+    "image_id": "c663ebc6-46365c70.jpg",
+    "risk_score": 22.5,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          1.35,
+          156.26,
+          33.75,
+          210.26
+        ],
+        "annotation_id": 232032,
+        "message_vi": "Box #232032 ('traffic light') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      },
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          67.5,
+          447.3,
+          72.9,
+          479.7
+        ],
+        "annotation_id": 232040,
+        "message_vi": "Box #232040 ('pedestrian') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=0.17, |z|=4.0)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 194,
+    "image_id": "b79c1f8d-235c1229.jpg",
+    "risk_score": 22.4,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          893.6,
+          252.1,
+          931.5,
+          281.6
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên phải (đồng thuận 100%, conf=0.69 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 195,
+    "image_id": "c5b2506d-7e987d44.jpg",
+    "risk_score": 22.2,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          445.9,
+          305.8,
+          460.8,
+          344.7
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'pedestrian' ở vùng giữa đường (đồng thuận 100%, conf=0.62 vs t_c=0.64)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 198,
+    "image_id": "b29c2372-b53a797c.jpg",
+    "risk_score": 21.8,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          444.33,
+          191.81,
+          701.14,
+          331.98
+        ],
+        "annotation_id": 10456,
+        "message_vi": "[CCCL] Box #10456 gán 'truck' nhưng nghi nhầm với 'bus' (Cleanlab margin=0.67, đồng thuận=33%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 199,
+    "image_id": "c5a0d993-a86563c1.jpg",
+    "risk_score": 21.6,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          286.05,
+          0.75,
+          422.41,
+          89.91
+        ],
+        "annotation_id": 223036,
+        "message_vi": "Box #223036 ('traffic sign') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 200,
+    "image_id": "c3ecb3cb-5fb43d29.jpg",
+    "risk_score": 21.2,
+    "reasons": [
+      {
+        "issue_type": "DUPLICATE_BOX",
+        "severity": "HIGH",
+        "bbox_hint": [
+          538.68,
+          287.56,
+          555.16,
+          299.54
+        ],
+        "annotation_id": 202768,
+        "message_vi": "Nghi vẽ đúp Box #202768 trùng với Box #202764 ('car', IoU = 0.80)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 203,
+    "image_id": "be042f25-579f9c94.jpg",
+    "risk_score": 20.7,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          888.21,
+          362.97,
+          966.68,
+          435.02
+        ],
+        "annotation_id": 134953,
+        "message_vi": "[CCCL] Box #134953 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.72, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 204,
+    "image_id": "c5a170ce-85355a1b.jpg",
+    "risk_score": 20.6,
+    "reasons": [
+      {
+        "issue_type": "TRUNCATION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          874.98,
+          352.92,
+          1279.16,
+          585.76
+        ],
+        "annotation_id": 223093,
+        "message_vi": "Box #223093 ('car') chạm sát mép khung hình nhưng đang để cờ truncated = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 205,
+    "image_id": "b4fca1a4-f7e84f0b.jpg",
+    "risk_score": 20.4,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          236.48,
+          368.21,
+          270.23,
+          401.96
+        ],
+        "annotation_id": 35959,
+        "message_vi": "[CCCL] Box #35959 gán 'truck' nhưng nghi nhầm với 'car' (Cleanlab margin=0.59, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 206,
+    "image_id": "b3a9281a-74ae5b60.jpg",
+    "risk_score": 20.3,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 26.9s cho 25 vật thể (1.1s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 207,
+    "image_id": "b979217b-09ba51bd.jpg",
+    "risk_score": 20.1,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          170.9,
+          310.41,
+          338.65,
+          366.85
+        ],
+        "annotation_id": 85024,
+        "message_vi": "Box #85024 ('car') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=2.97, |z|=3.8)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 208,
+    "image_id": "c0c954a7-0c7fa0bb.jpg",
+    "risk_score": 20.1,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          280.9,
+          245.2,
+          298.2,
+          259.4
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng bên trái (đồng thuận 100%, conf=0.63 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 210,
+    "image_id": "b3a4cbbb-b67444d7.jpg",
+    "risk_score": 19.8,
+    "reasons": [
+      {
+        "issue_type": "MISSING_OBJECT",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          828.9,
+          274.9,
+          844.5,
+          321.3
+        ],
+        "annotation_id": null,
+        "message_vi": "[CCCL] Nghi bỏ sót 'traffic sign' ở vùng giữa đường (đồng thuận 100%, conf=0.64 vs t_c=0.67)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 212,
+    "image_id": "b42e6271-4bce300c.jpg",
+    "risk_score": 19.5,
+    "reasons": [
+      {
+        "issue_type": "CLASS_CONFUSION",
+        "severity": "CRITICAL",
+        "bbox_hint": [
+          882.7,
+          222.66,
+          1021.31,
+          266.22
+        ],
+        "annotation_id": 26305,
+        "message_vi": "[CCCL] Box #26305 gán 'bus' nhưng nghi nhầm với 'car' (Cleanlab margin=0.84, đồng thuận=100%)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 217,
+    "image_id": "b3ef6557-e6709cd9.jpg",
+    "risk_score": 18.8,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "HIGH",
+        "bbox_hint": [
+          2.7,
+          6.08,
+          356.4,
+          212.63
+        ],
+        "annotation_id": 23975,
+        "message_vi": "Box #23975 ('bus') bất thường hình học/phối cảnh: nằm cao trên đường chân trời nhưng quá lớn (y2=213px, joint_z=5.3)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 220,
+    "image_id": "b6a936f4-f54cef7f.jpg",
+    "risk_score": 18.2,
+    "reasons": [
+      {
+        "issue_type": "OCCLUSION_CONFLICT",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          0.87,
+          443.1,
+          45.53,
+          546.53
+        ],
+        "annotation_id": 54924,
+        "message_vi": "Box #54924 ('car') bị che khuất 67% bởi Box #54925 nhưng đang để cờ occluded = False"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 221,
+    "image_id": "bb9071ac-4ee8ed8c.jpg",
+    "risk_score": 18.0,
+    "reasons": [
+      {
+        "issue_type": "RUSHED_ANNOTATION",
+        "severity": "MEDIUM",
+        "bbox_hint": null,
+        "annotation_id": null,
+        "message_vi": "Tốc độ gán nhanh bất thường: ann_01 chỉ mất 49.7s cho 48 vật thể (1.0s/box)"
+      }
+    ]
+  },
+  {
+    "cvat_frame": 233,
+    "image_id": "c56ad92a-fca9c961.jpg",
+    "risk_score": 16.5,
+    "reasons": [
+      {
+        "issue_type": "PERSPECTIVE_OUTLIER",
+        "severity": "MEDIUM",
+        "bbox_hint": [
+          465.75,
+          321.3,
+          811.35,
+          427.95
+        ],
+        "annotation_id": 220114,
+        "message_vi": "Box #220114 ('bus') bất thường hình học/phối cảnh: tỉ lệ rộng/cao lệch chuẩn batch (ar=3.24, |z|=5.7)"
+      }
+    ]
+  }
+]

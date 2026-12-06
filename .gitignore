@@ -17,6 +17,7 @@ data/*.parquet
 data/annotations_*.json
 data/ground_truth_errors.json
 data/sample_cvat_export.xml
+exports/**/*.zip
 outputs/*.joblib
 outputs/ranked_review_queue.json
 *.pt
