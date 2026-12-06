@@ -136,17 +136,22 @@ def write_yolo_split(
     out_lbl_dir: Path,
     img_w: float = 1280.0,
     img_h: float = 720.0,
-) -> Counter:
+) -> tuple[int, Counter]:
     out_img_dir.mkdir(parents=True, exist_ok=True)
     out_lbl_dir.mkdir(parents=True, exist_ok=True)
     cls_counts: Counter = Counter()
 
+    # Recursively index all .jpg files (handles solesensei_bdd100k train/trainA & train/trainB subfolders!)
+    img_lookup = {p.name: p for p in src_img_dir.rglob("*.jpg")}
+    copied_imgs = 0
+
     for rec in records:
         name = str(rec["name"])
-        src = src_img_dir / name
-        if not src.exists():
+        src = img_lookup.get(name)
+        if src is None or not src.exists():
             continue
         shutil.copy2(src, out_img_dir / name)
+        copied_imgs += 1
 
         lines: list[str] = []
         for lbl in rec.get("labels", []) or []:
@@ -165,7 +170,7 @@ def write_yolo_split(
                 cls_counts[cat] += 1
 
         (out_lbl_dir / f"{Path(name).stem}.txt").write_text("\n".join(lines), encoding="utf-8")
-    return cls_counts
+    return copied_imgs, cls_counts
 
 
 def main() -> None:
@@ -199,8 +204,8 @@ def main() -> None:
     if out_dir.exists():
         shutil.rmtree(out_dir)
 
-    tr_counts = write_yolo_split(sel_train, Path(args.train_images), out_dir / "images" / "train", out_dir / "labels" / "train")
-    va_counts = write_yolo_split(sel_val, Path(args.val_images), out_dir / "images" / "val", out_dir / "labels" / "val")
+    tr_copied, tr_counts = write_yolo_split(sel_train, Path(args.train_images), out_dir / "images" / "train", out_dir / "labels" / "train")
+    va_copied, va_counts = write_yolo_split(sel_val, Path(args.val_images), out_dir / "images" / "val", out_dir / "labels" / "val")
 
     yaml_text = (
         f"path: {out_dir.resolve().as_posix()}\n"
@@ -212,8 +217,8 @@ def main() -> None:
     (out_dir / "data.yaml").write_text(yaml_text, encoding="utf-8")
 
     print(f"Built balanced 6-class YOLO dataset at: {out_dir}")
-    print(f"  Train ({len(sel_train)} imgs): {dict(tr_counts)}")
-    print(f"  Val   ({len(sel_val)} imgs): {dict(va_counts)}")
+    print(f"  Train ({tr_copied}/{len(sel_train)} imgs copied): {dict(tr_counts)}")
+    print(f"  Val   ({va_copied}/{len(sel_val)} imgs copied): {dict(va_counts)}")
 
 
 if __name__ == "__main__":
