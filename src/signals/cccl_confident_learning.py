@@ -185,7 +185,42 @@ def evaluate_cccl_frame(
                 matched_preds.add(int(c))
                 matches.append((int(r), int(c), float(iou_mat[r, c])))
 
+        # Stage-2 same-class sloppy-box recovery: pair severely shifted/shrunk/expanded boxes
+        # (0.12 <= IoU < 0.30 or nested IoA >= 0.80) so they become BOUNDARY_MISMATCH
+        # instead of splitting into 1 false MISSING_OBJECT + 1 false GHOST_BOX.
+        unmatched_r = [i for i in range(n_anns) if i not in matched_anns]
+        unmatched_c = [j for j in range(n_preds) if j not in matched_preds]
+        if unmatched_r and unmatched_c:
+            s2_candidates: list[tuple[float, int, int, float]] = []
+            for r in unmatched_r:
+                ann_r = anns[r]
+                for c in unmatched_c:
+                    pred_c = preds[c]
+                    if ann_r.category != pred_c.category:
+                        continue
+                    iou_rc = float(iou_mat[r, c])
+                    ioa_rc = compute_ioa(ann_r.bbox, pred_c.bbox) if iou_rc > 0.0 else 0.0
+                    if iou_rc >= 0.12 or (iou_rc >= 0.05 and ioa_rc >= 0.80):
+                        # Ensure pred_c doesn't heavily overlap an already matched annotation
+                        other_ov = max(
+                            (float(iou_mat[k, c]) for k in matched_anns),
+                            default=0.0,
+                        )
+                        if other_ov < 0.30:
+                            s2_candidates.append((iou_rc + 0.35 * ioa_rc, r, c, iou_rc))
+            s2_candidates.sort(reverse=True)
+            for _, r, c, iou_rc in s2_candidates:
+                if r in matched_anns or c in matched_preds:
+                    continue
+                matched_anns.add(r)
+                matched_preds.add(c)
+                matches.append((r, c, iou_rc))
+
     reasons: list[SuspectRegion] = []
+    fw = float(max(frame.width, 1))
+    fh = float(max(frame.height, 1))
+    res_scale = (fw * fh) / (1280.0 * 720.0)
+    px_scale = min(fw / 1280.0, fh / 720.0)
 
     # 1. Overlooked / Missing Object Scoring with Containment Suppression & Consensus Weighting
     overlooked_scores: list[float] = []
@@ -196,16 +231,25 @@ def evaluate_cccl_frame(
         if j in matched_preds:
             continue
         ba = box_area(pred.bbox)
-        if ba < 64.0:
+        if ba < 90.0 * res_scale:
             continue
         max_iou_any = max((compute_iou(pred.bbox, a.bbox) for a in anns), default=0.0)
-        if max_iou_any >= 0.35:
+        if max_iou_any >= 0.30:
             continue
         max_ioa_in = max(
             (intersection_area(pred.bbox, a.bbox) / max(ba, 1.0) for a in anns),
             default=0.0,
         )
-        if max_ioa_in >= 0.70:
+        if max_ioa_in >= 0.58:
+            continue
+        # Suppress partial horizon / ego-hood border artifacts unless multi-model high confidence
+        touches_extreme_border = (
+            pred.bbox[0] <= 8.0 * px_scale
+            or pred.bbox[1] <= 12.0 * px_scale
+            or pred.bbox[2] >= fw - 8.0 * px_scale
+            or pred.bbox[3] >= fh - 18.0 * px_scale
+        )
+        if touches_extreme_border and (pred.votes < 2.0 or pred.confidence < 0.78):
             continue
 
         tc = class_thresholds.get(pred.category, 0.58)
@@ -219,11 +263,11 @@ def evaluate_cccl_frame(
         overlooked_scores.append(score)
         overlooked_safety_scores.append(score * sw)
 
-        min_area = 200.0 if pred.category in VEHICLE_GROUP else 90.0
-        req_votes_ok = pred.votes >= 2.0 or (pred.has_yolo and pred.confidence >= min(0.86, tc + 0.08))
+        min_area = (330.0 if pred.category in VEHICLE_GROUP else 145.0) * res_scale
+        req_votes_ok = pred.votes >= 2.0 or (pred.has_yolo and pred.confidence >= min(0.88, tc + 0.10))
         if score >= 0.35:
             overlooked_actionable_cnt += 1
-        if score >= 0.40 and ba >= min_area and req_votes_ok:
+        if score >= 0.43 and ba >= min_area and req_votes_ok:
             contrib = min(55.0, (14.0 + 38.0 * score) * sw)
             sev = "CRITICAL" if (pred.category in VULNERABLE_ROAD_USERS or contrib >= 34.0) else "HIGH"
             cx = int(0.5 * (pred.bbox[0] + pred.bbox[2]))
@@ -245,35 +289,52 @@ def evaluate_cccl_frame(
                 )
             )
 
-    # 2. Class-Swap (Neighbor-Aware Cleanlab Margin) & Asymmetric Containment Gap
+    # 2. Class-Swap (Neighbor-Aware Cleanlab Margin) & Scale/Pixel-Calibrated Containment Gap
     swap_scores: list[float] = []
     contain_gaps: list[float] = []
     boundary_ious: list[float] = []
     contain_gap_cnt = 0
+    ambiguous_heavy_vehicles = {
+        ("truck", "car"),
+        ("car", "truck"),
+        ("bus", "truck"),
+        ("truck", "bus"),
+        ("bus", "car"),
+        ("car", "bus"),
+    }
+    small_overhead_pair = {
+        ("traffic light", "traffic sign"),
+        ("traffic sign", "traffic light"),
+    }
 
     for ann_idx, pred_idx, iou in matches:
         ann = anns[ann_idx]
         pred = preds[pred_idx]
         sw = max(float(safety_map.get(ann.category, 1.0)), float(safety_map.get(pred.category, 1.0)))
 
-        if ann.category != pred.category and iou >= 0.45:
+        if ann.category != pred.category and iou >= 0.46:
+            pair = (ann.category, pred.category)
             neighbor_same = any(
                 k != ann_idx
                 and anns[k].category == pred.category
-                and compute_iou(anns[k].bbox, pred.bbox) >= 0.30
+                and compute_iou(anns[k].bbox, pred.bbox) >= 0.28
                 for k in range(n_anns)
             )
             if not neighbor_same:
                 p_top = float(pred.class_probs.get(pred.category, pred.confidence))
                 p_hum = float(pred.class_probs.get(ann.category, 0.05))
                 margin = max(0.0, p_top - p_hum)
-                is_known = (ann.category, pred.category) in confusion_set
+                is_known = pair in confusion_set
                 pair_w = 1.25 if is_known else 0.85
                 s_val = margin * pred.vote_ratio * pair_w * sw
                 swap_scores.append(s_val)
 
-                req_margin = 0.28 if (is_known and pred.votes >= 2.0) else (0.42 if pred.votes >= 2.0 else 0.56)
-                if margin >= req_margin and p_hum < 0.25:
+                min_cls_area = (260.0 if pair in small_overhead_pair else 160.0) * res_scale
+                req_margin = 0.30 if (is_known and pred.votes >= 2.0) else (0.44 if pred.votes >= 2.0 else 0.58)
+                if (ann.occluded or ann.truncated) and ann.area < 900.0 * res_scale:
+                    req_margin += 0.08
+
+                if ann.area >= min_cls_area and margin >= req_margin and p_hum < 0.25:
                     contrib = min(50.0, (16.0 + 32.0 * margin) * sw * (1.15 if pred.votes >= 2.0 else 0.9))
                     reasons.append(
                         SuspectRegion(
@@ -294,24 +355,46 @@ def evaluate_cccl_frame(
         if ann.category == pred.category and pred.confidence >= 0.52:
             boundary_ious.append(iou)
             ioa_max = compute_ioa(ann.bbox, pred.bbox)
-            occ_scale = 1.0 if (not ann.occluded and not ann.truncated) else 0.65
-            c_gap = (ioa_max - iou) * occ_scale if ioa_max >= 0.84 else 0.0
+            pred_area = max(1.0, box_area(pred.bbox))
+            max_pair_area = max(ann.area, pred_area)
+            edge_diffs = [abs(ann.bbox[k] - pred.bbox[k]) for k in range(4)]
+            mean_edge_px = 0.25 * sum(edge_diffs)
+            max_edge_px = max(edge_diffs)
+
+            # Continuous containment gap for GBDT ranker
+            size_damp = min(1.0, max_pair_area / max(1.0, 500.0 * res_scale))
+            occ_scale = 1.0 if (not ann.occluded and not ann.truncated) else 0.55
+            c_gap = (ioa_max - iou) * occ_scale * size_damp if ioa_max >= 0.84 else 0.0
             contain_gaps.append(c_gap)
-            if c_gap >= 0.30:
+            if c_gap >= 0.32:
                 contain_gap_cnt += 1
 
             good_iou = per_class_good_iou.get(ann.category, good_iou_default)
-            pred_area = max(1.0, box_area(pred.bbox))
             area_ratio = ann.area / pred_area
             log_scale_err = abs(math.log(max(area_ratio, 1e-3)))
-            if (c_gap >= 0.30 and pred.confidence >= 0.58) or (
+
+            # Trigger 1: Stage-2 severe localization failure (IoU < 0.30, same class)
+            is_severe_stage2 = (
+                iou < 0.30
+                and max_pair_area >= 300.0 * res_scale
+                and mean_edge_px >= 6.0 * px_scale
+                and pred.confidence >= 0.56
+                and (pred.votes >= 2.0 or pred.confidence >= 0.70)
+            )
+            # Trigger 2: Unoccluded medium/large box with substantial pixel & relative boundary error
+            is_substantial_stage1 = (
                 not ann.occluded
                 and not ann.truncated
+                and max_pair_area >= 1000.0 * res_scale
+                and mean_edge_px >= 7.0 * px_scale
+                and max_edge_px >= 11.5 * px_scale
                 and pred.votes >= 2.0
-                and pred.confidence >= 0.64
-                and iou < good_iou - 0.08
-                and log_scale_err >= 0.28
-            ):
+                and (
+                    (c_gap >= 0.37 and pred.confidence >= 0.65)
+                    or (pred.confidence >= 0.68 and iou < good_iou - 0.12 and log_scale_err >= 0.33)
+                )
+            )
+            if is_severe_stage2 or is_substantial_stage1:
                 contrib = min(40.0, (12.0 + 36.0 * max(c_gap, good_iou - iou)) * (0.85 + 0.15 * sw))
                 shape_desc = "vẽ rộng dư mép (loose)" if area_ratio > 1.22 else (
                     "cắt hẹp thiếu thân (tight)" if area_ratio < 0.80 else "lệch khung"
@@ -319,7 +402,7 @@ def evaluate_cccl_frame(
                 reasons.append(
                     SuspectRegion(
                         issue_type="BOUNDARY_MISMATCH",
-                        severity="HIGH" if iou < 0.52 or c_gap >= 0.36 else "MEDIUM",
+                        severity="HIGH" if iou < 0.45 or c_gap >= 0.40 else "MEDIUM",
                         risk_contribution=round(contrib, 2),
                         bbox_hint=ann.bbox,
                         annotation_id=ann.ann_id,
@@ -332,7 +415,7 @@ def evaluate_cccl_frame(
                     )
                 )
 
-    # 3. Continuous Unflagged Occlusion & Strict Ghost Box Likelihood
+    # 3. Continuous Unflagged Occlusion & Detector-Recall-Aware Ghost Box Likelihood
     unflagged_occ_cont = 0.0
     for i, a in enumerate(anns):
         if not a.occluded and a.category not in {"traffic light", "traffic sign"}:
@@ -343,14 +426,21 @@ def evaluate_cccl_frame(
                         unflagged_occ_cont = cov
 
     ghost_scores: list[float] = []
+    is_low_vis_scene = frame.scene_attrs.timeofday == "night" or frame.scene_attrs.weather in {"rainy", "foggy", "snowy"}
     for i, ann in enumerate(anns):
         if i in matched_anns or ann.occluded or ann.truncated:
             continue
-        if ann.area < 350.0 or min(ann.width, ann.height) < 15.0:
+        # Only accuse human of GHOST_BOX in the high-recall size regime where detectors do not miss real objects
+        min_ghost_area = (4800.0 if ann.category in {"traffic sign", "traffic light"} else 2600.0) * res_scale
+        if is_low_vis_scene and ann.bbox[3] >= 0.42 * fh:
+            min_ghost_area = max(min_ghost_area, 4800.0 * res_scale)
+        if ann.area < min_ghost_area or min(ann.width, ann.height) < 32.0 * px_scale:
             continue
-        max_ov = max((compute_iou(ann.bbox, p.bbox) for p in preds), default=0.0)
+        max_ov_cons = max((compute_iou(ann.bbox, p.bbox) for p in preds), default=0.0)
+        max_ov_raw = max((compute_iou(ann.bbox, p.bbox) for p in frame.predictions), default=0.0)
+        max_ov = max(max_ov_cons, max_ov_raw)
         if max_ov < 0.08 and len(preds) >= 2:
-            sky_boost = 1.4 if ann.bbox[3] < 0.40 * max(frame.height, 1) else 1.0
+            sky_boost = 1.4 if ann.bbox[3] < 0.40 * fh else 1.0
             g_score = (1.0 - max_ov * 10.0) * sky_boost
             ghost_scores.append(g_score)
             if max_ov < 0.05:

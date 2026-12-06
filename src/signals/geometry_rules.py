@@ -497,6 +497,9 @@ def evaluate_geometry_and_attribute_rules(
 
             # Foreground occluder candidates for Mask Union (must overlap target)
             if check_occ and iou > 0.0 and iou < dup_thresh and (ann_a.category not in elevated_classes):
+                # Rider/pedestrian straddling a bike is not occluded by that bike
+                if ann_a.category in {"rider", "pedestrian"} and ann_b.category in {"bicycle", "motorcycle"}:
+                    continue
                 if fixed_ground:
                     if ann_b.category in elevated_classes:
                         continue
@@ -507,10 +510,22 @@ def evaluate_geometry_and_attribute_rules(
                     if box_area(ann_b.bbox) > area_a * 1.15:
                         occluders.append(ann_b)
 
-        # 4. Occlusion flag consistency via multi-box Mask Union
+        # 4. Occlusion flag consistency via multi-box Mask Union + 80% Core-Box verification
         if check_occ and not ann_a.occluded and occluders:
             union_cov, best_fg_id, _ = _compute_mask_union_coverage(ann_a, occluders)
-            if union_cov >= occ_thresh and best_fg_id is not None:
+            if len(occluders) == 1:
+                # Single-box overlap must penetrate the 80% central body core, not just graze empty 2D box corners
+                cx1 = ann_a.bbox[0] + 0.10 * w_a
+                cy1 = ann_a.bbox[1] + 0.10 * h_a
+                cx2 = ann_a.bbox[2] - 0.10 * w_a
+                cy2 = ann_a.bbox[3] - 0.10 * h_a
+                core_area = max((cx2 - cx1) * (cy2 - cy1), 1.0)
+                core_cov = intersection_area([cx1, cy1, cx2, cy2], occluders[0].bbox) / core_area
+                occ_triggered = union_cov >= max(occ_thresh, 0.44) and core_cov >= 0.36
+            else:
+                occ_triggered = union_cov >= occ_thresh
+
+            if occ_triggered and best_fg_id is not None:
                 n_occ_conflict += 1
                 max_occ_ratio_unflagged = max(max_occ_ratio_unflagged, union_cov)
                 fg_text = (

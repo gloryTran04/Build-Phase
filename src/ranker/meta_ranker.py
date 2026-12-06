@@ -64,11 +64,7 @@ RANKER_FEATURE_COLS: list[str] = [
 ]
 
 VISION_FEATURE_COLS: list[str] = [
-    c
-    for c in RANKER_FEATURE_COLS
-    if not c.startswith("tel_")
-    and not c.startswith("mdl_")
-    and c not in {"raw_issue_sum", "hazard_amplified_risk", "total_suspect_regions"}
+    c for c in RANKER_FEATURE_COLS if not c.startswith("tel_")
 ]
 
 

@@ -141,3 +141,49 @@ def test_extractor_and_dual_mode_ranker_without_telemetry(tmp_path) -> None:
     assert loaded.vision_model is not None
     pred_probs = loaded.predict_scores(f_df)
     assert np.all((pred_probs > 0.0) & (pred_probs < 1.0))
+
+
+def test_stage2_boundary_recovery_and_tiny_jitter_or_distant_sign_ghost_suppression() -> None:
+    cfg = load_config()
+    frame = FrameRecord(
+        image_id="stage2_and_guards.jpg",
+        cvat_frame=0,
+        width=1280,
+        height=720,
+        scene_attrs=SceneAttributes(timeofday="night"),
+        annotations=[
+            # 1. Severely shrunken box inside true car (IoU=0.18 < 0.30, IoA=1.0) -> Stage-2 BOUNDARY_MISMATCH
+            BBoxAnnotation(ann_id=10, category="car", bbox=[220, 405, 265, 435], occluded=False, truncated=False),
+            # 2. Tiny distant traffic sign (16x20=320 px^2) with 3px WBF padding -> MUST NOT trigger BOUNDARY_MISMATCH
+            BBoxAnnotation(ann_id=11, category="traffic sign", bbox=[600, 240, 616, 260], occluded=False, truncated=False),
+            # 3. Small distant traffic sign missed by detector at night (20x25=500 px^2) -> MUST NOT trigger GHOST_BOX
+            BBoxAnnotation(ann_id=12, category="traffic sign", bbox=[810, 230, 830, 255], occluded=False, truncated=False),
+            # 4. Large sky reflection ghost box (90x80=7200 px^2, y2=210 < 0.40*720) -> MUST trigger GHOST_BOX
+            BBoxAnnotation(ann_id=13, category="car", bbox=[350, 130, 440, 210], occluded=False, truncated=False),
+        ],
+        predictions=[
+            ModelPrediction(
+                pred_id=1,
+                category="car",
+                bbox=[190, 385, 315, 465],
+                confidence=0.89,
+                class_probs={"car": 0.89, "__votes__": 3.0, "__vote_ratio__": 1.0, "__has_yolo__": 1.0},
+            ),
+            ModelPrediction(
+                pred_id=2,
+                category="traffic sign",
+                bbox=[597, 237, 619, 263],
+                confidence=0.84,
+                class_probs={"traffic sign": 0.84, "__votes__": 2.0, "__vote_ratio__": 0.67, "__has_yolo__": 1.0},
+            ),
+        ],
+    )
+    _, reasons = evaluate_cccl_frame(frame, cfg)
+    by_type_id = {(r.issue_type, r.annotation_id) for r in reasons}
+
+    assert ("BOUNDARY_MISMATCH", 10) in by_type_id
+    assert ("BOUNDARY_MISMATCH", 11) not in by_type_id
+    assert ("GHOST_BOX", 12) not in by_type_id
+    assert ("GHOST_BOX", 13) in by_type_id
+    assert not any(r.issue_type == "MISSING_OBJECT" for r in reasons)
+

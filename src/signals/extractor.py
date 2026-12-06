@@ -14,6 +14,7 @@ from src.signals.cccl_confident_learning import (
 )
 from src.signals.geometry_rules import (
     build_batch_geometry_stats,
+    compute_ioa,
     compute_iou,
     evaluate_geometry_and_attribute_rules,
 )
@@ -33,7 +34,10 @@ def _dedupe_suspect_regions(regions: list[SuspectRegion]) -> list[SuspectRegion]
                 is_dup = True
                 break
             if cand.bbox_hint is not None and cur.bbox_hint is not None:
-                if compute_iou(cand.bbox_hint, cur.bbox_hint) >= 0.50:
+                if (
+                    compute_iou(cand.bbox_hint, cur.bbox_hint) >= 0.35
+                    or compute_ioa(cand.bbox_hint, cur.bbox_hint) >= 0.70
+                ):
                     is_dup = True
                     break
             elif cand.annotation_id is None and cur.annotation_id is None and cand.target_class == cur.target_class:
@@ -90,8 +94,18 @@ def extract_batch_signals(
                 f_scn["tel_speed_ratio"] = 1.0
                 f_scn["tel_is_rushed"] = 0.0
 
+        # When CCCL multi-model consensus metadata is present, let CCCL own detector-disagreement
+        # region alerts (MISSING_OBJECT, GHOST_BOX, CLASS_CONFUSION) so single-branch Stream-1 does not add noise.
+        has_cccl_votes = any("__votes__" in (p.class_probs or {}) for p in frame.predictions)
+        if has_cccl_votes:
+            r_mdl_filtered = [
+                r for r in r_mdl if r.issue_type not in {"MISSING_OBJECT", "GHOST_BOX", "CLASS_CONFUSION"}
+            ]
+        else:
+            r_mdl_filtered = r_mdl
+
         # Prioritize cleaner CCCL alerts on ties, and merge deduplicated suspect regions
-        all_reasons = _dedupe_suspect_regions(r_cccl + r_mdl + r_geo + r_scn)
+        all_reasons = _dedupe_suspect_regions(r_cccl + r_mdl_filtered + r_geo + r_scn)
         reasons_map[frame.image_id] = all_reasons
 
         # Interaction feature: suspect issues amplified by scene optical hazard & CCCL visual scores
