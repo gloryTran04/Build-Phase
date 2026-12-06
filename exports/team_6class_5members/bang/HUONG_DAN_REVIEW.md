@@ -1,4 +1,4 @@
-# Gói Duyệt Nhãn `member_4` (400 ảnh BDD100K — 6 Class Gốc Quan Trọng)
+# Gói Duyệt Nhãn `bang` (400 ảnh BDD100K — 6 Class Gốc Quan Trọng)
 
 - **6 Class giữ nguyên tên gốc BDD100K:** `car`, `traffic sign`, `traffic light`, `pedestrian`, `truck`, `bus`
 - **Đã xử lý tự động:** Xóa 4 class hiếm (`train`, `motorcycle`, `rider`, `bicycle`), xóa sẵn box trùng lặp `IoU >= 0.85`.

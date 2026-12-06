@@ -211,7 +211,8 @@ def main() -> None:
     frame_by_id = {f.image_id: f for f in frames6}
 
     # Stratified round-robin split across 5 team members so every member gets equal high-risk & clean workload
-    n_members = 5
+    member_names = ["bang", "vinh", "chau", "thai", "giang"]
+    n_members = len(member_names)
     member_queues: list[list] = [[] for _ in range(n_members)]
     for idx, q_item in enumerate(queue):
         member_queues[idx % n_members].append(q_item)
@@ -234,8 +235,7 @@ def main() -> None:
         "members": [],
     }
 
-    for m_idx in range(n_members):
-        m_name = f"member_{m_idx + 1}"
+    for m_idx, m_name in enumerate(member_names):
         m_dir = export_root / m_name
         m_img_dir = m_dir / "images"
         m_img_dir.mkdir(parents=True, exist_ok=True)

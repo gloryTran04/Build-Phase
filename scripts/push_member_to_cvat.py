@@ -47,7 +47,7 @@ def _build_6class_label_specs():
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Upload member's 400-image 6-class pack + SpotlightQC Issues to CVAT")
-    parser.add_argument("--member", required=True, help="e.g. member_1 .. member_5")
+    parser.add_argument("--member", required=True, help="e.g. bang, vinh, chau, thai, giang")
     parser.add_argument("--url", default="http://localhost:8080", help="CVAT server URL")
     parser.add_argument("--user", default="", help="CVAT username")
     parser.add_argument("--password", default="", help="CVAT password")

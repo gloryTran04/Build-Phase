@@ -54,48 +54,48 @@
   },
   "members": [
     {
-      "member": "member_1",
+      "member": "bang",
       "n_frames": 400,
       "total_boxes": 7382,
       "frames_with_issues": 203,
       "top80_with_issues": 80,
-      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_1_bdd100k_6class_400imgs.zip",
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\bang_bdd100k_6class_400imgs.zip",
       "zip_size_mb": 22.64
     },
     {
-      "member": "member_2",
+      "member": "vinh",
       "n_frames": 400,
       "total_boxes": 7049,
       "frames_with_issues": 206,
       "top80_with_issues": 80,
-      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_2_bdd100k_6class_400imgs.zip",
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\vinh_bdd100k_6class_400imgs.zip",
       "zip_size_mb": 23.01
     },
     {
-      "member": "member_3",
+      "member": "chau",
       "n_frames": 400,
       "total_boxes": 7365,
       "frames_with_issues": 191,
       "top80_with_issues": 80,
-      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_3_bdd100k_6class_400imgs.zip",
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\chau_bdd100k_6class_400imgs.zip",
       "zip_size_mb": 22.6
     },
     {
-      "member": "member_4",
+      "member": "thai",
       "n_frames": 400,
       "total_boxes": 7286,
       "frames_with_issues": 198,
       "top80_with_issues": 80,
-      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_4_bdd100k_6class_400imgs.zip",
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\thai_bdd100k_6class_400imgs.zip",
       "zip_size_mb": 23.29
     },
     {
-      "member": "member_5",
+      "member": "giang",
       "n_frames": 400,
       "total_boxes": 6748,
       "frames_with_issues": 200,
       "top80_with_issues": 80,
-      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\member_5_bdd100k_6class_400imgs.zip",
+      "zip_path": "C:\\Users\\ADMIN\\.gemini\\antigravity\\brain\\87e516fe-ef89-499c-a104-6d4f63295f02\\scratch\\Build-Phase\\exports\\team_6class_5members\\giang_bdd100k_6class_400imgs.zip",
       "zip_size_mb": 22.45
     }
   ]
