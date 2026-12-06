@@ -99,7 +99,16 @@ def evaluate_model_disagreement(
     """Match human labels against calibrated detector + SAHI predictions via Hungarian matching."""
     sig_cfg = config["signals"]
     match_iou_min = float(sig_cfg.get("matching_iou_threshold", 0.35))
-    good_iou = float(sig_cfg.get("good_boundary_iou", 0.72))
+    good_iou_default = float(sig_cfg.get("good_boundary_iou", 0.62))
+    per_class_good_iou: dict[str, float] = {
+        str(k): float(v) for k, v in (sig_cfg.get("per_class_good_boundary_iou") or {}).items()
+    }
+    boundary_min_conf = float(sig_cfg.get("boundary_min_conf", 0.64))
+    min_ghost_area_px = float(sig_cfg.get("min_ghost_area_px", 220.0))
+    suppress_occ_trunc_ghost = bool(sig_cfg.get("suppress_occluded_truncated_ghost", True))
+    min_missing_area_vehicle = float(sig_cfg.get("min_missing_area_vehicle_px", 220.0))
+    min_missing_area_small = float(sig_cfg.get("min_missing_area_small_px", 100.0))
+    single_source_car_shift = float(sig_cfg.get("single_source_car_shift", 0.06))
     safety_map: dict[str, float] = config["bdd100k"]["safety_weights"]
 
     confusion_set: set[tuple[str, str]] = set()
@@ -161,12 +170,25 @@ def evaluate_model_disagreement(
     for j, pred in enumerate(merged_preds):
         if j in matched_pred_indices:
             continue
+        # Suppress unlabeled tiny horizon objects outside typical BDD100K annotation floor
+        pred_w = max(0.0, pred.bbox[2] - pred.bbox[0])
+        pred_h = max(0.0, pred.bbox[3] - pred.bbox[1])
+        pred_area = pred_w * pred_h
+        min_area_req = (
+            min_missing_area_vehicle
+            if pred.category in {"car", "truck", "bus", "train"}
+            else min_missing_area_small
+        )
+        if pred_area < min_area_req:
+            continue
         # Ensure it doesn't substantially overlap any existing human box
         max_ov = max((compute_iou(pred.bbox, a.bbox) for a in anns), default=0.0)
         if max_ov >= 0.42:
             continue
 
         thresh = _calibrated_threshold(pred, frame, config)
+        if pred.category == "car" and not (pred.has_full and pred.has_sahi):
+            thresh = min(0.92, thresh + single_source_car_shift)
         excess = pred.confidence - thresh
         if excess > 0.02:
             missing_count += 1
@@ -243,7 +265,8 @@ def evaluate_model_disagreement(
                 )
 
         # 2b. Poor Boundary Localization (Loose / Tight sloppy box)
-        if iou < good_iou and pred.confidence >= 0.58:
+        good_iou = per_class_good_iou.get(ann.category, good_iou_default)
+        if iou < good_iou and pred.confidence >= boundary_min_conf:
             gap = good_iou - iou
             if gap >= 0.07:
                 boundary_bad_count += 1
@@ -277,6 +300,11 @@ def evaluate_model_disagreement(
     # 3. Inspect unmatched human boxes -> Suspected GHOST_BOX (drawn on empty background/glare)
     for i, ann in enumerate(anns):
         if i in matched_ann_indices:
+            continue
+        # Skip tiny distant or already-flagged occluded/truncated boxes that detectors legitimately miss
+        if (ann.width * ann.height) < min_ghost_area_px or min(ann.width, ann.height) < 12.0:
+            continue
+        if suppress_occ_trunc_ghost and (ann.occluded or ann.truncated):
             continue
         max_any_iou = max((compute_iou(ann.bbox, p.bbox) for p in frame.predictions), default=0.0)
         if max_any_iou < 0.12 and len(frame.predictions) > 0:

@@ -1,5 +1,5 @@
 method,total_frames,total_error_frames,error_recall_at_10pct,error_recall_at_20pct,error_recall_at_30pct,bug_instance_recall_at_20pct,safety_critical_recall_at_20pct,precision_at_20pct,lift_at_20pct,baseline_100pct_minutes,top20_review_minutes,review_time_saved_top20_pct,pct_frames_for_80pct_recall,time_saved_at_80pct_recall
-Baseline 1: Random Spot-Check 20%,500,104,8.65,20.19,30.77,20.35,19.64,21.0,1.01,238.34,46.43,80.52,78.6,21.51
-Baseline 2: Box-Count Heuristic,500,104,13.46,21.15,29.81,22.67,16.07,22.0,1.06,238.34,64.51,72.94,81.0,13.42
-Baseline 3: Single-Model YOLO (Naive),500,104,17.31,27.88,42.31,34.88,26.79,29.0,1.39,238.34,56.27,76.39,61.8,33.99
-Pilot: SpotlightQC (4-Signal + GBDT),500,104,48.08,93.27,97.12,94.77,92.86,97.0,4.66,238.34,30.2,87.33,17.0,89.2
+Baseline 1: Random Spot-Check 20%,2000,471,10.62,20.81,30.15,21.83,27.48,24.5,1.04,1331.41,262.81,80.26,79.6,20.27
+Baseline 2: Box-Count Heuristic,2000,471,13.38,22.51,33.12,22.88,22.14,26.5,1.13,1331.41,403.61,69.69,78.55,12.7
+Baseline 3: Single-Model YOLO (Naive),2000,471,13.38,26.54,38.64,27.06,29.77,31.25,1.33,1331.41,375.32,71.81,69.9,22.04
+Pilot: SpotlightQC (4-Signal + GBDT),2000,471,41.83,61.57,73.89,63.4,62.6,72.5,3.08,1331.41,160.38,87.95,39.75,75.43

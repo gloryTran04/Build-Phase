@@ -14,6 +14,11 @@ from src.config import BDD100K_CLASSES
 from src.schemas import BBoxAnnotation, FrameRecord, ModelPrediction, SceneAttributes
 
 VALID_CLASSES = set(BDD100K_CLASSES)
+CATEGORY_ALIASES: dict[str, str] = {
+    "person": "pedestrian",
+    "motor": "motorcycle",
+    "bike": "bicycle",
+}
 
 
 def compute_image_optical_stats(image_path: Path | str) -> tuple[float, float, float]:
@@ -107,7 +112,8 @@ def parse_bdd100k_json(
         annotations: list[BBoxAnnotation] = []
         raw_labels = item.get("labels") or []
         for ann_idx, lbl in enumerate(raw_labels):
-            cat = str(lbl.get("category", ""))
+            raw_cat = str(lbl.get("category", ""))
+            cat = CATEGORY_ALIASES.get(raw_cat, raw_cat)
             box2d = lbl.get("box2d")
             if cat not in VALID_CLASSES or not box2d:
                 continue

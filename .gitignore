@@ -10,6 +10,7 @@ env/
 
 # Data & Heavy Binary Artifacts (keep code & lightweight benchmark reports clean)
 data/images_subset_2k/
+data/cvat_cache/
 data/*.zip
 data/*.tar
 data/*.parquet

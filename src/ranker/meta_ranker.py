@@ -28,6 +28,17 @@ RANKER_FEATURE_COLS: list[str] = [
     "mdl_boundary_min_iou",
     "mdl_ghost_box_count",
     "mdl_max_safety_issue",
+    "cccl_overlooked_max",
+    "cccl_overlooked_sum",
+    "cccl_overlooked_safety_max",
+    "cccl_overlooked_cnt",
+    "cccl_swap_max",
+    "cccl_swap_sum",
+    "cccl_contain_gap_max",
+    "cccl_contain_gap_cnt",
+    "cccl_boundary_min_iou",
+    "cccl_ghost_max",
+    "cccl_unflagged_occ_cont",
     "geom_occ_conflict_count",
     "geom_trunc_conflict_count",
     "geom_duplicate_count",
@@ -52,37 +63,91 @@ RANKER_FEATURE_COLS: list[str] = [
     "hazard_amplified_risk",
 ]
 
+VISION_FEATURE_COLS: list[str] = [
+    c
+    for c in RANKER_FEATURE_COLS
+    if not c.startswith("tel_")
+    and not c.startswith("mdl_")
+    and c not in {"raw_issue_sum", "hazard_amplified_risk", "total_suspect_regions"}
+]
+
+
+def _col_arr(df: pd.DataFrame, col: str) -> np.ndarray:
+    if col in df.columns:
+        return df[col].to_numpy(dtype=np.float64)
+    return np.zeros(len(df), dtype=np.float64)
+
 
 def score_analytical_prior(feature_df: pd.DataFrame) -> np.ndarray:
     """Zero-shot calibrated analytical risk score in [0, 1] used as prior & tie-breaker."""
+    cccl_signal = (
+        28.0 * _col_arr(feature_df, "cccl_overlooked_safety_max")
+        + 24.0 * _col_arr(feature_df, "cccl_swap_max")
+        + 22.0 * _col_arr(feature_df, "cccl_contain_gap_max")
+        + 14.0 * _col_arr(feature_df, "cccl_unflagged_occ_cont")
+    )
     raw = (
         feature_df["hazard_amplified_risk"].to_numpy(dtype=np.float64)
+        + 0.45 * cccl_signal
         + 14.0 * feature_df["tel_is_rushed"].to_numpy(dtype=np.float64)
         + 3.5 * feature_df["scene_hazard_index"].to_numpy(dtype=np.float64)
     )
     # Smooth logistic squash calibrated around typical defect sum ~ 22.0
-    probs = 1.0 / (1.0 + np.exp(-(raw - 16.0) / 9.5))
+    probs = 1.0 / (1.0 + np.exp(-(raw - 16.0) / 10.5))
     return np.clip(probs, 0.01, 0.995)
 
 
 class SpotlightQCMetaRanker:
-    """Histogram GBDT (LightGBM architecture) Meta-Ranker with safety-aware sample weighting."""
+    """Dual-Mode LightGBM Meta-Ranker (full telemetry + pure-vision CVAT mode) with SHAP."""
 
     def __init__(self, random_state: int = 42) -> None:
         self.random_state = random_state
         self.feature_cols = list(RANKER_FEATURE_COLS)
+        self.vision_feature_cols = list(VISION_FEATURE_COLS)
+        self.backend = "hist_gbdt"
         self.model = self._build_estimator()
+        self.vision_model = self._build_estimator()
         self.is_fitted = False
 
-    def _build_estimator(self) -> HistGradientBoostingClassifier:
-        return HistGradientBoostingClassifier(
-            max_iter=120,
-            learning_rate=0.055,
-            max_depth=4,
-            min_samples_leaf=14,
-            l2_regularization=1.5,
-            random_state=self.random_state,
-        )
+    def _has_telemetry_signal(self, feature_df: pd.DataFrame) -> bool:
+        """Return True iff feature_df carries genuine non-constant annotator timing telemetry."""
+        if "tel_speed_ratio" not in feature_df.columns or len(feature_df) == 0:
+            return False
+        if len(feature_df) == 1:
+            rushed = float(feature_df["tel_is_rushed"].iloc[0]) if "tel_is_rushed" in feature_df.columns else 0.0
+            ratio = float(feature_df["tel_speed_ratio"].iloc[0])
+            return rushed > 0.5 and abs(ratio - 1.0) > 1e-3
+        return float(feature_df["tel_speed_ratio"].std(ddof=0)) > 1e-3
+
+    def _build_estimator(self) -> Any:
+        try:
+            from lightgbm import LGBMClassifier
+
+            self.backend = "lightgbm"
+            return LGBMClassifier(
+                n_estimators=160,
+                learning_rate=0.045,
+                max_depth=4,
+                num_leaves=15,
+                min_child_samples=16,
+                reg_alpha=0.5,
+                reg_lambda=2.0,
+                subsample=0.85,
+                colsample_bytree=0.80,
+                random_state=self.random_state,
+                verbose=-1,
+                n_jobs=1,
+            )
+        except Exception:
+            self.backend = "hist_gbdt"
+            return HistGradientBoostingClassifier(
+                max_iter=120,
+                learning_rate=0.055,
+                max_depth=4,
+                min_samples_leaf=14,
+                l2_regularization=1.5,
+                random_state=self.random_state,
+            )
 
     def _make_targets_and_weights(
         self,
@@ -91,9 +156,9 @@ class SpotlightQCMetaRanker:
         y = np.array([1 if gt.has_error else 0 for gt in ground_truths], dtype=np.int32)
         weights = np.array(
             [
-                1.45
+                2.40
                 if gt.has_safety_critical_error
-                else (1.15 if len(gt.injected_errors) >= 2 else 1.0)
+                else (1.20 if len(gt.injected_errors) >= 2 else 1.0)
                 for gt in ground_truths
             ],
             dtype=np.float64,
@@ -105,22 +170,31 @@ class SpotlightQCMetaRanker:
         feature_df: pd.DataFrame,
         ground_truths: list[ErrorGroundTruth],
     ) -> "SpotlightQCMetaRanker":
-        X = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
         y, sample_weight = self._make_targets_and_weights(ground_truths)
+        X_full = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
         self.model = self._build_estimator()
-        self.model.fit(X, y, sample_weight=sample_weight)
+        self.model.fit(X_full, y, sample_weight=sample_weight)
+
+        X_vis = feature_df[self.vision_feature_cols].to_numpy(dtype=np.float64)
+        self.vision_model = self._build_estimator()
+        self.vision_model.fit(X_vis, y, sample_weight=sample_weight)
+
         self.is_fitted = True
         return self
 
     def predict_scores(self, feature_df: pd.DataFrame) -> np.ndarray:
-        """Predict final calibrated risk probabilities in [0, 1]."""
+        """Predict final calibrated risk probabilities in [0, 1], auto-routing pure-vision CVAT batches."""
         prior = score_analytical_prior(feature_df)
         if not self.is_fitted:
             return prior
-        X = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
-        gbdt_prob = self.model.predict_proba(X)[:, 1]
-        # Blend 78% learned GBDT probability + 22% monotonic analytical prior for crisp ranking ties
-        return np.clip(0.78 * gbdt_prob + 0.22 * prior, 0.005, 0.998)
+        use_tel = self._has_telemetry_signal(feature_df) or (getattr(self, "vision_model", None) is None)
+        if use_tel:
+            X = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
+            gbdt_prob = self.model.predict_proba(X)[:, 1]
+            return np.clip(0.88 * gbdt_prob + 0.12 * prior, 0.005, 0.998)
+        X_vis = feature_df[self.vision_feature_cols].to_numpy(dtype=np.float64)
+        vision_prob = self.vision_model.predict_proba(X_vis)[:, 1]
+        return np.clip(0.92 * vision_prob + 0.08 * prior, 0.005, 0.998)
 
     def fit_predict_oof(
         self,
@@ -129,7 +203,9 @@ class SpotlightQCMetaRanker:
         n_splits: int = 5,
     ) -> np.ndarray:
         """Compute leak-free Out-of-Fold risk probabilities via Stratified K-Fold CV."""
-        X = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
+        use_tel = self._has_telemetry_signal(feature_df)
+        active_cols = self.feature_cols if use_tel else self.vision_feature_cols
+        X = feature_df[active_cols].to_numpy(dtype=np.float64)
         y, sample_weight = self._make_targets_and_weights(ground_truths)
         prior = score_analytical_prior(feature_df)
 
@@ -148,28 +224,52 @@ class SpotlightQCMetaRanker:
             fold_model.fit(X[train_idx], y[train_idx], sample_weight=sample_weight[train_idx])
             oof_gbdt[val_idx] = fold_model.predict_proba(X[val_idx])[:, 1]
 
-        # Fit final model on full dataset for downstream inference / saving
+        # Fit both full-feature and pure-vision models on full dataset for downstream inference
         self.fit(feature_df, ground_truths)
-        return np.clip(0.78 * oof_gbdt + 0.22 * prior, 0.005, 0.998)
+        blend = 0.88 if use_tel else 0.92
+        return np.clip(blend * oof_gbdt + (1.0 - blend) * prior, 0.005, 0.998)
 
     def compute_feature_importances(
         self,
         feature_df: pd.DataFrame,
         ground_truths: list[ErrorGroundTruth],
     ) -> pd.DataFrame:
-        """Compute permutation feature importance for transparent reporting."""
+        """Compute SHAP global feature importance (with permutation fallback)."""
         if not self.is_fitted:
             self.fit(feature_df, ground_truths)
-        X = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
+        use_tel = self._has_telemetry_signal(feature_df) or (getattr(self, "vision_model", None) is None)
+        active_cols = self.feature_cols if use_tel else self.vision_feature_cols
+        active_model = self.model if use_tel else self.vision_model
+        X = feature_df[active_cols].to_numpy(dtype=np.float64)
         y, _ = self._make_targets_and_weights(ground_truths)
+
+        shap_vals_abs: np.ndarray | None = None
+        if self.backend == "lightgbm" and len(X) >= 10:
+            try:
+                import shap
+
+                explainer = shap.TreeExplainer(active_model)
+                sv = explainer.shap_values(X)
+                if isinstance(sv, list):
+                    sv_pos = np.asarray(sv[1] if len(sv) > 1 else sv[0], dtype=np.float64)
+                else:
+                    sv_arr = np.asarray(sv, dtype=np.float64)
+                    sv_pos = sv_arr[:, :, 1] if sv_arr.ndim == 3 else sv_arr
+                shap_vals_abs = np.mean(np.abs(sv_pos), axis=0)
+            except Exception:
+                shap_vals_abs = None
+
         perm = permutation_importance(
-            self.model, X, y, n_repeats=6, random_state=self.random_state
+            active_model, X, y, n_repeats=6, random_state=self.random_state
         )
+        imp_mean = shap_vals_abs if shap_vals_abs is not None else perm.importances_mean
         imp_df = pd.DataFrame(
             {
-                "feature": self.feature_cols,
-                "importance_mean": perm.importances_mean,
+                "feature": active_cols,
+                "importance_mean": imp_mean,
                 "importance_std": perm.importances_std,
+                "perm_importance_mean": perm.importances_mean,
+                "shap_mean_abs": shap_vals_abs if shap_vals_abs is not None else 0.0,
             }
         ).sort_values("importance_mean", ascending=False)
         return imp_df.reset_index(drop=True)
@@ -177,7 +277,15 @@ class SpotlightQCMetaRanker:
     def save(self, model_path: Path | str) -> None:
         out = Path(model_path)
         out.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump({"feature_cols": self.feature_cols, "model": self.model}, out)
+        joblib.dump(
+            {
+                "feature_cols": self.feature_cols,
+                "model": self.model,
+                "vision_feature_cols": self.vision_feature_cols,
+                "vision_model": self.vision_model,
+            },
+            out,
+        )
 
     @classmethod
     def load(cls, model_path: Path | str) -> "SpotlightQCMetaRanker":
@@ -185,6 +293,11 @@ class SpotlightQCMetaRanker:
         inst = cls()
         inst.feature_cols = payload["feature_cols"]
         inst.model = payload["model"]
+        inst.vision_feature_cols = payload.get(
+            "vision_feature_cols",
+            [c for c in inst.feature_cols if not c.startswith("tel_")],
+        )
+        inst.vision_model = payload.get("vision_model")
         inst.is_fitted = True
         return inst
 

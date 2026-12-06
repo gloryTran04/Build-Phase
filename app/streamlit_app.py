@@ -19,7 +19,22 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.cli import run_full_benchmark_pipeline
 from src.config import load_config
 from src.cvat_bridge.client import parse_cvat_xml
+from src.cvat_bridge.live_sync import (
+    CVATConnectionConfig,
+    audit_cvat_frames_and_build_queue,
+    build_cvat_import_zip,
+    create_cvat_task_with_real_data,
+    pull_cvat_job_as_frames,
+    push_suspect_issues_to_cvat,
+    test_cvat_connection,
+)
 from src.data.bdd100k_parser import parse_bdd100k_json
+from src.inference.local_detector import (
+    audit_single_image_with_cccl,
+    build_frame_from_uploaded_image,
+    discover_local_models,
+    predict_image_to_predictions,
+)
 from src.ranker.meta_ranker import SpotlightQCMetaRanker
 from src.ranker.triage_queue import (
     build_ranked_review_queue,
@@ -106,37 +121,98 @@ def main() -> None:
         st.session_state.dismissed_patterns = set()
     if "review_decisions" not in st.session_state:
         st.session_state.review_decisions = {}
+    if "cvat_task_id" not in st.session_state:
+        st.session_state.cvat_task_id = int(load_config().get("cvat", {}).get("default_task_id", 101))
+    if "cvat_job_id" not in st.session_state:
+        st.session_state.cvat_job_id = int(load_config().get("cvat", {}).get("default_job_id", 201))
+    if "cvat_live_data" not in st.session_state:
+        st.session_state.cvat_live_data = None
+    if "use_cvat_live_workspace" not in st.session_state:
+        st.session_state.use_cvat_live_workspace = False
 
     bundle = load_or_build_workspace_data()
     config = bundle["config"]
     frames_by_id = bundle["frames_by_id"]
     summary = bundle["summary"]
     gt_map = bundle["gt_map"]
+    base_queue = bundle["base_queue"]
+    cvat_existing_issues: dict[int, list[dict]] = {}
+
+    if st.session_state.use_cvat_live_workspace and st.session_state.cvat_live_data is not None:
+        live_pkg = st.session_state.cvat_live_data
+        frames_by_id = {f.image_id: f for f in live_pkg["frames"]}
+        base_queue = live_pkg["queue"]
+        gt_map = {}
+        cvat_existing_issues = live_pkg.get("issues_by_frame", {})
 
     live_queue = recompute_queue_with_dismissed_patterns(
-        bundle["base_queue"], st.session_state.dismissed_patterns
+        base_queue, st.session_state.dismissed_patterns
     )
 
     with st.sidebar:
-        st.header("🔗 Cấu hình Liên kết CVAT")
-        cvat_base_url = st.text_input(
-            "CVAT Server URL",
-            value=str(config.get("cvat", {}).get("base_url", "https://cvat.edufun.ai")),
-        ).rstrip("/")
-        cvat_task_id = st.number_input("Task ID trên CVAT", min_value=1, value=90, step=1)
-        cvat_job_id = st.number_input("Job ID trên CVAT", min_value=1, value=298, step=1)
+        st.header("🔗 Kết nối Trực tiếp CVAT Server")
+        cfg_cvat_url = str(config.get("cvat", {}).get("base_url", "http://localhost:8080")).rstrip("/")
+        preset_opts = ["http://localhost:8080", "https://app.cvat.ai", "https://cvat.edufun.ai", "Tùy chỉnh..."]
+        preset_idx = preset_opts.index(cfg_cvat_url) if cfg_cvat_url in preset_opts else 3
+        preset_url = st.selectbox(
+            "Máy chủ CVAT",
+            preset_opts,
+            index=preset_idx,
+        )
+        default_url = cfg_cvat_url if preset_url == "Tùy chỉnh..." else preset_url
+        cvat_base_url = st.text_input("CVAT Server URL", value=default_url).rstrip("/")
+
+        auth_mode = st.radio("Đăng nhập CVAT", ["Username + Password", "API Token"], horizontal=True)
+        cvat_user = ""
+        cvat_pass = ""
+        cvat_token = ""
+        if auth_mode == "API Token":
+            cvat_token = st.text_input("Personal Access Token", type="password", key="sb_cvat_tok")
+        else:
+            cvat_user = st.text_input("Username", key="sb_cvat_usr")
+            cvat_pass = st.text_input("Password", type="password", key="sb_cvat_pwd")
+
+        cvat_conn = CVATConnectionConfig(
+            base_url=cvat_base_url,
+            username=cvat_user,
+            password=cvat_pass,
+            api_token=cvat_token,
+        )
+
+        cvat_task_id = int(st.number_input("Task ID trên CVAT", min_value=1, step=1, key="cvat_task_id"))
+        cvat_job_id = int(st.number_input("Job ID trên CVAT", min_value=1, step=1, key="cvat_job_id"))
+
+        if st.button("🔌 Kiểm tra Kết nối & Lấy Tasks CVAT", use_container_width=True):
+            try:
+                info = test_cvat_connection(cvat_conn)
+                st.session_state["cvat_server_tasks"] = info["tasks"]
+                st.success(f"Kết nối thành công tới {info['url']} ({len(info['tasks'])} tasks)")
+            except Exception as exc:
+                st.error(f"Lỗi kết nối CVAT: {exc}")
+
+        if st.session_state.get("cvat_server_tasks"):
+            with st.expander("📋 Tasks hiện có trên CVAT", expanded=False):
+                for t in st.session_state["cvat_server_tasks"]:
+                    st.caption(f"Task **#{t['task_id']}** ({t['size']} ảnh) — `{t['name']}` • Jobs: `{t['job_ids']}`")
+
+        if st.session_state.cvat_live_data is not None:
+            st.divider()
+            live_meta = st.session_state.cvat_live_data
+            st.success(f"Đang giữ dữ liệu thật CVAT Task #{live_meta['task_id']} / Job #{live_meta['job_id']} ({len(live_meta['frames'])} ảnh)")
+            st.session_state.use_cvat_live_workspace = st.toggle(
+                "🌐 Hiển thị dữ liệu CVAT Live trên Tab 1",
+                value=st.session_state.use_cvat_live_workspace,
+            )
+
         xml_sample_path = PROJECT_ROOT / "data" / "sample_cvat_export.xml"
         if xml_sample_path.exists():
             st.download_button(
-                "📥 Tải CVAT XML 1.1 để Import",
+                "📥 Tải CVAT XML 1.1 mẫu (60 frames)",
                 data=xml_sample_path.read_bytes(),
                 file_name="m13_real_street_cvat.xml",
                 mime="application/xml",
                 use_container_width=True,
             )
-        st.caption(
-            "Bản MVP chạy mẫu trên **ảnh đường phố thật** (nhiều ô tô, xe buýt, đèn giao thông, người đi bộ) đã tiêm lỗi gán nhãn & chạy YOLOv8n + SAHI."
-        )
 
     for q_item in live_queue:
         q_item.cvat_url = f"{cvat_base_url}/tasks/{int(cvat_task_id)}/jobs/{int(cvat_job_id)}?frame={q_item.cvat_frame}"
@@ -291,6 +367,31 @@ def main() -> None:
                 use_container_width=True,
                 type="primary",
             )
+            if selected_item.reasons and st.button(
+                f"📌 Đẩy {len(selected_item.reasons)} lỗi Frame này lên CVAT Issues",
+                key=f"push_frame_iss_{selected_item.cvat_frame}",
+                use_container_width=True,
+            ):
+                try:
+                    push_res = push_suspect_issues_to_cvat(
+                        cvat_conn,
+                        job_id=int(cvat_job_id),
+                        queue_items=[selected_item],
+                        min_risk_score=0.0,
+                    )
+                    st.success(
+                        f"Đã đẩy {push_res['created_count']} Issue lên CVAT (bỏ qua trùng: {push_res['skipped_duplicate']})."
+                    )
+                    if push_res["errors"]:
+                        st.warning("; ".join(push_res["errors"]))
+                except Exception as exc:
+                    st.error(f"Không đẩy được lên CVAT (kiểm tra kết nối ở Sidebar): {exc}")
+
+            frame_iss = cvat_existing_issues.get(int(selected_item.cvat_frame), [])
+            if frame_iss:
+                with st.expander(f"💬 Đang có {len(frame_iss)} Issue trên CVAT cho Frame này", expanded=False):
+                    for iss in frame_iss:
+                        st.caption(f"Issue #{iss['id']} ({'Đã xử lý' if iss['resolved'] else 'Đang mở'}): {iss['message']}")
 
             act1, act2 = st.columns(2)
             if act1.button("✅ Xác nhận Lỗi", use_container_width=True):
@@ -479,16 +580,185 @@ def main() -> None:
         st.dataframe(comp_table, use_container_width=True, hide_index=True)
 
     # ------------------------------------------------------------------
-    # TAB 3: IMPORT REAL CVAT XML OR BDD100K JSON BATCH
+    # TAB 3: LIVE CVAT IMPORT -> PULL JOB -> CCCL AUDIT -> PUSH ISSUES
     # ------------------------------------------------------------------
     with tab_import:
-        st.subheader("📥 Tải lên File Xuất từ CVAT (`CVAT for Images 1.1 XML`) hoặc `BDD100K JSON`")
+        st.subheader("🌐 Kết nối CVAT Live: Import Ảnh Thật → Bắt Lỗi CCCL → Gắn Issue Thuộc Về CVAT")
+        st.info(
+            "Luồng dữ liệu thật khép kín với CVAT (cấu hình URL & tài khoản CVAT ở thanh bên trái): "
+            "**(1)** Tạo Task & đẩy ảnh `.jpg` + nhãn thật lên CVAT → "
+            "**(2)** Kéo frame & nhãn trực tiếp từ CVAT Job về cho model `.pt` + thuật toán CCCL chấm lỗi → "
+            "**(3)** Đẩy ngược toàn bộ lỗi bắt được thành **Issues trên CVAT** đúng tọa độ hộp."
+        )
+
+        cv1, cv2, cv3 = st.columns([1.4, 1.0, 1.0])
+        new_task_name = cv1.text_input("Tên Task mới trên CVAT", value="SpotlightQC_BDD100K_Real")
+        n_upload_imgs = cv2.slider("Số ảnh thật đẩy lên CVAT", 3, 50, 10, step=1)
+        upload_mode = cv3.selectbox(
+            "Nguồn nhãn đi kèm ảnh",
+            [
+                "Nhãn gốc sạch BDD100K (annotations_clean.json)",
+                "Tự sinh Pre-label bằng Model .pt rồi đẩy lên CVAT",
+                "Chỉ đẩy ảnh trắng (chưa có nhãn để người gán)",
+            ],
+        )
+
+        col_up1, col_up2 = st.columns(2)
+        if col_up1.button("☁️ 1. Tạo Task & Import Ảnh + Nhãn Thật lên CVAT", use_container_width=True, type="primary"):
+            from src.data.bdd100k_parser import parse_bdd100k_json as _parse_bdd
+
+            clean_p = PROJECT_ROOT / "data" / "annotations_clean.json"
+            img_dir = PROJECT_ROOT / "data" / "images_subset_2k"
+            if not clean_p.exists():
+                st.error("Thiếu data/annotations_clean.json.")
+            else:
+                real_frames = _parse_bdd(clean_p, images_dir=img_dir, max_frames=int(n_upload_imgs))
+                with_anns = not upload_mode.startswith("Chỉ đẩy")
+                if upload_mode.startswith("Tự sinh"):
+                    avail_m = discover_local_models(PROJECT_ROOT / "models")
+                    if not avail_m:
+                        st.error("Chưa có file `.pt`/`.onnx` trong models/ để sinh Pre-label.")
+                        real_frames = []
+                    else:
+                        from PIL import Image as _PILImage
+                        from src.schemas import BBoxAnnotation as _BBox
+
+                        with st.spinner(f"Đang chạy {avail_m[0].name} sinh Pre-label thật cho {len(real_frames)} ảnh..."):
+                            for rf in real_frames:
+                                with _PILImage.open(rf.image_path) as pim:
+                                    preds = predict_image_to_predictions(pim, avail_m[0], conf_thresh=0.30, use_sahi=False, use_tta=True)
+                                rf.annotations = [
+                                    _BBox(ann_id=i + 1, category=p.category, bbox=list(p.bbox))
+                                    for i, p in enumerate(preds)
+                                ]
+                if real_frames:
+                    try:
+                        with st.spinner(f"Đang tạo Task '{new_task_name}' & upload {len(real_frames)} ảnh thật lên {cvat_base_url}..."):
+                            created = create_cvat_task_with_real_data(
+                                cvat_conn,
+                                task_name=new_task_name,
+                                frames_with_images=real_frames,
+                                upload_annotations=with_anns,
+                            )
+                        st.session_state["cvat_last_created"] = created
+                        st.success(
+                            f"Đã tạo thành công Task **#{created['task_id']}** / Job **#{created['job_id']}** "
+                            f"({created['n_frames']} ảnh thật)! 👉 {created['cvat_url']}"
+                        )
+                        st.info("Nhập Task ID & Job ID vừa tạo vào thanh Sidebar bên trái rồi bấm **Bước 2** bên dưới để kéo từ CVAT về bắt lỗi.")
+                    except Exception as exc:
+                        st.error(f"Lỗi khi tạo Task CVAT: {exc}")
+
+        if col_up2.button("📦 Tải Gói ZIP (Ảnh thật + CVAT 1.1 XML) để Import tay", use_container_width=True):
+            clean_p = PROJECT_ROOT / "data" / "annotations_clean.json"
+            img_dir = PROJECT_ROOT / "data" / "images_subset_2k"
+            if clean_p.exists():
+                real_frames = parse_bdd100k_json(clean_p, images_dir=img_dir, max_frames=int(n_upload_imgs))
+                with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tfz:
+                    zip_path = build_cvat_import_zip(real_frames, tfz.name)
+                st.download_button(
+                    f"⬇️ Tải ngay `{zip_path.name}` ({n_upload_imgs} ảnh + annotations.xml)",
+                    data=zip_path.read_bytes(),
+                    file_name=f"cvat_real_bdd100k_{n_upload_imgs}imgs.zip",
+                    mime="application/zip",
+                )
+
+        st.markdown("---")
+        avail_models_cvat = discover_local_models(PROJECT_ROOT / "models")
+        pm_options = [p.name for p in avail_models_cvat] + ["Dùng CCCL-WBF Parquet có sẵn (nếu tên ảnh thuộc BDD100K 2k)"]
+        pc1, pc2 = st.columns([1.8, 1.0])
+        cvat_detector_choice = pc1.selectbox("Model dùng để bắt lỗi trên Job CVAT", pm_options, key="cvat_det_choice")
+        cvat_use_tta = pc2.checkbox("Dùng Flip-TTA Đồng thuận (cho model .pt/.onnx)", value=True, key="cvat_tta_chk")
+
+        if st.button(f"⬇️ 2. Kéo Dữ liệu Thật từ CVAT (Task #{cvat_task_id} / Job #{cvat_job_id}) & Chạy CCCL Bắt Lỗi", use_container_width=True):
+            try:
+                with st.spinner(f"Đang kéo ảnh & nhãn thật từ CVAT Job #{cvat_job_id}..."):
+                    cvat_frames, raw_issues = pull_cvat_job_as_frames(
+                        cvat_conn,
+                        task_id=int(cvat_task_id),
+                        job_id=int(cvat_job_id),
+                        local_images_dir=PROJECT_ROOT / "data" / "images_subset_2k",
+                        download_missing_images=True,
+                    )
+                chosen_model_path = next((p for p in avail_models_cvat if p.name == cvat_detector_choice), None)
+                with st.spinner(f"Đang chạy CCCL bắt lỗi trên {len(cvat_frames)} ảnh thật từ CVAT..."):
+                    audited_fs, cvat_queue, cvat_fdf, cvat_rmap = audit_cvat_frames_and_build_queue(
+                        cvat_frames,
+                        config=config,
+                        task_id=int(cvat_task_id),
+                        job_id=int(cvat_job_id),
+                        base_url=cvat_base_url,
+                        model_path=chosen_model_path,
+                        predictions_parquet=PROJECT_ROOT / "data" / "model_predictions.parquet",
+                        use_tta=bool(cvat_use_tta),
+                    )
+                iss_by_f: dict[int, list[dict]] = {}
+                for iss in raw_issues:
+                    iss_by_f.setdefault(int(iss["frame"]), []).append(iss)
+                st.session_state.cvat_live_data = {
+                    "task_id": int(cvat_task_id),
+                    "job_id": int(cvat_job_id),
+                    "frames": audited_fs,
+                    "queue": cvat_queue,
+                    "issues_by_frame": iss_by_f,
+                }
+                st.session_state.use_cvat_live_workspace = True
+                st.success(
+                    f"Đã đồng bộ **{len(audited_fs)} ảnh thật** từ CVAT Job #{cvat_job_id} "
+                    f"(phát hiện {sum(len(q.reasons) for q in cvat_queue)} vùng nghi ngờ)! Tab 1 đã tự chuyển sang dữ liệu CVAT này."
+                )
+            except Exception as exc:
+                st.error(f"Lỗi khi kéo & phân tích Job CVAT: {exc}")
+
+        if st.session_state.cvat_live_data is not None:
+            cv_pkg = st.session_state.cvat_live_data
+            cv_q = cv_pkg["queue"]
+            pc_push1, pc_push2 = st.columns([1.0, 1.5])
+            min_push_risk = pc_push1.slider("Ngưỡng điểm rủi ro tối thiểu để gắn Issue CVAT", 0.0, 80.0, 20.0, 5.0)
+            if pc_push2.button(
+                f"📌 3. Đẩy Toàn Bộ Lỗi Đã Bắt Thành Issues Thuộc Về CVAT Job #{cv_pkg['job_id']}",
+                use_container_width=True,
+                type="primary",
+            ):
+                try:
+                    with st.spinner("Đang tạo Issues kèm tọa độ hộp trực tiếp trên CVAT..."):
+                        p_res = push_suspect_issues_to_cvat(
+                            cvat_conn,
+                            job_id=int(cv_pkg["job_id"]),
+                            queue_items=cv_q,
+                            min_risk_score=float(min_push_risk),
+                        )
+                    st.success(
+                        f"Hoàn tất! Đã tạo **{p_res['created_count']} Issues mới** trực tiếp trên CVAT Job #{cv_pkg['job_id']} "
+                        f"(bỏ qua trùng: {p_res['skipped_duplicate']}). Mở CVAT sẽ thấy ghim lỗi nằm đúng lên box!"
+                    )
+                    if p_res["errors"]:
+                        st.warning("; ".join(p_res["errors"][:5]))
+                except Exception as exc:
+                    st.error(f"Lỗi đẩy Issues lên CVAT: {exc}")
+
+            cv_rows = [
+                {
+                    "Hạng": q.rank,
+                    "CVAT Frame": q.cvat_frame,
+                    "Ảnh": q.image_id,
+                    "Điểm Rủi ro": q.risk_score,
+                    "Số lỗi CCCL": len(q.reasons),
+                    "Cảnh báo chính": q.reasons[0].message_vi if q.reasons else "Ổn định",
+                    "Mở trên CVAT": q.cvat_url,
+                }
+                for q in cv_q
+            ]
+            st.dataframe(pd.DataFrame(cv_rows), use_container_width=True, hide_index=True)
+
+        st.divider()
+        st.subheader("📥 Kiểm duyệt Ngoại tuyến từ File Xuất CVAT XML / BDD100K JSON")
         st.write(
-            "Dùng trực tiếp cho quy trình thực tế của đội Data: Xuất file nhãn từ Job trên `app.cvat.ai`, thả vào đây để nhận ngay Hàng đợi Ưu tiên + Deep-Link sửa lỗi."
+            "Dùng khi bạn không kết nối trực tiếp API: tải file XML/JSON đã xuất từ CVAT vào đây để nhận Hàng đợi Ưu tiên + Deep-Link."
         )
         ic1, ic2 = st.columns(2)
-        cvat_task_input = ic1.number_input("CVAT Task ID", min_value=1, value=101)
-        cvat_job_input = ic2.number_input("CVAT Job ID", min_value=1, value=201)
+        cvat_task_input = ic1.number_input("CVAT Task ID", min_value=1, value=int(cvat_task_id))
+        cvat_job_input = ic2.number_input("CVAT Job ID", min_value=1, value=int(cvat_job_id))
 
         uploaded = st.file_uploader(
             "Chọn file `.xml` (CVAT 1.1) hoặc `.json` (BDD100K)",
@@ -555,10 +825,12 @@ def main() -> None:
 
         clean_json_path = PROJECT_ROOT / "data" / "annotations_clean.json"
         if clean_json_path.exists():
-            clean_frames_all = parse_bdd100k_json(
-                clean_json_path, images_dir=PROJECT_ROOT / "data" / "images_subset_2k"
-            )
-            crowded_frame = max(clean_frames_all, key=lambda f: len(f.annotations))
+            # Read lightweight label slice without re-scanning all 2,000 JPG optical stats on UI boot
+            clean_frames_sample = parse_bdd100k_json(clean_json_path, max_frames=120)
+            crowded_frame = max(clean_frames_sample, key=lambda f: len(f.annotations))
+            cand_img = PROJECT_ROOT / "data" / "images_subset_2k" / crowded_frame.image_id
+            if cand_img.exists():
+                crowded_frame.image_path = str(cand_img)
             import copy
             from src.schemas import ModelPrediction, RankedFrameResult
 
@@ -634,6 +906,156 @@ def main() -> None:
                     st.markdown(f"- **[{r.issue_type} | {_reason_severity_vn(r.severity)}]** {r.message_vi}")
         else:
             st.warning("Chưa có dữ liệu annotations_clean.json.")
+
+    # Live Local AI Inference + CCCL Audit Panel inside Tab 3
+    with tab_import:
+        st.divider()
+        st.subheader("🚀 Chạy Trực Tiếp Model Đã Fine-Tune (`.pt` / `.onnx`) + Thuật Toán CCCL Bắt Lỗi")
+        avail_models = discover_local_models(PROJECT_ROOT / "models")
+        if not avail_models:
+            st.info("Chưa có file `.pt` hoặc `.onnx` trong thư mục `models/`. Đặt weights vào `models/` để chạy trực tiếp.")
+        else:
+            mc1, mc2, mc3, mc4 = st.columns([2, 1, 1, 1])
+            sel_model = mc1.selectbox(
+                "Chọn model đã fine-tune",
+                avail_models,
+                format_func=lambda p: f"{p.name} ({p.stat().st_size / 1e6:.1f} MB)",
+            )
+            conf_val = mc2.slider("Ngưỡng tự tin", 0.15, 0.70, 0.30, 0.05)
+            use_tta_live = mc3.checkbox("Flip-TTA Đồng thuận (CCCL)", value=True)
+            use_sahi_live = mc4.checkbox("Bật SAHI 2x2", value=False)
+
+            live_mode = st.radio(
+                "Chọn chế độ chạy thử thực tế:",
+                [
+                    "Chế độ A: Thử nghiệm Bắt lỗi Nhãn bằng CCCL trên ảnh BDD100K thật (Có sẵn nhãn lỗi + Ground Truth đối chiếu)",
+                    "Chế độ B: Tải ảnh mới bất kỳ (.jpg/.png) + file nhãn tùy chọn (.json/.xml)",
+                ],
+                key="live_cccl_mode",
+            )
+
+            if live_mode.startswith("Chế độ A"):
+                err_frames = [
+                    f
+                    for f in frames_by_id.values()
+                    if gt_map.get(f.image_id, {}).get("has_error")
+                    and f.image_path
+                    and Path(f.image_path).exists()
+                ][:50]
+                if not err_frames:
+                    st.warning("Không tìm thấy ảnh BDD100K có lỗi trên ổ đĩa.")
+                else:
+                    sel_err_id = st.selectbox(
+                        "Chọn ảnh BDD100K có lỗi gán nhãn thực tế để chạy kiểm chứng",
+                        [f.image_id for f in err_frames],
+                        format_func=lambda iid: (
+                            f"{iid} — {len(gt_map[iid].get('injected_errors', []))} lỗi thật "
+                            f"({', '.join(sorted({e.get('type', '?') for e in gt_map[iid].get('injected_errors', [])}))})"
+                        ),
+                    )
+                    if st.button("🔍 Chạy Model `.pt` + Thuật toán CCCL Bắt Lỗi", key="run_live_cccl_btn"):
+                        from PIL import Image
+
+                        target_f = next(f for f in err_frames if f.image_id == sel_err_id)
+                        pil_err = Image.open(target_f.image_path).convert("RGB")
+                        with st.spinner(f"Đang chạy {sel_model.name} (TTA={use_tta_live}, SAHI={use_sahi_live}) + CCCL..."):
+                            audited_frame, res_cccl, opt_stats = audit_single_image_with_cccl(
+                                target_f.image_id,
+                                pil_err,
+                                sel_model,
+                                annotations=target_f.annotations,
+                                conf_thresh=float(conf_val),
+                                use_sahi=bool(use_sahi_live),
+                                use_tta=bool(use_tta_live),
+                                config=config,
+                            )
+                            audited_frame.image_path = target_f.image_path
+                            overlay_im = render_spotlight_overlay(audited_frame, res_cccl, enable_spotlight=True, show_human_boxes=True)
+
+                        ac1, ac2 = st.columns([1.5, 1.1])
+                        with ac1:
+                            st.image(
+                                overlay_im,
+                                use_container_width=True,
+                                caption=f"SpotlightQC + CCCL ({sel_model.name}) | Risk Score: {res_cccl.risk_score:.1f}/100",
+                            )
+                        with ac2:
+                            st.metric("Điểm Rủi ro CCCL", f"{res_cccl.risk_score:.1f} / 100 ({res_cccl.priority_tier})")
+                            st.metric("Số vùng nghi ngờ phát hiện", len(res_cccl.reasons))
+                            st.markdown("**Lỗi do CCCL phát hiện trực tiếp:**")
+                            for r in res_cccl.reasons[:8]:
+                                st.markdown(f"- **[{r.issue_type}]** {r.message_vi}")
+                            st.markdown("**Đối chiếu Ground Truth thật (`ground_truth_errors.json`):**")
+                            for gt_e in gt_map[sel_err_id].get("injected_errors", []):
+                                st.write(f"- ✅ `{gt_e.get('type')}`: `{gt_e}`")
+            else:
+                up_col1, up_col2 = st.columns(2)
+                live_img_file = up_col1.file_uploader(
+                    "Tải lên ảnh giao thông bất kỳ (`.jpg`, `.png`)",
+                    type=["jpg", "jpeg", "png"],
+                    key="live_img_upload",
+                )
+                live_lbl_file = up_col2.file_uploader(
+                    "Tùy chọn: Tải kèm file nhãn cần kiểm lỗi (`.json` BDD100K hoặc `.xml` CVAT)",
+                    type=["json", "xml"],
+                    key="live_lbl_upload",
+                )
+                if live_img_file is not None:
+                    from PIL import Image, ImageDraw
+
+                    pil_live = Image.open(live_img_file).convert("RGB")
+                    custom_anns = None
+                    if live_lbl_file is not None:
+                        suf = Path(live_lbl_file.name).suffix.lower()
+                        with tempfile.NamedTemporaryFile(suffix=suf, delete=False) as tfh:
+                            tfh.write(live_lbl_file.getvalue())
+                            lbl_tmp = Path(tfh.name)
+                        parsed_lbl_frames = parse_cvat_xml(lbl_tmp) if suf == ".xml" else parse_bdd100k_json(lbl_tmp)
+                        matched_lbl = next((pf for pf in parsed_lbl_frames if pf.image_id == live_img_file.name), None)
+                        if matched_lbl is None and parsed_lbl_frames:
+                            matched_lbl = parsed_lbl_frames[0]
+                        if matched_lbl is not None:
+                            custom_anns = matched_lbl.annotations
+
+                    with st.spinner(f"Đang chạy {sel_model.name}..."):
+                        live_frame, res_live, opt_stats = audit_single_image_with_cccl(
+                            live_img_file.name,
+                            pil_live,
+                            sel_model,
+                            annotations=custom_anns,
+                            conf_thresh=float(conf_val),
+                            use_sahi=bool(use_sahi_live),
+                            use_tta=bool(use_tta_live),
+                            config=config,
+                        )
+                        live_preds = live_frame.predictions
+
+                    lc1, lc2 = st.columns([1.6, 1.1])
+                    with lc1:
+                        if custom_anns is not None:
+                            with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as im_tmp:
+                                pil_live.save(im_tmp.name)
+                                live_frame.image_path = im_tmp.name
+                            vis = render_spotlight_overlay(live_frame, res_live, enable_spotlight=True, show_human_boxes=True)
+                            st.image(vis, use_container_width=True, caption=f"CCCL Audit: {live_img_file.name} | Risk={res_live.risk_score:.1f}/100")
+                        else:
+                            vis = pil_live.copy()
+                            draw = ImageDraw.Draw(vis)
+                            for pr in live_preds:
+                                draw.rectangle(pr.bbox, outline=(0, 220, 120), width=2)
+                                draw.text((pr.bbox[0] + 2, max(0, pr.bbox[1] - 12)), f"{pr.category} {pr.confidence:.2f}", fill=(0, 255, 140))
+                            st.image(vis, use_container_width=True, caption=f"{live_img_file.name} — Phát hiện {len(live_preds)} vật thể (đã khử trùng lặp)")
+                    with lc2:
+                        st.metric("Số vật thể AI phát hiện", len(live_preds))
+                        st.metric("Độ sáng / Chói", f"{opt_stats['brightness']:.0f} | {opt_stats['glare_ratio']*100:.1f}%")
+                        if custom_anns is not None:
+                            st.metric("Điểm Rủi ro CCCL", f"{res_live.risk_score:.1f} / 100")
+                        if live_preds:
+                            st.write("**Phân bố lớp:**", dict(pd.Series([p.category for p in live_preds]).value_counts()))
+                        if res_live.reasons:
+                            st.warning(f"Phát hiện {len(res_live.reasons)} cảnh báo:")
+                            for gr in res_live.reasons[:8]:
+                                st.write(f"- **[{gr.issue_type}]** {gr.message_vi}")
 
 
 if __name__ == "__main__":
