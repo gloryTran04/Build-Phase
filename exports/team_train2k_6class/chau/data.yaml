@@ -1,0 +1,6 @@
+path: C:/Users/ADMIN/.gemini/antigravity/brain/87e516fe-ef89-499c-a104-6d4f63295f02/scratch/Build-Phase/exports/team_train2k_6class/chau
+train: images
+val: images
+
+nc: 6
+names: ['car', 'traffic sign', 'traffic light', 'pedestrian', 'truck', 'bus']

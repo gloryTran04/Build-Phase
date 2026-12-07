@@ -1,0 +1,72 @@
+[
+  {
+    "member": "bang",
+    "images": 400,
+    "boxes": 10919,
+    "class_counts": {
+      "traffic sign": 1722,
+      "truck": 652,
+      "bus": 568,
+      "pedestrian": 2630,
+      "car": 3772,
+      "traffic light": 1575
+    },
+    "zip_mb": 27.46
+  },
+  {
+    "member": "vinh",
+    "images": 400,
+    "boxes": 10881,
+    "class_counts": {
+      "pedestrian": 2584,
+      "car": 3707,
+      "bus": 571,
+      "traffic sign": 1730,
+      "truck": 681,
+      "traffic light": 1608
+    },
+    "zip_mb": 27.69
+  },
+  {
+    "member": "chau",
+    "images": 400,
+    "boxes": 10871,
+    "class_counts": {
+      "car": 3803,
+      "traffic sign": 1752,
+      "traffic light": 1566,
+      "pedestrian": 2536,
+      "truck": 629,
+      "bus": 585
+    },
+    "zip_mb": 27.3
+  },
+  {
+    "member": "thai",
+    "images": 400,
+    "boxes": 10976,
+    "class_counts": {
+      "traffic light": 1740,
+      "truck": 675,
+      "bus": 592,
+      "car": 3652,
+      "traffic sign": 1831,
+      "pedestrian": 2486
+    },
+    "zip_mb": 27.43
+  },
+  {
+    "member": "giang",
+    "images": 400,
+    "boxes": 10880,
+    "class_counts": {
+      "traffic sign": 1809,
+      "traffic light": 1663,
+      "pedestrian": 2465,
+      "car": 3682,
+      "bus": 606,
+      "truck": 655
+    },
+    "zip_mb": 27.55
+  }
+]
