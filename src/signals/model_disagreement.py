@@ -188,6 +188,13 @@ def evaluate_model_disagreement(
     swap_known_area = float(sig_cfg.get("class_swap_known_min_area_px", 200.0))
     swap_other_margin = float(sig_cfg.get("class_swap_other_min_margin", 0.82))
     swap_other_iou = float(sig_cfg.get("class_swap_other_min_iou", 0.75))
+    enabled_checks = sig_cfg.get("enabled_checks") or {}
+    check_missing = bool(enabled_checks.get("MISSING_OBJECT", True))
+    check_swap = bool(enabled_checks.get("CLASS_CONFUSION", True))
+    check_boundary = bool(enabled_checks.get("BOUNDARY_MISMATCH", True))
+    enable_ghost_alerts = enable_ghost_alerts and bool(enabled_checks.get("GHOST_BOX", True))
+    g_min_px = float(sig_cfg.get("guideline_min_box_px", 0.0))
+    g_min_px_by_cls = {str(k): float(v) for k, v in (sig_cfg.get("guideline_min_box_px_by_class") or {}).items()}
     swap_other_area = float(sig_cfg.get("class_swap_other_min_area_px", 500.0))
     swap_big_full_area = float(sig_cfg.get("class_swap_big_full_rescue_area_px", 8000.0))
     swap_big_full_conf = float(sig_cfg.get("class_swap_big_full_rescue_conf", 0.85))
@@ -296,6 +303,9 @@ def evaluate_model_disagreement(
             min_area_req = min_missing_area_vehicle * res_scale
         else:
             min_area_req = min_missing_area_small * res_scale
+        req_px = g_min_px_by_cls.get(pred.category, g_min_px)
+        if req_px > 0.0:
+            min_area_req = max(min_area_req, (req_px * req_px) * res_scale)
         if pred_area < min_area_req:
             continue
         # Suppress overlapping or nested sub-part predictions inside an already labeled human box
@@ -342,7 +352,7 @@ def evaluate_model_disagreement(
             excess = eff_conf - thresh
             triggered = excess > 0.02
 
-        if triggered:
+        if triggered and check_missing:
             missing_count += 1
             if pred.has_sahi:
                 sahi_missing_count += 1
@@ -399,7 +409,7 @@ def evaluate_model_disagreement(
         )
 
         # 2a. Dual-Scale, Same-Class-Veto & Pair-Calibrated Class Confusion
-        if ann.category != pred.category and iou >= 0.46:
+        if check_swap and ann.category != pred.category and iou >= 0.46:
             pair = (ann.category, pred.category)
             is_ambig = pair in ambiguous_heavy_vehicles
             is_known_pair = pair in confusion_set
@@ -416,6 +426,10 @@ def evaluate_model_disagreement(
                 req_iou = swap_other_iou
                 req_margin = swap_other_margin
                 min_cls_area = swap_other_area * res_scale
+
+            req_px = g_min_px_by_cls.get(ann.category, g_min_px)
+            if req_px > 0.0:
+                min_cls_area = max(min_cls_area, (req_px * req_px) * res_scale)
 
             neighbor_same = any(
                 k != ann_idx
@@ -488,10 +502,12 @@ def evaluate_model_disagreement(
                     )
 
         # 2b. Poor Boundary Localization (Universal Multi-Edge Symmetric + Unoccluded Severe Shift)
-        if ann.category == pred.category:
+        if check_boundary and ann.category == pred.category:
             good_iou = per_class_good_iou.get(ann.category, good_iou_default)
             pred_area = max(1.0, (pred.bbox[2] - pred.bbox[0]) * (pred.bbox[3] - pred.bbox[1]))
             max_pair_area = max(ann.area, pred_area)
+            req_px = g_min_px_by_cls.get(ann.category, g_min_px)
+            min_bnd_area = max(250.0, (req_px * req_px) if req_px > 0.0 else 0.0) * res_scale
             em = compute_boundary_edge_metrics(ann.bbox, pred.bbox)
             mean_edge_px = em["edge_px_mean"]
             max_edge_px = em["edge_px_max"]
@@ -501,7 +517,7 @@ def evaluate_model_disagreement(
                 iou < min(boundary_sym_max_iou, good_iou)
                 and em["sym4"] >= boundary_sym4_min
                 and em["edge_px_2nd"] >= boundary_min_edge_px_2nd * px_scale
-                and max_pair_area >= 250.0 * res_scale
+                and max_pair_area >= min_bnd_area
                 and pred.confidence >= boundary_sym_min_conf
             )
             is_unoccluded_severe_shift = (

@@ -16,7 +16,9 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.schemas import ErrorGroundTruth, FrameRecord
+from src.config import VULNERABLE_ROAD_USERS
+from src.guideline.profile import DEFAULT_ENABLED_CHECKS, DEFAULT_SCORING_WEIGHTS, GuidelineProfile
+from src.schemas import ErrorGroundTruth, FrameRecord, SuspectRegion
 from src.signals.geometry_rules import compute_iou
 
 RANKER_FEATURE_COLS: list[str] = [
@@ -119,6 +121,11 @@ RANKER_FEATURE_COLS: list[str] = [
     "vis_swap_iou_margin_max",
     "vis_swap_nonveh_max",
     "vis_swap_clean_cnt",
+    "sam_trunc_max_span",
+    "sam_trunc_min_dist",
+    "sam_occ_max_fg_ratio",
+    "sam_occ_max_core_ratio",
+    "guideline_weighted_risk",
 ]
 
 VISION_FEATURE_COLS: list[str] = [
@@ -135,6 +142,89 @@ def _col_arr(df: pd.DataFrame, col: str) -> np.ndarray:
 def _extract_matrix(df: pd.DataFrame, cols: list[str]) -> np.ndarray:
     arr = np.column_stack([_col_arr(df, c) for c in cols]) if cols else np.zeros((len(df), 0), dtype=np.float64)
     return np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+
+
+def compute_guideline_compliance_score(
+    feature_df: pd.DataFrame,
+    reasons_map: dict[str, list[SuspectRegion]] | None,
+    profile: GuidelineProfile,
+) -> np.ndarray:
+    """Compute dynamic risk score in [0, 1] honoring enabled_checks and scoring_weights."""
+    n = len(feature_df)
+    if n == 0:
+        return np.zeros(0, dtype=np.float64)
+
+    w = profile.scoring_weights
+    en = profile.enabled_checks
+    w_comp = float(w.get("completeness", 1.35)) if en.get("MISSING_OBJECT", True) else 0.0
+    w_tax = float(w.get("taxonomy", 1.15)) if (
+        en.get("CLASS_CONFUSION", True) or en.get("OUT_OF_SCOPE_CLASS", True)
+    ) else 0.0
+    w_geom = float(w.get("geometry", 1.10)) if (
+        en.get("BOUNDARY_MISMATCH", True)
+        or en.get("DUPLICATE_BOX", True)
+        or en.get("PERSPECTIVE_OUTLIER", True)
+    ) else 0.0
+    w_attr = float(w.get("attributes", 1.00)) if (
+        en.get("OCCLUSION_CONFLICT", True) or en.get("TRUNCATION_CONFLICT", True)
+    ) else 0.0
+    vru_mult = float(w.get("safety_vru_mult", 1.50))
+    low_vis_boost = float(w.get("low_vis_boost", 1.15)) if profile.flag_low_visibility_context else 1.0
+
+    # 1. Explicit SuspectRegion score strictly filtered by profile.enabled_checks
+    rule_risk = np.zeros(n, dtype=np.float64)
+    if reasons_map is not None and "image_id" in feature_df.columns:
+        group_map = {
+            "MISSING_OBJECT": "completeness",
+            "CLASS_CONFUSION": "taxonomy",
+            "OUT_OF_SCOPE_CLASS": "taxonomy",
+            "BOUNDARY_MISMATCH": "geometry",
+            "DUPLICATE_BOX": "geometry",
+            "PERSPECTIVE_OUTLIER": "geometry",
+            "OCCLUSION_CONFLICT": "attributes",
+            "TRUNCATION_CONFLICT": "attributes",
+            "GHOST_BOX": "geometry",
+        }
+        is_night = _col_arr(feature_df, "scene_is_night") > 0.5
+        is_adv = _col_arr(feature_df, "scene_is_adverse_weather") > 0.5
+        fids = feature_df["image_id"].astype(str).tolist()
+        for i, fid in enumerate(fids):
+            tot = 0.0
+            for rs in reasons_map.get(fid, []):
+                if not en.get(rs.issue_type, True):
+                    continue
+                grp = group_map.get(rs.issue_type, "geometry")
+                gw = float(w.get(grp, 1.0))
+                sw = vru_mult if rs.target_class in VULNERABLE_ROAD_USERS else 1.0
+                tot += float(rs.risk_contribution) * gw * (0.7 + 0.3 * sw)
+            if is_night[i] or is_adv[i]:
+                tot *= low_vis_boost
+            rule_risk[i] = tot
+    else:
+        rule_risk = _col_arr(feature_df, "guideline_weighted_risk")
+
+    # 2. Continuous sub-threshold signals gated by enabled_checks & group weights
+    cont_comp = w_comp * (
+        18.0 * _col_arr(feature_df, "vis_miss_geo_dual_max")
+        + 14.0 * _col_arr(feature_df, "cccl_overlooked_safety_max")
+    )
+    cont_tax = w_tax * (
+        20.0 * _col_arr(feature_df, "vis_swap_geo_margin_max")
+        + 16.0 * _col_arr(feature_df, "cccl_swap_max")
+    )
+    cont_geom = w_geom * (
+        22.0 * _col_arr(feature_df, "vis_bnd_sym4_w_max")
+        + 14.0 * _col_arr(feature_df, "cccl_contain_gap_max")
+        + 10.0 * _col_arr(feature_df, "vis_max_dup_iou")
+    )
+    cont_attr = w_attr * (
+        16.0 * _col_arr(feature_df, "sam_occ_max_fg_ratio")
+        + 14.0 * _col_arr(feature_df, "sam_trunc_max_span")
+        + 10.0 * _col_arr(feature_df, "cccl_unflagged_occ_cont")
+    )
+    raw = rule_risk + 0.55 * (cont_comp + cont_tax + cont_geom + cont_attr)
+    probs = 1.0 / (1.0 + np.exp(-(raw - 16.0) / 11.5))
+    return np.clip(probs, 0.005, 0.995)
 
 
 def score_analytical_prior(feature_df: pd.DataFrame) -> np.ndarray:
@@ -324,6 +414,30 @@ class SpotlightQCMetaRanker:
         X_vis = _extract_matrix(feature_df, self.vision_feature_cols)
         vision_prob = self.vision_model.predict_proba(X_vis)[:, 1]
         return np.clip(0.94 * vision_prob + 0.06 * prior, 0.005, 0.998)
+
+    def predict_scores_with_guideline(
+        self,
+        feature_df: pd.DataFrame,
+        reasons_map: dict[str, list[SuspectRegion]] | None,
+        profile: GuidelineProfile,
+    ) -> np.ndarray:
+        """Blend ML ranker probability with dynamic Guideline compliance score."""
+        base_prob = self.predict_scores(feature_df)
+        g_score = compute_guideline_compliance_score(feature_df, reasons_map, profile)
+
+        n_disabled = sum(
+            1
+            for k, default_on in DEFAULT_ENABLED_CHECKS.items()
+            if default_on and not bool(profile.enabled_checks.get(k, True))
+        )
+        weight_dev = sum(
+            abs(float(profile.scoring_weights.get(k, v)) - v)
+            for k, v in DEFAULT_SCORING_WEIGHTS.items()
+            if k in {"completeness", "taxonomy", "geometry", "attributes"}
+        )
+        size_dev = 1.0 if abs(float(profile.min_box_px) - 24.0) >= 8.0 else 0.0
+        g_alpha = min(0.85, 0.35 + 0.20 * n_disabled + 0.14 * weight_dev + 0.10 * size_dev)
+        return np.clip((1.0 - g_alpha) * base_prob + g_alpha * g_score, 0.005, 0.998)
 
     def fit_predict_oof(
         self,

@@ -58,6 +58,7 @@ def evaluate_sam_truncation_mask(
     max_mask_dist_px: float = 1.0,
     min_span_ratio: float = 0.45,
     min_border_px: float = 45.0,
+    trunc_edges: list[str] | None = None,
 ) -> tuple[bool, dict[str, float]]:
     """Verify whether a box's SAM mask is genuinely flush-cut at the image border."""
     empty_metrics = {
@@ -66,6 +67,12 @@ def evaluate_sam_truncation_mask(
         "mask_border_px_max": 0.0,
     }
     if mask is None or fw <= 1 or fh <= 1 or not np.any(mask):
+        return False, empty_metrics
+
+    active_edges = set(trunc_edges) if trunc_edges is not None else (
+        {"left", "right", "bottom"} if ignore_top_edge else {"left", "right", "bottom", "top"}
+    )
+    if not active_edges:
         return False, empty_metrics
 
     m = mask.astype(bool, copy=False)
@@ -80,17 +87,21 @@ def evaluate_sam_truncation_mask(
     if len(xs) == 0:
         return False, empty_metrics
 
-    dists = [int(xs.min()), (fw - 1) - int(xs.max()), (fh - 1) - int(ys.max())]
-    if not ignore_top_edge:
+    dists: list[int] = []
+    if "left" in active_edges:
+        dists.append(int(xs.min()))
+    if "right" in active_edges:
+        dists.append((fw - 1) - int(xs.max()))
+    if "bottom" in active_edges:
+        dists.append((fh - 1) - int(ys.max()))
+    if "top" in active_edges:
         dists.append(int(ys.min()))
     mask_dist = float(min(dists))
 
-    left_touch = float(m[y1:y2, 0 : min(2, fw)].any(axis=1).sum()) if y2 > y1 else 0.0
-    right_touch = float(m[y1:y2, max(0, fw - 2) : fw].any(axis=1).sum()) if y2 > y1 else 0.0
-    bot_touch = float(m[max(0, fh - 2) : fh, x1:x2].any(axis=0).sum()) if x2 > x1 else 0.0
-    top_touch = (
-        float(m[0 : min(2, fh), x1:x2].any(axis=0).sum()) if (not ignore_top_edge and x2 > x1) else 0.0
-    )
+    left_touch = float(m[y1:y2, 0 : min(2, fw)].any(axis=1).sum()) if ("left" in active_edges and y2 > y1) else 0.0
+    right_touch = float(m[y1:y2, max(0, fw - 2) : fw].any(axis=1).sum()) if ("right" in active_edges and y2 > y1) else 0.0
+    bot_touch = float(m[max(0, fh - 2) : fh, x1:x2].any(axis=0).sum()) if ("bottom" in active_edges and x2 > x1) else 0.0
+    top_touch = float(m[0 : min(2, fh), x1:x2].any(axis=0).sum()) if ("top" in active_edges and x2 > x1) else 0.0
 
     span_ratio = max(left_touch / h_a, right_touch / h_a, bot_touch / w_a, top_touch / w_a)
     border_px_max = max(left_touch, right_touch, bot_touch, top_touch)
@@ -223,17 +234,29 @@ def refine_batch_geometry_with_sam(
         return {"ran": False, "reason": "no_occ_or_trunc_attr"}
 
     guide_cfg = sig_cfg.get("geometry_guideline", {})
-    check_occ = batch_stats.has_occluded_attr if batch_stats is not None else True
-    check_trunc = batch_stats.has_truncated_attr if batch_stats is not None else True
+    enabled_checks = sig_cfg.get("enabled_checks") or {}
+    check_occ = (batch_stats.has_occluded_attr if batch_stats is not None else True) and (
+        guide_cfg.get("check_occluded", True) is not False
+    ) and bool(enabled_checks.get("OCCLUSION_CONFLICT", True))
+    check_trunc = (batch_stats.has_truncated_attr if batch_stats is not None else True) and (
+        guide_cfg.get("check_truncated", True) is not False
+    ) and bool(enabled_checks.get("TRUNCATION_CONFLICT", True))
     elevated_classes = batch_stats.elevated_classes if batch_stats is not None else set()
 
     ignore_top_edge = bool(guide_cfg.get("truncation_ignore_top_edge", True))
+    trunc_edges_raw = guide_cfg.get("trunc_edges")
+    trunc_edges = [str(e) for e in trunc_edges_raw] if trunc_edges_raw is not None else (
+        ["left", "right", "bottom"] if ignore_top_edge else ["left", "right", "bottom", "top"]
+    )
+    active_edges = set(trunc_edges)
     trunc_ignore_elevated = bool(guide_cfg.get("truncation_ignore_elevated", True))
     dup_thresh = float(sig_cfg.get("duplicate_iou_threshold", 0.72))
     occ_thresh = float(sig_cfg.get("occlusion_overlap_ratio", 0.32))
     occ_require_larger_fg = bool(guide_cfg.get("occ_single_require_larger_fg", True))
     occ_ignore_same_vru = bool(guide_cfg.get("occ_ignore_same_class_vru", True))
     occ_min_area_ratio = float(guide_cfg.get("occ_min_target_area_ratio", 0.0016))
+    occ_max_annotate_ratio = float(guide_cfg.get("occ_max_annotate_ratio", 0.80))
+    occ_exempt_over_80 = bool(guide_cfg.get("occ_exempt_over_80", False))
     occ_risk_base = float(guide_cfg.get("occ_risk_base", 10.0))
     trunc_risk_base = float(guide_cfg.get("trunc_risk_base", 8.0))
 
@@ -265,10 +288,16 @@ def refine_batch_geometry_with_sam(
                     continue
                 if max(box_area(ann.bbox), 1.0) <= min_trunc_area:
                     continue
-                dists = [ann.bbox[0], fw - ann.bbox[2], fh - ann.bbox[3]]
-                if not ignore_top_edge:
+                dists: list[float] = []
+                if "left" in active_edges:
+                    dists.append(ann.bbox[0])
+                if "right" in active_edges:
+                    dists.append(fw - ann.bbox[2])
+                if "bottom" in active_edges:
+                    dists.append(fh - ann.bbox[3])
+                if "top" in active_edges:
                     dists.append(ann.bbox[1])
-                if min(dists) <= trunc_cand_margin:
+                if dists and min(dists) <= trunc_cand_margin:
                     trunc_cands.append(ann)
 
         occ_cands: list[tuple[BBoxAnnotation, list[BBoxAnnotation], float]] = []
@@ -341,6 +370,8 @@ def refine_batch_geometry_with_sam(
 
             new_regions: list[SuspectRegion] = []
             n_trunc = 0
+            sam_trunc_max_span = 0.0
+            sam_trunc_min_dist = 999.0
             for ann in pkg["trunc_cands"]:
                 ok, info = evaluate_sam_truncation_mask(
                     masks_by_aid.get(ann.ann_id),
@@ -351,7 +382,10 @@ def refine_batch_geometry_with_sam(
                     max_mask_dist_px=trunc_mask_dist_max,
                     min_span_ratio=trunc_min_span,
                     min_border_px=trunc_min_border_px,
+                    trunc_edges=trunc_edges,
                 )
+                sam_trunc_max_span = max(sam_trunc_max_span, float(info["mask_border_span_ratio"]))
+                sam_trunc_min_dist = min(sam_trunc_min_dist, float(info["mask_dist_to_edge_px"]))
                 if ok:
                     n_trunc += 1
                     new_regions.append(
@@ -372,6 +406,8 @@ def refine_batch_geometry_with_sam(
                     )
 
             n_occ = 0
+            sam_occ_max_fg_ratio = 0.0
+            sam_occ_max_core_ratio = 0.0
             for tgt, fg_list, _ in pkg["occ_cands"]:
                 fg_ms = [masks_by_aid[fg.ann_id] for fg in fg_list if fg.ann_id in masks_by_aid]
                 ok, info = evaluate_sam_occlusion_masks(
@@ -380,10 +416,15 @@ def refine_batch_geometry_with_sam(
                     min_fg_box_ratio=occ_fg_box_min,
                     min_fg_core_ratio=occ_fg_core_min,
                 )
+                fg_box_r = float(info["fg_box_ratio"])
+                fg_core_r = float(info["fg_core_ratio"])
+                sam_occ_max_fg_ratio = max(sam_occ_max_fg_ratio, fg_box_r)
+                sam_occ_max_core_ratio = max(sam_occ_max_core_ratio, fg_core_r)
+                if ok and occ_exempt_over_80 and fg_box_r > occ_max_annotate_ratio:
+                    ok = False
                 if ok:
                     n_occ += 1
-                    fg_box_r = info["fg_box_ratio"]
-                    fg_core_r = info["fg_core_ratio"]
+                    over80_note = " (>80% theo mốc Guideline)" if fg_box_r > occ_max_annotate_ratio else ""
                     new_regions.append(
                         SuspectRegion(
                             issue_type="OCCLUSION_CONFLICT",
@@ -395,7 +436,7 @@ def refine_batch_geometry_with_sam(
                             pattern_key=f"OCCLUSION_CONFLICT:{tgt.category}",
                             message_vi=(
                                 f"[SAM] Box #{tgt.ann_id} ('{tgt.category}') bị mask vật thể phía trước che "
-                                f"{fg_box_r * 100:.0f}% (lõi {fg_core_r * 100:.0f}%) nhưng đang để cờ occluded = False"
+                                f"{fg_box_r * 100:.0f}% (lõi {fg_core_r * 100:.0f}%){over80_note} nhưng đang để cờ occluded = False"
                             ),
                         )
                     )
@@ -417,5 +458,9 @@ def refine_batch_geometry_with_sam(
                 feature_df.at[ridx, "geom_occ_conflict_count"] = float(n_occ)
                 feature_df.at[ridx, "geom_total_rule_violations"] = float(n_trunc + n_occ + n_dup + n_persp)
                 feature_df.at[ridx, "total_suspect_regions"] = float(len(merged_reasons))
+                feature_df.at[ridx, "sam_trunc_max_span"] = float(sam_trunc_max_span)
+                feature_df.at[ridx, "sam_trunc_min_dist"] = float(sam_trunc_min_dist)
+                feature_df.at[ridx, "sam_occ_max_fg_ratio"] = float(sam_occ_max_fg_ratio)
+                feature_df.at[ridx, "sam_occ_max_core_ratio"] = float(sam_occ_max_core_ratio)
 
     return {"ran": True, "candidate_frames": len(cand_by_fid), "candidate_boxes": total_boxes}

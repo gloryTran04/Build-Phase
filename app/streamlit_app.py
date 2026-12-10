@@ -29,18 +29,26 @@ from src.cvat_bridge.live_sync import (
     test_cvat_connection,
 )
 from src.data.bdd100k_parser import parse_bdd100k_json
+from src.evaluation.metrics import build_cumulative_gain_curve, evaluate_ranking_metrics
+from src.guideline import (
+    GuidelineProfile,
+    apply_guideline_to_config,
+    builtin_guideline_presets,
+    parse_guideline_docx,
+)
 from src.inference.local_detector import (
     audit_single_image_with_cccl,
     build_frame_from_uploaded_image,
     discover_local_models,
     predict_image_to_predictions,
 )
-from src.ranker.meta_ranker import SpotlightQCMetaRanker
+from src.ranker.meta_ranker import SpotlightQCMetaRanker, score_random_baseline
 from src.ranker.triage_queue import (
     build_ranked_review_queue,
     compute_smart_stopping_summary,
     recompute_queue_with_dismissed_patterns,
 )
+from src.schemas import ErrorGroundTruth
 from src.signals.extractor import extract_batch_signals
 from src.signals.geometry_rules import evaluate_geometry_and_attribute_rules
 from src.signals.prelabel_diff import evaluate_prelabel_human_diff
@@ -125,7 +133,71 @@ def load_sample_task_100_data() -> dict:
         "gain_df": gain_df,
         "imp_df": imp_df,
         "gt_map": gt_map,
+        "ranker_path": str(sample_dir / "ranker_round6_3900.joblib"),
     }
+
+
+@st.cache_data(show_spinner="Đang nạp Tập 4.000 ảnh mới (3.200 sạch + 800 lỗi • 20%)...")
+def load_isolated_4k_20err_data() -> dict:
+    config = load_config()
+    d4k = PROJECT_ROOT / "exports" / "isolated_6class_4k_20err"
+    imgs_dir = PROJECT_ROOT / "exports" / "isolated_6class_4k_30err" / "all_eval" / "images"
+    frames = parse_bdd100k_json(
+        d4k / "all_eval" / "annotations_noisy_6cls_20err.json",
+        images_dir=imgs_dir,
+        predictions_parquet=d4k / "model_predictions_yolo26m_4k_with_sahi.parquet",
+    )
+    gt_list = json.loads((d4k / "all_eval" / "ground_truth_errors.json").read_text(encoding="utf-8"))
+    gt_map = {item["image_id"]: item for item in gt_list}
+    gt_objs = [
+        ErrorGroundTruth(
+            image_id=f.image_id,
+            has_error=bool(gt_map[f.image_id]["has_error"]),
+            has_safety_critical_error=bool(gt_map[f.image_id]["has_safety_critical_error"]),
+            injected_errors=gt_map[f.image_id].get("injected_errors", []),
+        )
+        for f in frames
+    ]
+    feature_df, reasons_map = extract_batch_signals(frames, config)
+    ranker = SpotlightQCMetaRanker(random_state=42)
+    probs = ranker.fit_predict_oof(feature_df, gt_objs, n_splits=5)
+    ranker_cache = d4k / "ranker_4k_20err.joblib"
+    ranker.save(ranker_cache)
+    queue = build_ranked_review_queue(frames, feature_df, reasons_map, probs, config)
+
+    rand_scores = score_random_baseline(len(frames), seed=42)
+    rand_m = evaluate_ranking_metrics(rand_scores, frames, gt_objs, config, "Random 20%", uses_spotlight_pinpoint=False)
+    pilot_m = evaluate_ranking_metrics(probs, frames, gt_objs, config, "SpotlightQC (Guideline)", uses_spotlight_pinpoint=True)
+    summary = {"comparison": [rand_m, pilot_m]}
+    gain_df = build_cumulative_gain_curve({"Random 20%": rand_scores, "SpotlightQC": probs}, gt_objs)
+    imp_df = ranker.compute_feature_importances(feature_df, gt_objs)
+    return {
+        "config": config,
+        "frames_by_id": {f.image_id: f for f in frames},
+        "base_queue": queue,
+        "summary": summary,
+        "gain_df": gain_df,
+        "imp_df": imp_df,
+        "gt_map": gt_map,
+        "ranker_path": str(ranker_cache),
+    }
+
+
+def _recompute_bundle_with_guideline(bundle: dict, profile: GuidelineProfile) -> dict:
+    frames = list(bundle["frames_by_id"].values())
+    cfg = apply_guideline_to_config(bundle["config"], profile)
+    feature_df, reasons_map = extract_batch_signals(frames, cfg, guideline=profile)
+    r_path = bundle.get("ranker_path")
+    if r_path and Path(r_path).exists():
+        ranker = SpotlightQCMetaRanker.load(r_path)
+    else:
+        ranker = SpotlightQCMetaRanker(random_state=42)
+    probs = ranker.predict_scores_with_guideline(feature_df, reasons_map, profile)
+    queue = build_ranked_review_queue(frames, feature_df, reasons_map, probs, cfg)
+    out = dict(bundle)
+    out["config"] = cfg
+    out["base_queue"] = queue
+    return out
 
 
 def _tier_badge(tier: str) -> str:
@@ -165,31 +237,135 @@ def main() -> None:
         st.session_state.cvat_live_data = None
     if "use_cvat_live_workspace" not in st.session_state:
         st.session_state.use_cvat_live_workspace = False
+    if "guideline_applied_profile" not in st.session_state:
+        st.session_state.guideline_applied_profile = None
+    if "guideline_docx_report" not in st.session_state:
+        st.session_state.guideline_docx_report = None
 
     sample_dir = PROJECT_ROOT / "exports" / "sample_task_100_20err"
     sample_available = (
         (sample_dir / "annotations_sample_100.json").exists()
         and (sample_dir / "ranker_round6_3900.joblib").exists()
     )
+    d4k_20_dir = PROJECT_ROOT / "exports" / "isolated_6class_4k_20err"
+    d4k_20_available = (
+        (d4k_20_dir / "all_eval" / "annotations_noisy_6cls_20err.json").exists()
+        and (d4k_20_dir / "model_predictions_yolo26m_4k_with_sahi.parquet").exists()
+    )
 
     with st.sidebar:
         st.header("📂 Nguồn Dữ Liệu Kiểm Duyệt")
+        dataset_options = []
         if sample_available:
-            dataset_choice = st.radio(
-                "Chọn Task / Batch đang mở",
-                [
-                    "🧪 Task mẫu 100 ảnh (80 sạch + 20 lỗi • Vòng 6)",
-                    "📦 Batch chuẩn 2.000 ảnh (BDD100K)",
-                ],
-                key="active_dataset_choice",
+            dataset_options.append("🧪 Task mẫu 100 ảnh (80 sạch + 20 lỗi • Vòng 6)")
+        if d4k_20_available:
+            dataset_options.append("📊 Tập mới 4.000 ảnh (3.200 sạch + 800 lỗi • 20%)")
+        dataset_options.append("📦 Batch chuẩn 2.000 ảnh (BDD100K)")
+        dataset_choice = st.radio(
+            "Chọn Task / Batch đang mở",
+            dataset_options,
+            key="active_dataset_choice",
+        )
+        use_sample_100 = dataset_choice.startswith("🧪")
+        use_4k_20 = dataset_choice.startswith("📊")
+
+        st.divider()
+        st.header("📐 Cấu hình Guideline (2D BBox)")
+        presets = builtin_guideline_presets()
+        preset_keys = list(presets.keys())
+        preset_labels = {k: presets[k].name for k in preset_keys}
+
+        uploaded_docx = st.file_uploader("📄 Tải file Guideline (.docx)", type=["docx"], key="guideline_docx_up")
+        if uploaded_docx is not None and st.button("📥 Đọc quy tắc từ .docx", use_container_width=True):
+            try:
+                parsed_prof, parse_rep = parse_guideline_docx(uploaded_docx.getvalue())
+                st.session_state.guideline_applied_profile = parsed_prof.to_dict()
+                st.session_state.guideline_docx_report = parse_rep
+                st.success(f"Đã đọc {len(parse_rep['detected_bbox_classes'])} class BBox & quy tắc Occ/Trunc từ .docx!")
+            except Exception as exc:
+                st.error(f"Không đọc được file .docx: {exc}")
+
+        if st.session_state.guideline_docx_report:
+            rep = st.session_state.guideline_docx_report
+            st.caption(
+                f"📄 `{rep['source_name']}` • Class: `{len(rep['detected_bbox_classes'])}` • "
+                f"Occ max: `{int(rep['occ_max_annotate_ratio']*100)}%` • {rep['min_box_px_note']}"
             )
-            use_sample_100 = dataset_choice.startswith("🧪")
-        else:
-            use_sample_100 = False
-            st.caption("📦 Đang mở Batch chuẩn 2.000 ảnh (BDD100K)")
+
+        sel_preset = st.selectbox(
+            "Chọn nhanh Preset Guideline",
+            options=preset_keys,
+            format_func=lambda k: preset_labels[k],
+            key="guideline_preset_sel",
+        )
+        cur_prof = (
+            GuidelineProfile.from_dict(st.session_state.guideline_applied_profile)
+            if st.session_state.guideline_applied_profile is not None
+            else presets[sel_preset]
+        )
+
+        with st.expander("⚙️ Chỉnh quy tắc & Trọng số chấm điểm", expanded=False):
+            all_err_opts = [
+                "MISSING_OBJECT",
+                "CLASS_CONFUSION",
+                "BOUNDARY_MISMATCH",
+                "OCCLUSION_CONFLICT",
+                "TRUNCATION_CONFLICT",
+                "DUPLICATE_BOX",
+                "OUT_OF_SCOPE_CLASS",
+            ]
+            default_on = [k for k in all_err_opts if cur_prof.enabled_checks.get(k, True)]
+            picked_errs = st.multiselect("Lỗi cần kiểm duyệt", all_err_opts, default=default_on)
+            g_min_px = float(st.slider("Kích thước vật thể tối thiểu (px)", 0, 48, int(cur_prof.min_box_px), step=2))
+            g_occ_pct = float(st.slider("Ngưỡng che khuất bắt buộc occluded (%)", 15, 65, int(round(cur_prof.occ_min_overlap_ratio * 100)), step=5))
+            g_occ_gt80 = st.checkbox("Miễn cảnh báo nếu bị che > 80%", value=cur_prof.occ_exempt_over_80)
+            g_trunc_edges = st.multiselect(
+                "Mép ảnh bắt buộc truncated",
+                ["left", "right", "bottom", "top"],
+                default=cur_prof.trunc_edges,
+            )
+            g_trunc_px = float(st.slider("Khoảng cách sát mép truncated (px)", 1, 8, int(cur_prof.trunc_margin_px), step=1))
+            g_bnd_iou = float(st.slider("Độ lệch IoU BBox chấp nhận", 0.45, 0.72, float(cur_prof.good_boundary_iou), step=0.02))
+
+            st.markdown("**Trọng số chấm điểm đẩy Top 20% / 30%:**")
+            w_comp = float(st.slider("Sót vật thể (Completeness)", 0.0, 3.0, float(cur_prof.scoring_weights.get("completeness", 1.35)), step=0.1))
+            w_tax = float(st.slider("Nhầm class (Taxonomy)", 0.0, 3.0, float(cur_prof.scoring_weights.get("taxonomy", 1.15)), step=0.1))
+            w_geom = float(st.slider("Lệch BBox / Trùng (Geometry)", 0.0, 3.0, float(cur_prof.scoring_weights.get("geometry", 1.10)), step=0.1))
+            w_attr = float(st.slider("Sai Occluded / Truncated (Attributes)", 0.0, 3.0, float(cur_prof.scoring_weights.get("attributes", 1.00)), step=0.1))
+
+            c_apply, c_reset = st.columns(2)
+            if c_apply.button("⚡ Áp dụng Guideline", use_container_width=True, type="primary"):
+                new_prof = GuidelineProfile.from_dict(cur_prof.to_dict())
+                new_prof.name = f"Tùy chỉnh ({preset_labels[sel_preset]})"
+                for ek in all_err_opts:
+                    new_prof.enabled_checks[ek] = ek in picked_errs
+                new_prof.min_box_px = g_min_px
+                new_prof.occ_min_overlap_ratio = g_occ_pct / 100.0
+                new_prof.occ_exempt_over_80 = g_occ_gt80
+                new_prof.trunc_edges = g_trunc_edges or ["left", "right", "bottom"]
+                new_prof.trunc_margin_px = g_trunc_px
+                new_prof.good_boundary_iou = g_bnd_iou
+                new_prof.scoring_weights["completeness"] = w_comp
+                new_prof.scoring_weights["taxonomy"] = w_tax
+                new_prof.scoring_weights["geometry"] = w_geom
+                new_prof.scoring_weights["attributes"] = w_attr
+                st.session_state.guideline_applied_profile = new_prof.to_dict()
+                st.rerun()
+            if c_reset.button("🔄 Dùng Preset", use_container_width=True):
+                st.session_state.guideline_applied_profile = presets[sel_preset].to_dict()
+                st.rerun()
         st.divider()
 
-    bundle = load_sample_task_100_data() if use_sample_100 else load_or_build_workspace_data()
+    if use_sample_100:
+        bundle = load_sample_task_100_data()
+    elif use_4k_20:
+        bundle = load_isolated_4k_20err_data()
+    else:
+        bundle = load_or_build_workspace_data()
+
+    if st.session_state.guideline_applied_profile is not None:
+        active_prof = GuidelineProfile.from_dict(st.session_state.guideline_applied_profile)
+        bundle = _recompute_bundle_with_guideline(bundle, active_prof)
     config = bundle["config"]
     frames_by_id = bundle["frames_by_id"]
     summary = bundle["summary"]

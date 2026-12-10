@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import linear_sum_assignment
 
+from src.config import VULNERABLE_ROAD_USERS
+from src.guideline.profile import GuidelineProfile, apply_guideline_to_config, guideline_from_config
 from src.schemas import FrameRecord, SuspectRegion
 from src.signals.cccl_confident_learning import (
     _consolidate_predictions,
@@ -397,15 +399,52 @@ def _dedupe_suspect_regions(regions: list[SuspectRegion]) -> list[SuspectRegion]
     return kept
 
 
+_ISSUE_TO_GROUP: dict[str, str] = {
+    "MISSING_OBJECT": "completeness",
+    "CLASS_CONFUSION": "taxonomy",
+    "OUT_OF_SCOPE_CLASS": "taxonomy",
+    "BOUNDARY_MISMATCH": "geometry",
+    "DUPLICATE_BOX": "geometry",
+    "PERSPECTIVE_OUTLIER": "geometry",
+    "OCCLUSION_CONFLICT": "attributes",
+    "TRUNCATION_CONFLICT": "attributes",
+    "GHOST_BOX": "geometry",
+}
+
+
+def compute_guideline_weighted_risk(
+    reasons: list[SuspectRegion],
+    is_low_vis: bool,
+    profile: GuidelineProfile,
+) -> float:
+    """Compute dynamic risk sum weighted by the active GuidelineProfile."""
+    weights = profile.scoring_weights
+    low_vis_mult = float(weights.get("low_vis_boost", 1.15)) if (is_low_vis and profile.flag_low_visibility_context) else 1.0
+    vru_mult = float(weights.get("safety_vru_mult", 1.50))
+    total = 0.0
+    for rs in reasons:
+        if not profile.enabled_checks.get(rs.issue_type, True):
+            continue
+        grp = _ISSUE_TO_GROUP.get(rs.issue_type, "geometry")
+        gw = float(weights.get(grp, 1.0))
+        sw = vru_mult if rs.target_class in VULNERABLE_ROAD_USERS else 1.0
+        total += float(rs.risk_contribution) * gw * (0.7 + 0.3 * sw)
+    return float(total * low_vis_mult)
+
+
 def extract_batch_signals(
     frames: list[FrameRecord],
     config: dict[str, Any],
+    guideline: GuidelineProfile | None = None,
 ) -> tuple[pd.DataFrame, dict[str, list[SuspectRegion]]]:
-    """Run all 4 signal streams + CCCL + 25 continuous vision features over a batch of frames.
+    """Run all 4 signal streams + CCCL + continuous vision features over a batch of frames.
 
     Returns:
         (feature_df, reasons_by_image_id)
     """
+    if guideline is not None:
+        config = apply_guideline_to_config(config, guideline)
+    active_guideline = guideline if guideline is not None else guideline_from_config(config)
     has_real_telemetry = (
         len(frames) >= 3
         and float(np.std([float(f.scene_attrs.annotation_time_sec) for f in frames])) > 0.5
@@ -474,6 +513,14 @@ def extract_batch_signals(
         row["total_suspect_regions"] = total_suspect_regions
         row["raw_issue_sum"] = float(raw_issue_sum)
         row["hazard_amplified_risk"] = float(hazard_amplified_risk)
+        row["sam_trunc_max_span"] = 0.0
+        row["sam_trunc_min_dist"] = 999.0
+        row["sam_occ_max_fg_ratio"] = 0.0
+        row["sam_occ_max_core_ratio"] = 0.0
+        is_low_vis = bool(f_scn.get("scene_is_night", 0.0) > 0.5 or f_scn.get("scene_is_adverse_weather", 0.0) > 0.5)
+        row["guideline_weighted_risk"] = compute_guideline_weighted_risk(
+            all_reasons, is_low_vis=is_low_vis, profile=active_guideline
+        )
         row.update(f_vis)
         rows.append(row)
 
@@ -482,4 +529,12 @@ def extract_batch_signals(
         refine_batch_geometry_with_sam(
             frames, feature_df, reasons_map, config, batch_stats=batch_geom_stats
         )
+        for ridx, f in enumerate(frames):
+            is_low_vis = bool(
+                float(feature_df.at[ridx, "scene_is_night"]) > 0.5
+                or float(feature_df.at[ridx, "scene_is_adverse_weather"]) > 0.5
+            )
+            feature_df.at[ridx, "guideline_weighted_risk"] = compute_guideline_weighted_risk(
+                reasons_map.get(f.image_id, []), is_low_vis=is_low_vis, profile=active_guideline
+            )
     return feature_df, reasons_map

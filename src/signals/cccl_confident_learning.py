@@ -180,6 +180,13 @@ def evaluate_cccl_frame(
     swap_big_full_area = float(sig_cfg.get("class_swap_big_full_rescue_area_px", 8000.0))
     swap_big_full_conf = float(sig_cfg.get("class_swap_big_full_rescue_conf", 0.85))
     enable_ghost_alerts = bool(sig_cfg.get("enable_ghost_box_alerts", False))
+    enabled_checks = sig_cfg.get("enabled_checks") or {}
+    check_missing = bool(enabled_checks.get("MISSING_OBJECT", True))
+    check_swap = bool(enabled_checks.get("CLASS_CONFUSION", True))
+    check_boundary = bool(enabled_checks.get("BOUNDARY_MISMATCH", True))
+    enable_ghost_alerts = enable_ghost_alerts and bool(enabled_checks.get("GHOST_BOX", True))
+    g_min_px = float(sig_cfg.get("guideline_min_box_px", 0.0))
+    g_min_px_by_cls = {str(k): float(v) for k, v in (sig_cfg.get("guideline_min_box_px_by_class") or {}).items()}
     frame_has_sahi = any(p.source == "sahi" for p in frame.predictions)
 
     confusion_set: set[tuple[str, str]] = set()
@@ -306,6 +313,9 @@ def evaluate_cccl_frame(
             min_area = min_missing_area_vehicle * res_scale
         else:
             min_area = min_missing_area_small * res_scale
+        req_px = g_min_px_by_cls.get(pred.category, g_min_px)
+        if req_px > 0.0:
+            min_area = max(min_area, (req_px * req_px) * res_scale)
 
         req_votes_ok = (
             pred.votes >= 2.0
@@ -321,7 +331,7 @@ def evaluate_cccl_frame(
         min_score = 0.54 if pred.category == "traffic sign" else (0.50 if pred.category == "pedestrian" else 0.45)
         if score >= 0.35:
             overlooked_actionable_cnt += 1
-        if score >= min_score and ba >= min_area and req_votes_ok:
+        if check_missing and score >= min_score and ba >= min_area and req_votes_ok:
             contrib = min(55.0, (14.0 + 38.0 * score) * sw)
             sev = "CRITICAL" if (pred.category in VULNERABLE_ROAD_USERS or contrib >= 34.0) else "HIGH"
             cx = int(0.5 * (pred.bbox[0] + pred.bbox[2]))
@@ -366,7 +376,7 @@ def evaluate_cccl_frame(
         pred = preds[pred_idx]
         sw = max(float(safety_map.get(ann.category, 1.0)), float(safety_map.get(pred.category, 1.0)))
 
-        if ann.category != pred.category and iou >= 0.50:
+        if check_swap and ann.category != pred.category and iou >= 0.50:
             pair = (ann.category, pred.category)
             neighbor_same = any(
                 k != ann_idx
@@ -405,6 +415,9 @@ def evaluate_cccl_frame(
                     else:
                         req_margin = 0.68
                         req_iou = 0.58
+                    req_px = g_min_px_by_cls.get(ann.category, g_min_px)
+                    if req_px > 0.0:
+                        min_cls_area = max(min_cls_area, (req_px * req_px) * res_scale)
                     if (ann.occluded or ann.truncated) and ann.area < 900.0 * res_scale:
                         req_margin += 0.08
                     swap_triggered = (
@@ -428,6 +441,10 @@ def evaluate_cccl_frame(
                         req_iou = swap_other_iou
                         req_margin = swap_other_margin
                         min_cls_area = swap_other_area * res_scale
+
+                    req_px = g_min_px_by_cls.get(ann.category, g_min_px)
+                    if req_px > 0.0:
+                        min_cls_area = max(min_cls_area, (req_px * req_px) * res_scale)
 
                     is_d = pred.has_full and pred.has_sahi
                     if swap_require_dual and frame_has_sahi:
@@ -521,7 +538,9 @@ def evaluate_cccl_frame(
                     or (pred.confidence >= 0.70 and iou < good_iou - 0.14 and log_scale_err >= 0.36)
                 )
             )
-            if is_severe_stage2 or is_substantial_stage1:
+            req_px = g_min_px_by_cls.get(ann.category, g_min_px)
+            bnd_size_ok = (req_px <= 0.0) or (max_pair_area >= (req_px * req_px) * res_scale)
+            if check_boundary and bnd_size_ok and (is_severe_stage2 or is_substantial_stage1):
                 contrib = min(40.0, (12.0 + 36.0 * max(c_gap, good_iou - iou)) * (0.85 + 0.15 * sw))
                 shape_desc = "vẽ rộng dư mép (loose)" if area_ratio > 1.22 else (
                     "cắt hẹp thiếu thân (tight)" if area_ratio < 0.80 else "lệch khung"

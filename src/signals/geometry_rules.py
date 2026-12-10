@@ -331,6 +331,10 @@ def evaluate_geometry_and_attribute_rules(
     persp_veto_iou = float(guide_cfg.get("perspective_detector_veto_iou", 0.45))
     persp_veto_conf = float(guide_cfg.get("perspective_detector_veto_conf", 0.45))
     ignore_top_edge = bool(guide_cfg.get("truncation_ignore_top_edge", True))
+    trunc_edges_raw = guide_cfg.get("trunc_edges")
+    active_trunc_edges = set(str(e) for e in trunc_edges_raw) if trunc_edges_raw is not None else (
+        {"left", "right", "bottom"} if ignore_top_edge else {"left", "right", "bottom", "top"}
+    )
     trunc_ignore_elevated = bool(guide_cfg.get("truncation_ignore_elevated", True))
     min_contact_ratio = float(guide_cfg.get("truncation_min_contact_ratio", 0.055))
     side_ar_ratio_max = float(guide_cfg.get("truncation_side_ar_ratio_max", 0.88))
@@ -339,19 +343,26 @@ def evaluate_geometry_and_attribute_rules(
     occ_require_larger_fg = bool(guide_cfg.get("occ_single_require_larger_fg", True))
     occ_ignore_same_vru = bool(guide_cfg.get("occ_ignore_same_class_vru", True))
     occ_min_area_ratio = float(guide_cfg.get("occ_min_target_area_ratio", 0.0016))
+    occ_max_annotate_ratio = float(guide_cfg.get("occ_max_annotate_ratio", 0.80))
+    occ_exempt_over_80 = bool(guide_cfg.get("occ_exempt_over_80", False))
     occ_veto_iou = float(guide_cfg.get("occ_visible_detector_veto_iou", 0.65))
     occ_veto_conf = float(guide_cfg.get("occ_visible_detector_veto_conf", 0.55))
     occ_risk_base = float(guide_cfg.get("occ_risk_base", 10.0))
     trunc_risk_base = float(guide_cfg.get("trunc_risk_base", 8.0))
     group_map = _resolve_overlap_groups(guide_cfg)
+    enabled_checks = sig_cfg.get("enabled_checks") or {}
+    allowed_classes_cfg = sig_cfg.get("allowed_classes")
+    allowed_set = {str(c) for c in allowed_classes_cfg} if allowed_classes_cfg else None
+    g_min_px = float(sig_cfg.get("guideline_min_box_px", 0.0))
+    g_min_px_by_cls = {str(k): float(v) for k, v in (sig_cfg.get("guideline_min_box_px_by_class") or {}).items()}
 
     fw = float(max(frame.width, 1))
     fh = float(max(frame.height, 1))
     img_area = fw * fh
 
     if batch_stats is not None:
-        check_occ = batch_stats.has_occluded_attr
-        check_trunc = batch_stats.has_truncated_attr
+        check_occ = batch_stats.has_occluded_attr and (guide_cfg.get("check_occluded", True) is not False)
+        check_trunc = batch_stats.has_truncated_attr and (guide_cfg.get("check_truncated", True) is not False)
         fixed_ground = batch_stats.is_fixed_ground_camera
         elevated_classes = batch_stats.elevated_classes
         edge_margin = max(1.0, float(guide_cfg.get("edge_truncation_margin_ratio", 0.0014)) * min(fw, fh))
@@ -364,6 +375,13 @@ def evaluate_geometry_and_attribute_rules(
         edge_margin = float(sig_cfg.get("edge_truncation_margin_px", 4.0))
         min_trunc_area = 250.0
 
+    check_occ = check_occ and bool(enabled_checks.get("OCCLUSION_CONFLICT", True))
+    check_trunc = check_trunc and bool(enabled_checks.get("TRUNCATION_CONFLICT", True))
+    check_dup = bool(enabled_checks.get("DUPLICATE_BOX", True))
+    check_persp = bool(enabled_checks.get("PERSPECTIVE_OUTLIER", True))
+    check_scope = bool(enabled_checks.get("OUT_OF_SCOPE_CLASS", True)) and (allowed_set is not None)
+    res_scale = img_area / (1280.0 * 720.0)
+
     anns = frame.annotations
     reasons: list[SuspectRegion] = []
 
@@ -371,6 +389,7 @@ def evaluate_geometry_and_attribute_rules(
     n_trunc_conflict = 0
     n_duplicate = 0
     n_perspective_outlier = 0
+    n_scope_violation = 0
     max_occ_ratio_unflagged = 0.0
     max_dup_iou = 0.0
 
@@ -378,23 +397,38 @@ def evaluate_geometry_and_attribute_rules(
         area_a = max(box_area(ann_a.bbox), 1.0)
         w_a = ann_a.width
         h_a = ann_a.height
+        req_px = g_min_px_by_cls.get(ann_a.category, g_min_px)
+        meets_size_guideline = (req_px <= 0.0) or (area_a >= (req_px * req_px) * res_scale)
+
+        if check_scope and ann_a.category not in allowed_set:
+            n_scope_violation += 1
+            reasons.append(
+                SuspectRegion(
+                    issue_type="OUT_OF_SCOPE_CLASS",
+                    severity="HIGH",
+                    risk_contribution=22.0,
+                    bbox_hint=ann_a.bbox,
+                    annotation_id=ann_a.ann_id,
+                    target_class=ann_a.category,
+                    pattern_key=f"OUT_OF_SCOPE_CLASS:{ann_a.category}",
+                    message_vi=(
+                        f"Box #{ann_a.ann_id} gán lớp '{ann_a.category}' không nằm trong danh sách Taxonomy của Guideline"
+                    ),
+                )
+            )
 
         # 1. Border truncation consistency (relative margin + contact length + side clipping check)
-        if check_trunc:
-            touch_left = ann_a.bbox[0] <= edge_margin
-            touch_right = ann_a.bbox[2] >= fw - edge_margin
-            touch_top = ann_a.bbox[1] <= edge_margin
-            touch_bottom = ann_a.bbox[3] >= fh - edge_margin
+        if check_trunc and meets_size_guideline:
+            touch_left = ("left" in active_trunc_edges) and (ann_a.bbox[0] <= edge_margin)
+            touch_right = ("right" in active_trunc_edges) and (ann_a.bbox[2] >= fw - edge_margin)
+            touch_top = ("top" in active_trunc_edges) and (ann_a.bbox[1] <= edge_margin)
+            touch_bottom = ("bottom" in active_trunc_edges) and (ann_a.bbox[3] >= fh - edge_margin)
 
             if batch_stats is not None:
-                touches_border = (
-                    (touch_left or touch_right or touch_bottom)
-                    if ignore_top_edge
-                    else (touch_left or touch_right or touch_top or touch_bottom)
-                )
+                touches_border = touch_left or touch_right or touch_top or touch_bottom
                 contact_len = max(
                     h_a if (touch_left or touch_right) else 0.0,
-                    w_a if (touch_bottom or (touch_top and not ignore_top_edge)) else 0.0,
+                    w_a if (touch_bottom or touch_top) else 0.0,
                 )
                 trunc_valid = (
                     touches_border
@@ -436,7 +470,7 @@ def evaluate_geometry_and_attribute_rules(
                 )
 
         # 2. Perspective & Statistical Geometry Outlier check
-        if batch_stats is not None:
+        if check_persp and meets_size_guideline and batch_stats is not None:
             if w_a > 1.0 and h_a > 1.0:
                 dist = batch_stats.class_stats.get(ann_a.category)
                 is_outlier = False
@@ -505,7 +539,7 @@ def evaluate_geometry_and_attribute_rules(
                             ),
                         )
                     )
-        elif ann_a.category in PERSPECTIVE_BOUNDS:
+        elif check_persp and meets_size_guideline and ann_a.category in PERSPECTIVE_BOUNDS:
             # Backward-compatible isolated single-frame heuristic
             min_y2, min_ar, max_ar = PERSPECTIVE_BOUNDS[ann_a.category]
             scaled_min_y2 = min_y2 * (fh / 720.0)
@@ -549,7 +583,7 @@ def evaluate_geometry_and_attribute_rules(
             grp_b = group_map.get(ann_b.category)
             same_or_group = same_cls or (grp_a is not None and grp_a == grp_b)
 
-            if j > i:
+            if check_dup and meets_size_guideline and j > i:
                 ioa = compute_ioa(ann_a.bbox, ann_b.bbox) if same_cls else 0.0
                 is_dup_iou = iou >= dup_thresh and same_or_group
                 is_dup_ioa = same_cls and ioa >= ioa_thresh and iou >= ioa_min_iou
@@ -593,7 +627,7 @@ def evaluate_geometry_and_attribute_rules(
 
         # 4. Occlusion flag consistency via multi-box Mask Union + 80% Core-Box + Detector Visible-Body Veto
         occ_area_ok = (batch_stats is None) or (area_a >= occ_min_area_ratio * img_area)
-        if check_occ and not ann_a.occluded and occluders and occ_area_ok:
+        if check_occ and meets_size_guideline and not ann_a.occluded and occluders and occ_area_ok:
             union_cov, best_fg_id, _ = _compute_mask_union_coverage(ann_a, occluders)
             if len(occluders) == 1:
                 # Single-box overlap must penetrate the 80% central body core, not just graze empty 2D box corners
@@ -621,6 +655,9 @@ def evaluate_geometry_and_attribute_rules(
                 )
                 if has_intact_pred:
                     occ_triggered = False
+
+            if occ_triggered and occ_exempt_over_80 and union_cov > occ_max_annotate_ratio:
+                occ_triggered = False
 
             if occ_triggered and best_fg_id is not None:
                 n_occ_conflict += 1
@@ -654,7 +691,7 @@ def evaluate_geometry_and_attribute_rules(
         "geom_max_unflagged_occ_ratio": float(max_occ_ratio_unflagged),
         "geom_max_dup_iou": float(max_dup_iou),
         "geom_total_rule_violations": float(
-            n_occ_conflict + n_trunc_conflict + n_duplicate + n_perspective_outlier
+            n_occ_conflict + n_trunc_conflict + n_duplicate + n_perspective_outlier + n_scope_violation
         ),
     }
     return features, reasons
