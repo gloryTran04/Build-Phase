@@ -1,4 +1,4 @@
-"""GBDT Meta-Ranker (LightGBM histogram architecture) and Baseline Rankers."""
+"""4-Model Ensemble Meta-Ranker (LGBM + HistGBDT + ExtraTrees + LogReg) and Baseline Rankers."""
 
 from __future__ import annotations
 
@@ -8,9 +8,13 @@ from typing import Any
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier
 from sklearn.inspection import permutation_importance
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 from src.schemas import ErrorGroundTruth, FrameRecord
 from src.signals.geometry_rules import compute_iou
@@ -61,6 +65,60 @@ RANKER_FEATURE_COLS: list[str] = [
     "total_suspect_regions",
     "raw_issue_sum",
     "hazard_amplified_risk",
+    "vis_n_preds",
+    "vis_pred_ann_diff",
+    "vis_pred_ann_ratio",
+    "vis_unm_pred_cnt",
+    "vis_unm_pred_ratio",
+    "vis_unm_pred_votes2_cnt",
+    "vis_unm_pred_top1",
+    "vis_unm_pred_top3_sum",
+    "vis_unm_ann_cnt",
+    "vis_unm_ann_ratio",
+    "vis_unm_ann_max_area",
+    "vis_unm_ann_sky_max_area",
+    "vis_matched_iou_mean",
+    "vis_matched_iou_p10",
+    "vis_matched_iou_min",
+    "vis_contain_gap_top2_sum",
+    "vis_disagree_cnt",
+    "vis_disagree_max",
+    "vis_disagree_sum",
+    "vis_max_dup_iou",
+    "vis_max_dup_ioa",
+    "vis_occ_unflagged_top2_sum",
+    "vis_occ_unflagged_cnt25",
+    "vis_suspect_per_box",
+    "vis_risk_per_box",
+    "vis_swap_full_max",
+    "vis_swap_dual_max",
+    "vis_swap_cnt",
+    "vis_bnd_min_full_iou",
+    "vis_bnd_area_gap_max",
+    "vis_bnd_sub072_cnt",
+    "vis_bnd_w_gap_sum",
+    "vis_ghost_upper_cnt",
+    "vis_ghost_clear_max_area",
+    "vis_unm_dual_max",
+    "vis_unm_dual_sum",
+    "vis_det_2to1_dups",
+    "vis_bnd_sym3_max",
+    "vis_bnd_sym4_max",
+    "vis_bnd_sym3_w_max",
+    "vis_bnd_sym4_w_max",
+    "vis_bnd_sym3_cnt",
+    "vis_bnd_clean_min_iou",
+    "vis_bnd_clean_log_scale_max",
+    "vis_bnd_edge2nd_w_max",
+    "vis_bnd_cgap_sym_max",
+    "vis_miss_geo_dual_max",
+    "vis_miss_geo_dual_sum",
+    "vis_miss_veh_dual_max",
+    "vis_miss_area_w_max",
+    "vis_swap_geo_margin_max",
+    "vis_swap_iou_margin_max",
+    "vis_swap_nonveh_max",
+    "vis_swap_clean_cnt",
 ]
 
 VISION_FEATURE_COLS: list[str] = [
@@ -74,6 +132,11 @@ def _col_arr(df: pd.DataFrame, col: str) -> np.ndarray:
     return np.zeros(len(df), dtype=np.float64)
 
 
+def _extract_matrix(df: pd.DataFrame, cols: list[str]) -> np.ndarray:
+    arr = np.column_stack([_col_arr(df, c) for c in cols]) if cols else np.zeros((len(df), 0), dtype=np.float64)
+    return np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+
+
 def score_analytical_prior(feature_df: pd.DataFrame) -> np.ndarray:
     """Zero-shot calibrated analytical risk score in [0, 1] used as prior & tie-breaker."""
     cccl_signal = (
@@ -81,26 +144,122 @@ def score_analytical_prior(feature_df: pd.DataFrame) -> np.ndarray:
         + 24.0 * _col_arr(feature_df, "cccl_swap_max")
         + 22.0 * _col_arr(feature_df, "cccl_contain_gap_max")
         + 14.0 * _col_arr(feature_df, "cccl_unflagged_occ_cont")
+        + 18.0 * _col_arr(feature_df, "vis_bnd_sym4_w_max")
     )
     raw = (
-        feature_df["hazard_amplified_risk"].to_numpy(dtype=np.float64)
+        _col_arr(feature_df, "hazard_amplified_risk")
         + 0.45 * cccl_signal
-        + 14.0 * feature_df["tel_is_rushed"].to_numpy(dtype=np.float64)
-        + 3.5 * feature_df["scene_hazard_index"].to_numpy(dtype=np.float64)
+        + 14.0 * _col_arr(feature_df, "tel_is_rushed")
+        + 3.5 * _col_arr(feature_df, "scene_hazard_index")
     )
-    # Smooth logistic squash calibrated around typical defect sum ~ 22.0
     probs = 1.0 / (1.0 + np.exp(-(raw - 16.0) / 10.5))
     return np.clip(probs, 0.01, 0.995)
 
 
+class SpotlightEnsembleClassifier(BaseEstimator, ClassifierMixin):
+    """4-Model Soft-Voting Ensemble: 0.42 LGBM + 0.28 HistGBDT + 0.20 ExtraTrees + 0.10 LogReg."""
+
+    def __init__(self, random_state: int = 42) -> None:
+        self.random_state = random_state
+        self.lgbm_model: Any = None
+        self.hgb_model: Any = None
+        self.et_model: Any = None
+        self.lr_model: Any = None
+        self.weights_: tuple[float, float, float, float] = (0.42, 0.28, 0.20, 0.10)
+        self.classes_ = np.array([0, 1], dtype=np.int32)
+        self.backend_ = "ensemble_4model"
+
+    def fit(self, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray | None = None) -> "SpotlightEnsembleClassifier":
+        X_arr = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+        y_arr = np.asarray(y, dtype=np.int32)
+        n = len(y_arr)
+        min_leaf_tree = min(18, max(2, n // 12))
+        min_leaf_et = min(6, max(1, n // 25))
+
+        has_lgbm = False
+        try:
+            from lightgbm import LGBMClassifier
+
+            self.lgbm_model = LGBMClassifier(
+                n_estimators=220,
+                learning_rate=0.035,
+                max_depth=4,
+                num_leaves=15,
+                min_child_samples=min_leaf_tree,
+                reg_alpha=0.6,
+                reg_lambda=2.5,
+                subsample=0.82,
+                colsample_bytree=0.72,
+                random_state=self.random_state,
+                verbose=-1,
+                n_jobs=1,
+            )
+            self.lgbm_model.fit(X_arr, y_arr, sample_weight=sample_weight)
+            has_lgbm = True
+        except Exception:
+            self.lgbm_model = None
+
+        self.hgb_model = HistGradientBoostingClassifier(
+            max_iter=180,
+            learning_rate=0.04,
+            max_depth=4,
+            min_samples_leaf=min_leaf_tree,
+            l2_regularization=2.5,
+            random_state=self.random_state,
+        )
+        self.hgb_model.fit(X_arr, y_arr, sample_weight=sample_weight)
+
+        self.et_model = ExtraTreesClassifier(
+            n_estimators=300,
+            max_depth=10,
+            min_samples_leaf=min_leaf_et,
+            max_features="sqrt",
+            random_state=self.random_state,
+            n_jobs=1,
+        )
+        self.et_model.fit(X_arr, y_arr, sample_weight=sample_weight)
+
+        self.lr_model = make_pipeline(
+            StandardScaler(),
+            LogisticRegression(C=0.4, max_iter=1000, random_state=self.random_state),
+        )
+        if sample_weight is not None:
+            self.lr_model.fit(X_arr, y_arr, logisticregression__sample_weight=sample_weight)
+        else:
+            self.lr_model.fit(X_arr, y_arr)
+
+        if has_lgbm:
+            self.weights_ = (0.42, 0.28, 0.20, 0.10)
+            self.backend_ = "ensemble_4model_lgbm"
+        else:
+            self.weights_ = (0.0, 0.55, 0.30, 0.15)
+            self.backend_ = "ensemble_3model_sklearn"
+        return self
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        X_arr = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0, posinf=0.0, neginf=0.0)
+        w1, w2, w3, w4 = self.weights_
+        p1 = np.zeros(len(X_arr), dtype=np.float64)
+        if self.lgbm_model is not None and w1 > 0.0:
+            p1 += w1 * self.lgbm_model.predict_proba(X_arr)[:, 1]
+        p1 += w2 * self.hgb_model.predict_proba(X_arr)[:, 1]
+        p1 += w3 * self.et_model.predict_proba(X_arr)[:, 1]
+        p1 += w4 * self.lr_model.predict_proba(X_arr)[:, 1]
+        p1 = np.clip(p1, 0.0, 1.0)
+        return np.column_stack([1.0 - p1, p1])
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return (self.predict_proba(X)[:, 1] >= 0.5).astype(np.int32)
+
+
 class SpotlightQCMetaRanker:
-    """Dual-Mode LightGBM Meta-Ranker (full telemetry + pure-vision CVAT mode) with SHAP."""
+    """Dual-Mode 4-Model Ensemble Meta-Ranker (full telemetry + pure-vision CVAT mode) with SHAP."""
 
     def __init__(self, random_state: int = 42) -> None:
         self.random_state = random_state
         self.feature_cols = list(RANKER_FEATURE_COLS)
         self.vision_feature_cols = list(VISION_FEATURE_COLS)
-        self.backend = "hist_gbdt"
+        self.backend = "ensemble_4model"
         self.model = self._build_estimator()
         self.vision_model = self._build_estimator()
         self.is_fitted = False
@@ -115,35 +274,8 @@ class SpotlightQCMetaRanker:
             return rushed > 0.5 and abs(ratio - 1.0) > 1e-3
         return float(feature_df["tel_speed_ratio"].std(ddof=0)) > 1e-3
 
-    def _build_estimator(self) -> Any:
-        try:
-            from lightgbm import LGBMClassifier
-
-            self.backend = "lightgbm"
-            return LGBMClassifier(
-                n_estimators=160,
-                learning_rate=0.045,
-                max_depth=4,
-                num_leaves=15,
-                min_child_samples=16,
-                reg_alpha=0.5,
-                reg_lambda=2.0,
-                subsample=0.85,
-                colsample_bytree=0.80,
-                random_state=self.random_state,
-                verbose=-1,
-                n_jobs=1,
-            )
-        except Exception:
-            self.backend = "hist_gbdt"
-            return HistGradientBoostingClassifier(
-                max_iter=120,
-                learning_rate=0.055,
-                max_depth=4,
-                min_samples_leaf=14,
-                l2_regularization=1.5,
-                random_state=self.random_state,
-            )
+    def _build_estimator(self) -> SpotlightEnsembleClassifier:
+        return SpotlightEnsembleClassifier(random_state=self.random_state)
 
     def _make_targets_and_weights(
         self,
@@ -167,11 +299,12 @@ class SpotlightQCMetaRanker:
         ground_truths: list[ErrorGroundTruth],
     ) -> "SpotlightQCMetaRanker":
         y, sample_weight = self._make_targets_and_weights(ground_truths)
-        X_full = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
+        X_full = _extract_matrix(feature_df, self.feature_cols)
         self.model = self._build_estimator()
         self.model.fit(X_full, y, sample_weight=sample_weight)
+        self.backend = self.model.backend_
 
-        X_vis = feature_df[self.vision_feature_cols].to_numpy(dtype=np.float64)
+        X_vis = _extract_matrix(feature_df, self.vision_feature_cols)
         self.vision_model = self._build_estimator()
         self.vision_model.fit(X_vis, y, sample_weight=sample_weight)
 
@@ -185,12 +318,12 @@ class SpotlightQCMetaRanker:
             return prior
         use_tel = self._has_telemetry_signal(feature_df) or (getattr(self, "vision_model", None) is None)
         if use_tel:
-            X = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
-            gbdt_prob = self.model.predict_proba(X)[:, 1]
-            return np.clip(0.88 * gbdt_prob + 0.12 * prior, 0.005, 0.998)
-        X_vis = feature_df[self.vision_feature_cols].to_numpy(dtype=np.float64)
+            X = _extract_matrix(feature_df, self.feature_cols)
+            ens_prob = self.model.predict_proba(X)[:, 1]
+            return np.clip(0.92 * ens_prob + 0.08 * prior, 0.005, 0.998)
+        X_vis = _extract_matrix(feature_df, self.vision_feature_cols)
         vision_prob = self.vision_model.predict_proba(X_vis)[:, 1]
-        return np.clip(0.92 * vision_prob + 0.08 * prior, 0.005, 0.998)
+        return np.clip(0.94 * vision_prob + 0.06 * prior, 0.005, 0.998)
 
     def fit_predict_oof(
         self,
@@ -201,7 +334,7 @@ class SpotlightQCMetaRanker:
         """Compute leak-free Out-of-Fold risk probabilities via Stratified K-Fold CV."""
         use_tel = self._has_telemetry_signal(feature_df)
         active_cols = self.feature_cols if use_tel else self.vision_feature_cols
-        X = feature_df[active_cols].to_numpy(dtype=np.float64)
+        X = _extract_matrix(feature_df, active_cols)
         y, sample_weight = self._make_targets_and_weights(ground_truths)
         prior = score_analytical_prior(feature_df)
 
@@ -212,39 +345,39 @@ class SpotlightQCMetaRanker:
             self.is_fitted = False
             return prior
 
-        oof_gbdt = np.zeros(len(feature_df), dtype=np.float64)
+        oof_ens = np.zeros(len(feature_df), dtype=np.float64)
         skf = StratifiedKFold(n_splits=effective_splits, shuffle=True, random_state=self.random_state)
 
         for train_idx, val_idx in skf.split(X, y):
             fold_model = self._build_estimator()
             fold_model.fit(X[train_idx], y[train_idx], sample_weight=sample_weight[train_idx])
-            oof_gbdt[val_idx] = fold_model.predict_proba(X[val_idx])[:, 1]
+            oof_ens[val_idx] = fold_model.predict_proba(X[val_idx])[:, 1]
 
-        # Fit both full-feature and pure-vision models on full dataset for downstream inference
         self.fit(feature_df, ground_truths)
-        blend = 0.88 if use_tel else 0.92
-        return np.clip(blend * oof_gbdt + (1.0 - blend) * prior, 0.005, 0.998)
+        blend = 0.92 if use_tel else 0.94
+        return np.clip(blend * oof_ens + (1.0 - blend) * prior, 0.005, 0.998)
 
     def compute_feature_importances(
         self,
         feature_df: pd.DataFrame,
         ground_truths: list[ErrorGroundTruth],
     ) -> pd.DataFrame:
-        """Compute SHAP global feature importance (with permutation fallback)."""
+        """Compute SHAP global feature importance on LGBM core (with permutation fallback)."""
         if not self.is_fitted:
             self.fit(feature_df, ground_truths)
         use_tel = self._has_telemetry_signal(feature_df) or (getattr(self, "vision_model", None) is None)
         active_cols = self.feature_cols if use_tel else self.vision_feature_cols
         active_model = self.model if use_tel else self.vision_model
-        X = feature_df[active_cols].to_numpy(dtype=np.float64)
+        X = _extract_matrix(feature_df, active_cols)
         y, _ = self._make_targets_and_weights(ground_truths)
 
         shap_vals_abs: np.ndarray | None = None
-        if self.backend == "lightgbm" and len(X) >= 10:
+        lgbm_core = getattr(active_model, "lgbm_model", active_model)
+        if lgbm_core is not None and len(X) >= 10:
             try:
                 import shap
 
-                explainer = shap.TreeExplainer(active_model)
+                explainer = shap.TreeExplainer(lgbm_core)
                 sv = explainer.shap_values(X)
                 if isinstance(sv, list):
                     sv_pos = np.asarray(sv[1] if len(sv) > 1 else sv[0], dtype=np.float64)
@@ -256,7 +389,7 @@ class SpotlightQCMetaRanker:
                 shap_vals_abs = None
 
         perm = permutation_importance(
-            active_model, X, y, n_repeats=6, random_state=self.random_state
+            active_model, X, y, n_repeats=4, random_state=self.random_state
         )
         imp_mean = shap_vals_abs if shap_vals_abs is not None else perm.importances_mean
         imp_df = pd.DataFrame(
@@ -294,6 +427,7 @@ class SpotlightQCMetaRanker:
             [c for c in inst.feature_cols if not c.startswith("tel_")],
         )
         inst.vision_model = payload.get("vision_model")
+        inst.backend = getattr(inst.model, "backend_", "lightgbm")
         inst.is_fitted = True
         return inst
 
@@ -312,18 +446,11 @@ def score_box_count_baseline(feature_df: pd.DataFrame, seed: int = 42) -> np.nda
     """Baseline 2: Simple heuristic prioritizing frames with the most bounding boxes."""
     rng = np.random.default_rng(seed)
     counts = feature_df["scene_box_count"].to_numpy(dtype=np.float64)
-    # Tiny deterministic jitter only to break exact integer ties cleanly
     return counts + rng.uniform(0.0, 0.01, size=len(counts))
 
 
 def score_single_model_naive_baseline(frames: list[FrameRecord]) -> np.ndarray:
-    """Baseline 3: Naive Single-Model comparison (uncalibrated full-frame YOLO conf >= 0.45).
-
-    Suffers from classic real-world pitfalls:
-      - No SAHI sliced small-object detection -> misses dropped small lights/signs/pedestrians.
-      - No night/rain/glare threshold calibration -> fooled by wet road / headlight false positives.
-      - No geometric occlusion/truncation/duplicate rules -> blind to attribute & duplicate errors.
-    """
+    """Baseline 3: Naive Single-Model comparison (uncalibrated full-frame YOLO conf >= 0.45)."""
     scores = np.zeros(len(frames), dtype=np.float64)
     for idx, frame in enumerate(frames):
         full_preds = [p for p in frame.predictions if p.source == "full" and p.confidence >= 0.45]

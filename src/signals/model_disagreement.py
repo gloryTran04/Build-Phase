@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Any
 
 import numpy as np
@@ -23,6 +24,54 @@ class MergedPrediction:
     class_probs: dict[str, float]
     has_full: bool
     has_sahi: bool
+    full_conf: float = 0.0
+    sahi_conf: float = 0.0
+
+
+def compute_boundary_edge_metrics(
+    ann_box: list[float],
+    pred_box: list[float],
+) -> dict[str, float]:
+    """Compute universal multi-edge alignment metrics between annotation and prediction boxes.
+
+    Separates 1-side occlusion disagreement (only 1 edge off -> sym4 ~ 0) from true
+    loose/tight boxes (3-4 edges expanded/shrunk together) and shifted boxes.
+    """
+    ax1, ay1, ax2, ay2 = ann_box
+    px1, py1, px2, py2 = pred_box
+    aw = max(ax2 - ax1, 1.0)
+    ah = max(ay2 - ay1, 1.0)
+    pw = max(px2 - px1, 1.0)
+    ph = max(py2 - py1, 1.0)
+    rw = max(aw, pw)
+    rh = max(ah, ph)
+
+    margins = [
+        (px1 - ax1) / rw,
+        (ax2 - px2) / rw,
+        (py1 - ay1) / rh,
+        (ay2 - py2) / rh,
+    ]
+    pos_m = sorted(max(0.0, m) for m in margins)
+    neg_m = sorted(max(0.0, -m) for m in margins)
+    abs_m = sorted(abs(m) for m in margins)
+    px_diffs = sorted([abs(ax1 - px1), abs(ay1 - py1), abs(ax2 - px2), abs(ay2 - py2)])
+
+    iou = compute_iou(ann_box, pred_box)
+    ioa = compute_ioa(ann_box, pred_box)
+    area_ratio = (aw * ah) / max(pw * ph, 1.0)
+    return {
+        "iou": iou,
+        "ioa": ioa,
+        "c_gap": max(0.0, ioa - iou),
+        "log_scale": abs(math.log(max(area_ratio, 1e-3))),
+        "sym3": max(pos_m[1], neg_m[1]),
+        "sym4": max(pos_m[0], neg_m[0]),
+        "edge_abs_2nd": abs_m[1],
+        "edge_px_2nd": px_diffs[1],
+        "edge_px_mean": 0.25 * sum(px_diffs),
+        "edge_px_max": px_diffs[3],
+    }
 
 
 def _merge_full_and_sahi_predictions(predictions: list[ModelPrediction]) -> list[MergedPrediction]:
@@ -49,6 +98,8 @@ def _merge_full_and_sahi_predictions(predictions: list[ModelPrediction]) -> list
                     class_probs=dict(pred.class_probs),
                     has_full=(pred.source == "full"),
                     has_sahi=(pred.source == "sahi"),
+                    full_conf=float(pred.confidence) if pred.source == "full" else 0.0,
+                    sahi_conf=float(pred.confidence) if pred.source == "sahi" else 0.0,
                 )
             )
         else:
@@ -62,6 +113,10 @@ def _merge_full_and_sahi_predictions(predictions: list[ModelPrediction]) -> list
             matched_existing.confidence = max(matched_existing.confidence, pred.confidence)
             matched_existing.has_full = matched_existing.has_full or (pred.source == "full")
             matched_existing.has_sahi = matched_existing.has_sahi or (pred.source == "sahi")
+            if pred.source == "full":
+                matched_existing.full_conf = max(matched_existing.full_conf, float(pred.confidence))
+            elif pred.source == "sahi":
+                matched_existing.sahi_conf = max(matched_existing.sahi_conf, float(pred.confidence))
 
     return merged
 
@@ -104,11 +159,38 @@ def evaluate_model_disagreement(
         str(k): float(v) for k, v in (sig_cfg.get("per_class_good_boundary_iou") or {}).items()
     }
     boundary_min_conf = float(sig_cfg.get("boundary_min_conf", 0.64))
+    boundary_sym_max_iou = float(sig_cfg.get("boundary_sym_max_iou", 0.58))
+    boundary_sym4_min = float(sig_cfg.get("boundary_sym4_min", 0.10))
+    boundary_sym_min_conf = float(sig_cfg.get("boundary_sym_min_conf", 0.62))
+    boundary_min_edge_px_2nd = float(sig_cfg.get("boundary_min_edge_px_2nd", 2.0))
+    boundary_shift_max_iou = float(sig_cfg.get("boundary_shift_max_iou", 0.45))
+    boundary_shift_min_conf = float(sig_cfg.get("boundary_shift_min_conf", 0.78))
     min_ghost_area_px = float(sig_cfg.get("min_ghost_area_px", 220.0))
+    enable_ghost_alerts = bool(sig_cfg.get("enable_ghost_box_alerts", False))
     suppress_occ_trunc_ghost = bool(sig_cfg.get("suppress_occluded_truncated_ghost", True))
-    min_missing_area_vehicle = float(sig_cfg.get("min_missing_area_vehicle_px", 220.0))
-    min_missing_area_small = float(sig_cfg.get("min_missing_area_small_px", 100.0))
+    min_missing_area_vehicle = float(sig_cfg.get("min_missing_area_vehicle_px", 480.0))
+    min_missing_area_small = float(sig_cfg.get("min_missing_area_small_px", 180.0))
+    missing_min_area_by_class: dict[str, float] = {
+        str(k): float(v) for k, v in (sig_cfg.get("missing_min_area_by_class") or {}).items()
+    }
+    missing_require_dual = bool(sig_cfg.get("missing_require_dual_scale", True))
+    missing_big_full_area = float(sig_cfg.get("missing_big_full_rescue_area_px", 8000.0))
+    missing_big_full_conf = float(sig_cfg.get("missing_big_full_rescue_conf", 0.84))
+    missing_sahi_rescue_conf = float(sig_cfg.get("missing_single_sahi_rescue_conf", 0.80))
     single_source_car_shift = float(sig_cfg.get("single_source_car_shift", 0.06))
+    swap_require_dual = bool(sig_cfg.get("class_swap_require_dual_scale", True))
+    swap_same_veto = float(sig_cfg.get("class_swap_same_class_veto_conf", 0.22))
+    swap_ambig_margin = float(sig_cfg.get("class_swap_ambig_veh_min_margin", 0.78))
+    swap_ambig_iou = float(sig_cfg.get("class_swap_ambig_veh_min_iou", 0.65))
+    swap_ambig_area = float(sig_cfg.get("class_swap_ambig_veh_min_area_px", 450.0))
+    swap_known_margin = float(sig_cfg.get("class_swap_known_min_margin", 0.60))
+    swap_known_iou = float(sig_cfg.get("class_swap_known_min_iou", 0.52))
+    swap_known_area = float(sig_cfg.get("class_swap_known_min_area_px", 200.0))
+    swap_other_margin = float(sig_cfg.get("class_swap_other_min_margin", 0.82))
+    swap_other_iou = float(sig_cfg.get("class_swap_other_min_iou", 0.75))
+    swap_other_area = float(sig_cfg.get("class_swap_other_min_area_px", 500.0))
+    swap_big_full_area = float(sig_cfg.get("class_swap_big_full_rescue_area_px", 8000.0))
+    swap_big_full_conf = float(sig_cfg.get("class_swap_big_full_rescue_conf", 0.85))
     safety_map: dict[str, float] = config["bdd100k"]["safety_weights"]
 
     confusion_set: set[tuple[str, str]] = set()
@@ -200,18 +282,20 @@ def evaluate_model_disagreement(
     max_safety_weighted_issue = 0.0
 
     # 1. Inspect unmatched predictions -> Suspected MISSING_OBJECT
+    frame_has_sahi = any(p.source == "sahi" for p in frame.predictions)
     for j, pred in enumerate(merged_preds):
         if j in matched_pred_indices:
             continue
-        # Suppress unlabeled tiny horizon objects outside typical BDD100K annotation floor
+        # Suppress unlabeled tiny horizon objects outside typical class-group annotation floor
         pred_w = max(0.0, pred.bbox[2] - pred.bbox[0])
         pred_h = max(0.0, pred.bbox[3] - pred.bbox[1])
         pred_area = pred_w * pred_h
-        min_area_req = (
-            max(min_missing_area_vehicle, 340.0 * res_scale)
-            if pred.category in {"car", "truck", "bus", "train"}
-            else max(min_missing_area_small, 150.0 * res_scale)
-        )
+        if pred.category in missing_min_area_by_class:
+            min_area_req = missing_min_area_by_class[pred.category] * res_scale
+        elif pred.category in {"car", "truck", "bus", "train"}:
+            min_area_req = min_missing_area_vehicle * res_scale
+        else:
+            min_area_req = min_missing_area_small * res_scale
         if pred_area < min_area_req:
             continue
         # Suppress overlapping or nested sub-part predictions inside an already labeled human box
@@ -225,22 +309,53 @@ def evaluate_model_disagreement(
         if max_ioa_in >= 0.58:
             continue
 
-        thresh = _calibrated_threshold(pred, frame, config)
-        if pred.category == "car" and not (pred.has_full and pred.has_sahi):
-            thresh = min(0.92, thresh + single_source_car_shift)
-        excess = pred.confidence - thresh
-        if excess > 0.02:
+        is_dual = pred.has_full and pred.has_sahi
+        if missing_require_dual and frame_has_sahi:
+            if is_dual:
+                eff_conf = math.sqrt(max(0.0, pred.full_conf) * max(0.0, pred.sahi_conf))
+                thresh = float(sig_cfg["base_class_thresholds"].get(pred.category, 0.72))
+                excess = eff_conf - thresh
+                triggered = excess > 0.0
+            elif pred.has_full and not pred.has_sahi:
+                eff_conf = pred.confidence
+                thresh = missing_big_full_conf
+                excess = eff_conf - thresh
+                triggered = (
+                    pred.category in {"car", "truck", "bus", "train"}
+                    and pred_area >= missing_big_full_area * res_scale
+                    and eff_conf >= missing_big_full_conf
+                )
+            else:
+                eff_conf = pred.confidence
+                thresh = missing_sahi_rescue_conf
+                excess = eff_conf - thresh
+                triggered = (
+                    pred.category not in {"traffic sign", "bus"}
+                    and pred_area >= 400.0 * res_scale
+                    and eff_conf >= missing_sahi_rescue_conf
+                )
+        else:
+            eff_conf = pred.confidence
+            thresh = _calibrated_threshold(pred, frame, config)
+            if pred.category == "car" and not is_dual:
+                thresh = min(0.92, thresh + single_source_car_shift)
+            excess = eff_conf - thresh
+            triggered = excess > 0.02
+
+        if triggered:
             missing_count += 1
             if pred.has_sahi:
                 sahi_missing_count += 1
             safety_w = float(safety_map.get(pred.category, 1.0))
             ego_close_boost = 1.25 if (pred.category in VULNERABLE_ROAD_USERS and pred.bbox[3] > 460) else 1.0
-            contrib = (16.0 + 52.0 * excess) * safety_w * ego_close_boost
+            contrib = (16.0 + 52.0 * max(0.02, excess)) * safety_w * ego_close_boost
             missing_risk_sum += contrib
-            missing_max_excess = max(missing_max_excess, excess)
+            missing_max_excess = max(missing_max_excess, max(0.02, excess))
             max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
 
-            src_tag = "SAHI cắt lát vật thể nhỏ" if (pred.has_sahi and not pred.has_full) else "Model hiệu chuẩn"
+            src_tag = "SAHI cắt lát vật thể nhỏ" if (pred.has_sahi and not pred.has_full) else (
+                "Đồng thuận Full+SAHI" if is_dual else "Model hiệu chuẩn"
+            )
             sev = "CRITICAL" if (pred.category in VULNERABLE_ROAD_USERS or contrib >= 34.0) else "HIGH"
             cx = int(0.5 * (pred.bbox[0] + pred.bbox[2]))
             cy = int(0.5 * (pred.bbox[1] + pred.bbox[3]))
@@ -256,7 +371,7 @@ def evaluate_model_disagreement(
                     pattern_key=f"MISSING_OBJECT:{pred.category}:{frame.scene_attrs.timeofday}",
                     message_vi=(
                         f"Nghi bỏ sót 1 '{pred.category}' ở vùng {pos_vi} (tâm x={cx}, y={cy}; "
-                        f"{src_tag} tự tin {pred.confidence * 100:.0f}%)"
+                        f"{src_tag} tự tin {eff_conf * 100:.0f}%)"
                     ),
                 )
             )
@@ -283,26 +398,65 @@ def evaluate_model_disagreement(
             float(safety_map.get(pred.category, 1.0)),
         )
 
-        # 2a. Neighbor- & Resolution-Aware Class Confusion Margin
+        # 2a. Dual-Scale, Same-Class-Veto & Pair-Calibrated Class Confusion
         if ann.category != pred.category and iou >= 0.46:
             pair = (ann.category, pred.category)
-            min_cls_area = (260.0 if pair in small_overhead_pair else 160.0) * res_scale
+            is_ambig = pair in ambiguous_heavy_vehicles
+            is_known_pair = pair in confusion_set
+
+            if is_ambig:
+                req_iou = swap_ambig_iou
+                req_margin = swap_ambig_margin
+                min_cls_area = swap_ambig_area * res_scale
+            elif is_known_pair:
+                req_iou = swap_known_iou
+                req_margin = swap_known_margin
+                min_cls_area = swap_known_area * res_scale
+            else:
+                req_iou = swap_other_iou
+                req_margin = swap_other_margin
+                min_cls_area = swap_other_area * res_scale
+
             neighbor_same = any(
                 k != ann_idx
                 and anns[k].category == pred.category
                 and compute_iou(anns[k].bbox, pred.bbox) >= 0.28
                 for k in range(n_anns)
             )
-            if ann.area >= min_cls_area and not neighbor_same:
-                p_pred = float(pred.class_probs.get(pred.category, pred.confidence))
-                p_human = float(pred.class_probs.get(ann.category, max(0.01, 1.0 - pred.confidence)))
-                margin = p_pred - p_human
-                is_known_pair = pair in confusion_set
-                min_req_margin = 0.28 if is_known_pair else 0.42
-                if (ann.occluded or ann.truncated) and ann.area < 900.0 * res_scale:
-                    min_req_margin += 0.08
+            same_cls_conf = max(
+                (
+                    mp.confidence
+                    for mp in merged_preds
+                    if mp.category == ann.category and compute_iou(ann.bbox, mp.bbox) >= 0.45
+                ),
+                default=0.0,
+            )
+            is_dual = pred.has_full and pred.has_sahi
+            if swap_require_dual and frame_has_sahi:
+                if is_dual:
+                    eff_pred_conf = math.sqrt(max(0.0, pred.full_conf) * max(0.0, pred.sahi_conf))
+                    source_ok = True
+                else:
+                    eff_pred_conf = pred.full_conf if pred.has_full else 0.0
+                    source_ok = (
+                        pred.has_full
+                        and ann.area >= swap_big_full_area * res_scale
+                        and eff_pred_conf >= swap_big_full_conf
+                    )
+            else:
+                eff_pred_conf = float(pred.class_probs.get(pred.category, pred.confidence))
+                source_ok = True
 
-                if margin >= min_req_margin:
+            if (
+                source_ok
+                and iou >= req_iou
+                and ann.area >= min_cls_area
+                and not neighbor_same
+                and same_cls_conf < swap_same_veto
+            ):
+                p_human = max(float(pred.class_probs.get(ann.category, 0.0)), 0.85 * same_cls_conf)
+                margin = max(0.0, eff_pred_conf - p_human)
+                if margin >= req_margin:
                     class_conflict_count += 1
                     pair_boost = 1.25 if is_known_pair else 1.0
                     contrib = (14.0 + 28.0 * margin) * safety_w * pair_boost
@@ -322,41 +476,42 @@ def evaluate_model_disagreement(
                             pattern_key=f"CLASS_CONFUSION:{ann.category}->{pred.category}",
                             message_vi=(
                                 f"Box #{ann.ann_id} đang gán '{ann.category}' nhưng nghi nhầm với "
-                                f"'{pred.category}' (Cleanlab margin = {margin:.2f})"
+                                f"'{pred.category}' (Margin = {margin:.2f}, IoU = {iou:.2f})"
                             ),
                         )
                     )
 
-        # 2b. Poor Boundary Localization (Stage-2 severe or Stage-1 substantial pixel error)
+        # 2b. Poor Boundary Localization (Universal Multi-Edge Symmetric + Unoccluded Severe Shift)
         if ann.category == pred.category:
             good_iou = per_class_good_iou.get(ann.category, good_iou_default)
             pred_area = max(1.0, (pred.bbox[2] - pred.bbox[0]) * (pred.bbox[3] - pred.bbox[1]))
             max_pair_area = max(ann.area, pred_area)
-            edge_diffs = [abs(ann.bbox[k] - pred.bbox[k]) for k in range(4)]
-            mean_edge_px = 0.25 * sum(edge_diffs)
-            max_edge_px = max(edge_diffs)
+            em = compute_boundary_edge_metrics(ann.bbox, pred.bbox)
+            mean_edge_px = em["edge_px_mean"]
+            max_edge_px = em["edge_px_max"]
             gap = max(0.0, good_iou - iou)
 
-            is_severe_s2 = (
-                iou < match_iou_min
-                and max_pair_area >= 320.0 * res_scale
-                and mean_edge_px >= 6.0 * px_scale
-                and pred.confidence >= 0.58
+            is_symmetric_mismatch = (
+                iou < min(boundary_sym_max_iou, good_iou)
+                and em["sym4"] >= boundary_sym4_min
+                and em["edge_px_2nd"] >= boundary_min_edge_px_2nd * px_scale
+                and max_pair_area >= 250.0 * res_scale
+                and pred.confidence >= boundary_sym_min_conf
             )
-            is_stage1_bad = (
+            is_unoccluded_severe_shift = (
                 not ann.occluded
                 and not ann.truncated
                 and max_pair_area >= 1100.0 * res_scale
-                and mean_edge_px >= 7.5 * px_scale
-                and max_edge_px >= 12.0 * px_scale
-                and iou < good_iou
-                and pred.confidence >= boundary_min_conf
-                and gap >= 0.10
+                and iou < min(boundary_shift_max_iou, good_iou)
+                and pred.confidence >= boundary_shift_min_conf
+                and mean_edge_px >= 9.0 * px_scale
+                and max_edge_px >= 14.0 * px_scale
+                and gap >= 0.12
             )
-            if is_severe_s2 or is_stage1_bad:
+            if is_symmetric_mismatch or is_unoccluded_severe_shift:
                 boundary_bad_count += 1
                 boundary_min_iou = min(boundary_min_iou, iou)
-                contrib = (10.0 + 48.0 * gap) * (0.85 + 0.15 * safety_w)
+                contrib = (10.0 + 48.0 * max(gap, em["sym4"])) * (0.85 + 0.15 * safety_w)
                 boundary_gap_sum += contrib
                 max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
 
@@ -367,7 +522,7 @@ def evaluate_model_disagreement(
                 reasons.append(
                     SuspectRegion(
                         issue_type="BOUNDARY_MISMATCH",
-                        severity="HIGH" if iou < 0.48 else "MEDIUM",
+                        severity="HIGH" if iou < 0.45 or em["sym4"] >= 0.14 else "MEDIUM",
                         risk_contribution=round(contrib, 2),
                         bbox_hint=ann.bbox,
                         annotation_id=ann.ann_id,
@@ -375,7 +530,7 @@ def evaluate_model_disagreement(
                         pattern_key=f"BOUNDARY_MISMATCH:{ann.category}",
                         message_vi=(
                             f"Box #{ann.ann_id} ('{ann.category}') nghi {shape_desc} "
-                            f"(IoU với gợi ý chuẩn chỉ đạt {iou:.2f})"
+                            f"(IoU={iou:.2f}, lệch 4 cạnh={em['sym4']*100:.0f}%)"
                         ),
                     )
                 )
@@ -398,23 +553,24 @@ def evaluate_model_disagreement(
         max_any_iou = max((compute_iou(ann.bbox, p.bbox) for p in frame.predictions), default=0.0)
         if max_any_iou < 0.06 and len(frame.predictions) >= 2:
             ghost_box_count += 1
-            contrib = 20.0
-            max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
-            reasons.append(
-                SuspectRegion(
-                    issue_type="GHOST_BOX",
-                    severity="HIGH",
-                    risk_contribution=contrib,
-                    bbox_hint=ann.bbox,
-                    annotation_id=ann.ann_id,
-                    target_class=ann.category,
-                    pattern_key=f"GHOST_BOX:{ann.category}",
-                    message_vi=(
-                        f"Box #{ann.ann_id} ('{ann.category}') không khớp bất kỳ tín hiệu vật thể nào "
-                        f"(Nghi vẽ dư / nhầm bóng phản chiếu)"
-                    ),
+            if enable_ghost_alerts:
+                contrib = 20.0
+                max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
+                reasons.append(
+                    SuspectRegion(
+                        issue_type="GHOST_BOX",
+                        severity="HIGH",
+                        risk_contribution=contrib,
+                        bbox_hint=ann.bbox,
+                        annotation_id=ann.ann_id,
+                        target_class=ann.category,
+                        pattern_key=f"GHOST_BOX:{ann.category}",
+                        message_vi=(
+                            f"Box #{ann.ann_id} ('{ann.category}') không khớp bất kỳ tín hiệu vật thể nào "
+                            f"(Nghi vẽ dư / nhầm bóng phản chiếu)"
+                        ),
+                    )
                 )
-            )
 
     # Also compute Naive Single-Model mismatch score (using ONLY uncalibrated 'full' predictions > 0.45)
     # Used strictly by SingleModelNaiveRanker baseline for apples-to-apples comparison

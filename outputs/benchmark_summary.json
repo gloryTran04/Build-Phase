@@ -1,17 +1,17 @@
 {
-  "elapsed_seconds": 18.98,
+  "elapsed_seconds": 67.47,
   "n_frames": 2000,
   "n_error_frames": 471,
   "smart_stopping_at_20pct": {
     "total_frames": 2000,
     "budget_pct": 20.0,
     "frames_to_review": 400,
-    "estimated_error_capture_pct": 51.0,
+    "estimated_error_capture_pct": 52.0,
     "baseline_100pct_manual_minutes": 1331.4,
-    "spotlight_budget_minutes": 160.2,
-    "estimated_time_saved_pct": 88.0,
-    "recommended_stop_rank": 1614,
-    "recommended_stop_pct": 80.7,
+    "spotlight_budget_minutes": 160.6,
+    "estimated_time_saved_pct": 87.9,
+    "recommended_stop_rank": 1542,
+    "recommended_stop_pct": 77.1,
     "live_recent_hit_rate": null,
     "live_safe_to_stop": false
   },
@@ -72,17 +72,17 @@
       "total_frames": 2000,
       "total_error_frames": 471,
       "error_recall_at_10pct": 41.83,
-      "error_recall_at_20pct": 62.0,
-      "error_recall_at_30pct": 73.67,
-      "bug_instance_recall_at_20pct": 63.27,
-      "safety_critical_recall_at_20pct": 64.12,
-      "precision_at_20pct": 73.0,
-      "lift_at_20pct": 3.1,
+      "error_recall_at_20pct": 62.42,
+      "error_recall_at_30pct": 73.46,
+      "bug_instance_recall_at_20pct": 63.79,
+      "safety_critical_recall_at_20pct": 61.83,
+      "precision_at_20pct": 73.5,
+      "lift_at_20pct": 3.12,
       "baseline_100pct_minutes": 1331.41,
-      "top20_review_minutes": 160.28,
-      "review_time_saved_top20_pct": 87.96,
-      "pct_frames_for_80pct_recall": 38.9,
-      "time_saved_at_80pct_recall": 76.03
+      "top20_review_minutes": 162.19,
+      "review_time_saved_top20_pct": 87.82,
+      "pct_frames_for_80pct_recall": 37.0,
+      "time_saved_at_80pct_recall": 77.35
     }
   ]
 }

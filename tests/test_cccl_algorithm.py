@@ -184,6 +184,12 @@ def test_stage2_boundary_recovery_and_tiny_jitter_or_distant_sign_ghost_suppress
     assert ("BOUNDARY_MISMATCH", 10) in by_type_id
     assert ("BOUNDARY_MISMATCH", 11) not in by_type_id
     assert ("GHOST_BOX", 12) not in by_type_id
-    assert ("GHOST_BOX", 13) in by_type_id
+    assert ("GHOST_BOX", 13) not in by_type_id
     assert not any(r.issue_type == "MISSING_OBJECT" for r in reasons)
+
+    cfg["signals"]["enable_ghost_box_alerts"] = True
+    _, reasons_enabled = evaluate_cccl_frame(frame, cfg)
+    by_type_id_enabled = {(r.issue_type, r.annotation_id) for r in reasons_enabled}
+    assert ("GHOST_BOX", 12) not in by_type_id_enabled
+    assert ("GHOST_BOX", 13) in by_type_id_enabled
 

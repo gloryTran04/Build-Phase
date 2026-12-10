@@ -44,7 +44,12 @@ from src.ranker.triage_queue import (
 from src.signals.extractor import extract_batch_signals
 from src.signals.geometry_rules import evaluate_geometry_and_attribute_rules
 from src.signals.prelabel_diff import evaluate_prelabel_human_diff
-from src.visualizer import render_spotlight_overlay
+from src.visualizer import (
+    render_gt_error_crop,
+    render_issue_zoom_comparison,
+    render_side_by_side_full,
+    render_spotlight_overlay,
+)
 
 st.set_page_config(
     page_title="SpotlightQC — M13 Reviewer Prioritization Assistant",
@@ -92,6 +97,37 @@ def load_or_build_workspace_data() -> dict:
     }
 
 
+@st.cache_data(show_spinner="Đang nạp Task mẫu 100 ảnh (Vòng 6 + MobileSAM)...")
+def load_sample_task_100_data() -> dict:
+    config = load_config()
+    sample_dir = PROJECT_ROOT / "exports" / "sample_task_100_20err"
+    frames = parse_bdd100k_json(
+        sample_dir / "annotations_sample_100.json",
+        images_dir=sample_dir / "images",
+        predictions_parquet=sample_dir / "predictions_sample_100.parquet",
+    )
+    feature_df, reasons_map = extract_batch_signals(frames, config)
+    ranker = SpotlightQCMetaRanker.load(sample_dir / "ranker_round6_3900.joblib")
+    probs = ranker.predict_scores(feature_df)
+    queue = build_ranked_review_queue(frames, feature_df, reasons_map, probs, config)
+
+    summary = json.loads((sample_dir / "sample_summary.json").read_text(encoding="utf-8"))
+    gain_df = pd.read_csv(sample_dir / "gain_curves.csv")
+    imp_df = pd.read_csv(sample_dir / "feature_importances.csv")
+    gt_list = json.loads((sample_dir / "ground_truth_sample_100.json").read_text(encoding="utf-8"))
+    gt_map = {item["image_id"]: item for item in gt_list}
+
+    return {
+        "config": config,
+        "frames_by_id": {f.image_id: f for f in frames},
+        "base_queue": queue,
+        "summary": summary,
+        "gain_df": gain_df,
+        "imp_df": imp_df,
+        "gt_map": gt_map,
+    }
+
+
 def _tier_badge(tier: str) -> str:
     return {
         "CRITICAL": "🔴 CRITICAL",
@@ -130,7 +166,30 @@ def main() -> None:
     if "use_cvat_live_workspace" not in st.session_state:
         st.session_state.use_cvat_live_workspace = False
 
-    bundle = load_or_build_workspace_data()
+    sample_dir = PROJECT_ROOT / "exports" / "sample_task_100_20err"
+    sample_available = (
+        (sample_dir / "annotations_sample_100.json").exists()
+        and (sample_dir / "ranker_round6_3900.joblib").exists()
+    )
+
+    with st.sidebar:
+        st.header("📂 Nguồn Dữ Liệu Kiểm Duyệt")
+        if sample_available:
+            dataset_choice = st.radio(
+                "Chọn Task / Batch đang mở",
+                [
+                    "🧪 Task mẫu 100 ảnh (80 sạch + 20 lỗi • Vòng 6)",
+                    "📦 Batch chuẩn 2.000 ảnh (BDD100K)",
+                ],
+                key="active_dataset_choice",
+            )
+            use_sample_100 = dataset_choice.startswith("🧪")
+        else:
+            use_sample_100 = False
+            st.caption("📦 Đang mở Batch chuẩn 2.000 ảnh (BDD100K)")
+        st.divider()
+
+    bundle = load_sample_task_100_data() if use_sample_100 else load_or_build_workspace_data()
     config = bundle["config"]
     frames_by_id = bundle["frames_by_id"]
     summary = bundle["summary"]
@@ -150,6 +209,16 @@ def main() -> None:
     )
 
     with st.sidebar:
+        sample_zip_path = sample_dir / "sample_task_100_cvat.zip"
+        if sample_zip_path.exists():
+            st.download_button(
+                "📦 Tải ZIP Task mẫu 100 ảnh (CVAT)",
+                data=sample_zip_path.read_bytes(),
+                file_name="sample_task_100_cvat.zip",
+                mime="application/zip",
+                use_container_width=True,
+            )
+
         st.header("🔗 Kết nối Trực tiếp CVAT Server")
         cfg_cvat_url = str(config.get("cvat", {}).get("base_url", "http://localhost:8080")).rstrip("/")
         preset_opts = ["http://localhost:8080", "https://app.cvat.ai", "https://cvat.edufun.ai", "Tùy chỉnh..."]
@@ -250,11 +319,11 @@ def main() -> None:
 
     tab_work, tab_lead, tab_import, tab_diff, tab_bdd_gt = st.tabs(
         [
-            "🔍 1. Bàn làm việc Reviewer (Spotlight Queue)",
-            "📊 2. Dashboard Nhóm trưởng QC & Điểm dừng Thông minh",
-            "📥 3. Kiểm duyệt Batch Mới (Upload CVAT XML / BDD100K JSON)",
-            "⚡ 4. Demo Thực chiến: Soi Vết Sửa Bài (Pre-label Diff)",
-            "🎯 5. Đối chiếu Nhãn Gốc BDD100K (Kiểm chứng Tool)",
+            "🔍 1. Bàn làm việc Reviewer",
+            "📊 2. Dashboard QC",
+            "📥 3. Kiểm duyệt Batch Mới",
+            "⚡ 4. Soi Vết Sửa Bài",
+            "🎯 5. Đối chiếu BDD100K",
         ]
     )
 
@@ -268,7 +337,12 @@ def main() -> None:
             st.subheader("📋 Hàng đợi Ưu tiên")
             scope_opt = st.selectbox(
                 "Phạm vi lọc hàng đợi",
-                ["Top 20% Nguy cơ cao nhất (Khuyên dùng)", "Toàn bộ Batch (100%)", "Chỉ mức CRITICAL (🔴)"],
+                [
+                    "Top 20% Nguy cơ cao nhất (Khuyên dùng)",
+                    "Top 30% Nguy cơ cao",
+                    "Toàn bộ Batch (100%)",
+                    "Chỉ mức CRITICAL (🔴)",
+                ],
             )
             issue_filter = st.selectbox(
                 "Lọc theo nhóm lỗi nghi ngờ",
@@ -276,6 +350,7 @@ def main() -> None:
                     "Tất cả loại lỗi",
                     "MISSING_OBJECT",
                     "CLASS_CONFUSION",
+                    "TRUNCATION_CONFLICT",
                     "OCCLUSION_CONFLICT",
                     "BOUNDARY_MISMATCH",
                     "DUPLICATE_BOX",
@@ -287,6 +362,8 @@ def main() -> None:
             filtered_q = list(live_queue)
             if scope_opt.startswith("Top 20%"):
                 filtered_q = filtered_q[: max(1, int(len(filtered_q) * 0.20))]
+            elif scope_opt.startswith("Top 30%"):
+                filtered_q = filtered_q[: max(1, int(len(filtered_q) * 0.30))]
             elif scope_opt.startswith("Chỉ mức"):
                 filtered_q = [q for q in filtered_q if q.priority_tier == "CRITICAL"]
 
@@ -309,12 +386,13 @@ def main() -> None:
                     f"{status_icon} #{item.rank:03d} | F{item.cvat_frame:03d} | {item.risk_score:.1f}đ ({item.priority_tier})"
                 )
 
-            selected_idx = st.radio(
-                f"Danh sách ({len(filtered_q)} frames)",
-                options=list(range(len(filtered_q))),
-                format_func=lambda i: option_labels[i],
-                label_visibility="visible",
-            )
+            with st.container(height=420):
+                selected_idx = st.radio(
+                    f"Danh sách ({len(filtered_q)} frames)",
+                    options=list(range(len(filtered_q))),
+                    format_func=lambda i: option_labels[i],
+                    label_visibility="visible",
+                )
             selected_item = filtered_q[selected_idx]
             selected_frame = frames_by_id[selected_item.image_id]
 
@@ -330,10 +408,17 @@ def main() -> None:
             st.subheader(
                 f"🖼️ Frame #{selected_item.cvat_frame} (`{selected_item.image_id}`) — {_tier_badge(selected_item.priority_tier)}"
             )
-            t_c1, t_c2, t_c3 = st.columns(3)
-            enable_spot = t_c1.checkbox("💡 Bật Soi đèn Spotlight", value=True)
-            show_boxes = t_c2.checkbox("📦 Hiện Box người gán", value=True)
-            show_gt_audit = t_c3.checkbox("🧪 Hiện đáp án lỗi Benchmark", value=False)
+            view_mode = st.radio(
+                "Chế độ hiển thị",
+                ["🔍 Soi lỗi + Kính lúp so sánh", "⚖️ Song song Toàn ảnh (Người gán vs AI)"],
+                horizontal=True,
+                label_visibility="collapsed",
+            )
+            t_c1, t_c2, t_c3, t_c4 = st.columns(4)
+            auto_brighten = t_c1.checkbox("☀️ Tăng sáng ảnh đêm", value=True)
+            enable_spot = t_c2.checkbox("💡 Đèn Spotlight", value=True)
+            show_all_labels = t_c3.checkbox("🏷️ Chữ mọi box", value=False)
+            show_gt_audit = t_c4.checkbox("🧪 Đáp án lỗi (GT)", value=use_sample_100)
 
             sa = selected_frame.scene_attrs
             st.caption(
@@ -342,13 +427,71 @@ def main() -> None:
                 f"⏱️ Tốc độ gán: `{sa.annotation_time_sec:.1f}s` (`{sa.annotator_id}`)"
             )
 
-            rendered_img = render_spotlight_overlay(
-                selected_frame,
-                selected_item,
-                enable_spotlight=enable_spot,
-                show_human_boxes=show_boxes,
-            )
-            st.image(rendered_img, use_container_width=True)
+            if view_mode.startswith("⚖️"):
+                human_full, ai_full = render_side_by_side_full(
+                    selected_frame,
+                    selected_item,
+                    show_all_labels=show_all_labels,
+                    auto_brighten=auto_brighten,
+                )
+                c_left, c_right = st.columns(2, gap="small")
+                with c_left:
+                    st.caption("**📦 Nhãn Người gán (Input)**")
+                    st.image(human_full, use_container_width=True)
+                with c_right:
+                    st.caption("**🤖 AI Phát hiện & Cảnh báo Lỗi**")
+                    st.image(ai_full, use_container_width=True)
+            else:
+                rendered_img = render_spotlight_overlay(
+                    selected_frame,
+                    selected_item,
+                    enable_spotlight=enable_spot,
+                    show_human_boxes=True,
+                    show_all_labels=show_all_labels,
+                    auto_brighten=auto_brighten,
+                )
+                st.image(rendered_img, use_container_width=True)
+
+            zoom_reasons = [
+                (idx_z, rs)
+                for idx_z, rs in enumerate(selected_item.reasons, start=1)
+                if rs.bbox_hint is not None
+            ]
+            if zoom_reasons:
+                st.markdown("#### 🔎 Kính lúp So sánh từng lỗi (Ảnh gốc | Người gán | AI so sánh)")
+
+                def _render_zoom_card(idx_z: int, rs) -> None:
+                    comp = render_issue_zoom_comparison(
+                        selected_frame,
+                        rs,
+                        idx=idx_z,
+                        auto_brighten=auto_brighten,
+                    )
+                    with st.container(border=True):
+                        st.markdown(f"**[!{idx_z}] {rs.issue_type}** — {rs.message_vi}")
+                        z1, z2, z3 = st.columns(3, gap="small")
+                        with z1:
+                            st.image(comp["raw_crop"], use_container_width=True)
+                            st.caption(
+                                "1️⃣ Ảnh gốc phóng to"
+                                + (" (đã tăng sáng)" if comp["was_brightened"] else "")
+                            )
+                        with z2:
+                            st.image(comp["human_crop"], use_container_width=True)
+                            st.caption(f"2️⃣ Người gán: {comp['human_caption']}")
+                        with z3:
+                            st.image(comp["ai_crop"], use_container_width=True)
+                            st.caption(f"3️⃣ AI so sánh: {comp['ai_caption']}")
+
+                for idx_z, rs in zoom_reasons[:4]:
+                    _render_zoom_card(idx_z, rs)
+                if len(zoom_reasons) > 4:
+                    with st.expander(
+                        f"Xem thêm {len(zoom_reasons) - 4} lỗi khác của frame này",
+                        expanded=False,
+                    ):
+                        for idx_z, rs in zoom_reasons[4:]:
+                            _render_zoom_card(idx_z, rs)
 
             if show_gt_audit and selected_item.image_id in gt_map:
                 gt_info = gt_map[selected_item.image_id]
@@ -357,6 +500,28 @@ def main() -> None:
                         f"**Đáp án Kiểm thử (Ground Truth):** Ảnh này thực sự chứa **{len(gt_info['injected_errors'])} lỗi**: "
                         + ", ".join(e["type"] for e in gt_info["injected_errors"])
                     )
+                    gt_with_box = [e for e in gt_info.get("injected_errors", []) if e.get("bbox")]
+                    if gt_with_box:
+                        with st.expander("🧪 Kính lúp Đáp án Gốc (Ground Truth)", expanded=False):
+                            for idx_gt, g_err in enumerate(gt_with_box, start=1):
+                                gt_pair = render_gt_error_crop(
+                                    selected_frame,
+                                    g_err,
+                                    auto_brighten=auto_brighten,
+                                )
+                                if gt_pair is not None:
+                                    raw_g, box_g = gt_pair
+                                    st.caption(
+                                        f"**GT #{idx_gt}: {g_err.get('type', 'ERROR')}** "
+                                        + (f"(`{g_err.get('category')}`)" if g_err.get("category") else "")
+                                    )
+                                    g1, g2 = st.columns(2, gap="small")
+                                    with g1:
+                                        st.image(raw_g, use_container_width=True)
+                                        st.caption("Ảnh gốc phóng to")
+                                    with g2:
+                                        st.image(box_g, use_container_width=True)
+                                        st.caption("Vùng lỗi GT thực tế")
                 else:
                     st.success("**Đáp án Kiểm thử (Ground Truth):** Ảnh sạch không có lỗi chèn.")
 

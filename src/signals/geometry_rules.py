@@ -10,8 +10,8 @@ from typing import Any
 import numpy as np
 from scipy.stats import spearmanr
 
-from src.config import VEHICLE_GROUP
-from src.schemas import BBoxAnnotation, FrameRecord, SuspectRegion
+from src.config import VEHICLE_GROUP, VULNERABLE_ROAD_USERS
+from src.schemas import BBoxAnnotation, FrameRecord, ModelPrediction, SuspectRegion
 
 
 def box_area(box: list[float]) -> float:
@@ -292,6 +292,23 @@ def build_batch_geometry_stats(
     )
 
 
+def _has_same_class_detector_confirm(
+    ann: BBoxAnnotation,
+    predictions: list[ModelPrediction],
+    min_iou: float,
+    min_conf: float,
+) -> bool:
+    """Return True if a detector prediction of the same class confirms this box location."""
+    for pred in predictions:
+        if (
+            pred.category == ann.category
+            and pred.confidence >= min_conf
+            and compute_iou(ann.bbox, pred.bbox) >= min_iou
+        ):
+            return True
+    return False
+
+
 def evaluate_geometry_and_attribute_rules(
     frame: FrameRecord,
     config: dict[str, Any],
@@ -306,6 +323,26 @@ def evaluate_geometry_and_attribute_rules(
     ioa_thresh = float(guide_cfg.get("duplicate_ioa_threshold", 0.90))
     ioa_min_iou = float(guide_cfg.get("duplicate_ioa_min_iou", 0.62))
     robust_z_thresh = float(guide_cfg.get("robust_z_threshold", 3.5))
+    persp_check_area = bool(guide_cfg.get("perspective_check_area", False))
+    persp_ar_min = float(guide_cfg.get("perspective_extreme_ar_min", 0.12))
+    persp_ar_max = float(guide_cfg.get("perspective_extreme_ar_max", 8.5))
+    persp_sky_max_y2 = float(guide_cfg.get("perspective_sky_max_y2_norm", 0.38))
+    persp_sky_min_z = float(guide_cfg.get("perspective_sky_min_joint_z", 5.0))
+    persp_veto_iou = float(guide_cfg.get("perspective_detector_veto_iou", 0.45))
+    persp_veto_conf = float(guide_cfg.get("perspective_detector_veto_conf", 0.45))
+    ignore_top_edge = bool(guide_cfg.get("truncation_ignore_top_edge", True))
+    trunc_ignore_elevated = bool(guide_cfg.get("truncation_ignore_elevated", True))
+    min_contact_ratio = float(guide_cfg.get("truncation_min_contact_ratio", 0.055))
+    side_ar_ratio_max = float(guide_cfg.get("truncation_side_ar_ratio_max", 0.88))
+    occ_single_min_u = max(occ_thresh, float(guide_cfg.get("occ_single_min_union_cov", 0.60)))
+    occ_single_min_c = float(guide_cfg.get("occ_single_min_core_cov", 0.50))
+    occ_require_larger_fg = bool(guide_cfg.get("occ_single_require_larger_fg", True))
+    occ_ignore_same_vru = bool(guide_cfg.get("occ_ignore_same_class_vru", True))
+    occ_min_area_ratio = float(guide_cfg.get("occ_min_target_area_ratio", 0.0016))
+    occ_veto_iou = float(guide_cfg.get("occ_visible_detector_veto_iou", 0.65))
+    occ_veto_conf = float(guide_cfg.get("occ_visible_detector_veto_conf", 0.55))
+    occ_risk_base = float(guide_cfg.get("occ_risk_base", 10.0))
+    trunc_risk_base = float(guide_cfg.get("trunc_risk_base", 8.0))
     group_map = _resolve_overlap_groups(guide_cfg)
 
     fw = float(max(frame.width, 1))
@@ -317,8 +354,8 @@ def evaluate_geometry_and_attribute_rules(
         check_trunc = batch_stats.has_truncated_attr
         fixed_ground = batch_stats.is_fixed_ground_camera
         elevated_classes = batch_stats.elevated_classes
-        edge_margin = max(2.0, float(guide_cfg.get("edge_truncation_margin_ratio", 0.003)) * min(fw, fh))
-        min_trunc_area = max(120.0, float(guide_cfg.get("min_truncation_area_ratio", 0.00027)) * img_area)
+        edge_margin = max(1.0, float(guide_cfg.get("edge_truncation_margin_ratio", 0.0014)) * min(fw, fh))
+        min_trunc_area = max(12000.0, float(guide_cfg.get("min_truncation_area_ratio", 0.013)) * img_area)
     else:
         check_occ = _parse_bool_or_auto(guide_cfg.get("check_occluded", True), True)
         check_trunc = _parse_bool_or_auto(guide_cfg.get("check_truncated", True), True)
@@ -339,22 +376,54 @@ def evaluate_geometry_and_attribute_rules(
 
     for i, ann_a in enumerate(anns):
         area_a = max(box_area(ann_a.bbox), 1.0)
+        w_a = ann_a.width
+        h_a = ann_a.height
 
-        # 1. Border truncation consistency (relative margin + schema-aware)
+        # 1. Border truncation consistency (relative margin + contact length + side clipping check)
         if check_trunc:
-            touches_border = (
-                ann_a.bbox[0] <= edge_margin
-                or ann_a.bbox[1] <= edge_margin
-                or ann_a.bbox[2] >= fw - edge_margin
-                or ann_a.bbox[3] >= fh - edge_margin
-            )
-            if touches_border and not ann_a.truncated and area_a > min_trunc_area:
+            touch_left = ann_a.bbox[0] <= edge_margin
+            touch_right = ann_a.bbox[2] >= fw - edge_margin
+            touch_top = ann_a.bbox[1] <= edge_margin
+            touch_bottom = ann_a.bbox[3] >= fh - edge_margin
+
+            if batch_stats is not None:
+                touches_border = (
+                    (touch_left or touch_right or touch_bottom)
+                    if ignore_top_edge
+                    else (touch_left or touch_right or touch_top or touch_bottom)
+                )
+                contact_len = max(
+                    h_a if (touch_left or touch_right) else 0.0,
+                    w_a if (touch_bottom or (touch_top and not ignore_top_edge)) else 0.0,
+                )
+                trunc_valid = (
+                    touches_border
+                    and (not ann_a.truncated)
+                    and (area_a > min_trunc_area)
+                    and (contact_len >= min_contact_ratio * min(fw, fh))
+                    and not (trunc_ignore_elevated and ann_a.category in elevated_classes)
+                )
+                if (
+                    trunc_valid
+                    and (touch_left or touch_right)
+                    and (not touch_bottom)
+                    and (ann_a.category in batch_stats.class_stats)
+                ):
+                    expected_ar = math.exp(batch_stats.class_stats[ann_a.category].log_ar_median)
+                    actual_ar = w_a / max(h_a, 1.0)
+                    if actual_ar > expected_ar * side_ar_ratio_max:
+                        trunc_valid = False
+            else:
+                touches_border = touch_left or touch_right or touch_top or touch_bottom
+                trunc_valid = touches_border and (not ann_a.truncated) and (area_a > min_trunc_area)
+
+            if trunc_valid:
                 n_trunc_conflict += 1
                 reasons.append(
                     SuspectRegion(
                         issue_type="TRUNCATION_CONFLICT",
-                        severity="MEDIUM",
-                        risk_contribution=14.0,
+                        severity="LOW",
+                        risk_contribution=trunc_risk_base,
                         bbox_hint=ann_a.bbox,
                         annotation_id=ann_a.ann_id,
                         target_class=ann_a.category,
@@ -367,50 +436,58 @@ def evaluate_geometry_and_attribute_rules(
                 )
 
         # 2. Perspective & Statistical Geometry Outlier check
-        w_a = ann_a.width
-        h_a = ann_a.height
         if batch_stats is not None:
             if w_a > 1.0 and h_a > 1.0:
                 dist = batch_stats.class_stats.get(ann_a.category)
                 is_outlier = False
                 is_high_sev = False
                 detail = ""
-                if dist is not None:
-                    log_ar = math.log(w_a / h_a)
-                    log_area = math.log(max((w_a * h_a) / img_area, 1e-7))
-                    z_ar = abs(log_ar - dist.log_ar_median) / dist.log_ar_sigma
-                    z_area = abs(log_area - dist.log_area_median) / dist.log_area_sigma
+                ar = w_a / h_a
+                det_confirmed = _has_same_class_detector_confirm(
+                    ann_a, frame.predictions, persp_veto_iou, persp_veto_conf
+                )
 
-                    if (not ann_a.truncated and not ann_a.occluded) and z_ar > robust_z_thresh:
-                        is_outlier = True
-                        detail = f"tỉ lệ rộng/cao lệch chuẩn batch (ar={w_a/h_a:.2f}, |z|={z_ar:.1f})"
-                    elif (not ann_a.truncated and not ann_a.occluded) and z_area > robust_z_thresh:
-                        is_outlier = True
-                        detail = f"diện tích bất thường so với batch (|z|={z_area:.1f})"
-                    elif fixed_ground and dist.has_perspective_line and ann_a.category not in elevated_classes:
-                        y2_norm = ann_a.bbox[3] / fh
-                        log_h = math.log(max(h_a / fh, 1e-6))
-                        pred_log_h = dist.persp_slope * y2_norm + dist.persp_intercept
-                        z_resid = (log_h - pred_log_h - dist.resid_median) / dist.resid_sigma
-                        y2_z = (y2_norm - dist.y2_median) / dist.y2_sigma
-                        joint_sky_z = -y2_z + z_resid
-                        if (z_resid > robust_z_thresh and y2_norm < dist.y2_median) or (
-                            y2_z <= -1.7
-                            and z_resid >= 1.7
-                            and joint_sky_z >= max(3.7, robust_z_thresh + 0.2)
-                        ):
-                            is_outlier = True
-                            is_high_sev = True
-                            detail = (
-                                f"nằm cao trên đường chân trời nhưng quá lớn "
-                                f"(y2={ann_a.bbox[3]:.0f}px, joint_z={joint_sky_z:.1f})"
-                            )
-                else:
-                    # Fallback universal sanity check for rare/uncalibrated classes
-                    ar = w_a / h_a
-                    if (not ann_a.truncated and not ann_a.occluded) and (ar < 0.10 or ar > 9.0):
+                if (not ann_a.truncated and not ann_a.occluded) and (ar < persp_ar_min or ar > persp_ar_max):
+                    if not det_confirmed:
                         is_outlier = True
                         detail = f"tỉ lệ rộng/cao cực đoan ({ar:.2f})"
+                elif (
+                    persp_check_area
+                    and dist is not None
+                    and (not ann_a.truncated and not ann_a.occluded)
+                ):
+                    log_area = math.log(max((w_a * h_a) / img_area, 1e-7))
+                    z_area = abs(log_area - dist.log_area_median) / dist.log_area_sigma
+                    if z_area > robust_z_thresh and not det_confirmed:
+                        is_outlier = True
+                        detail = f"diện tích bất thường so với batch (|z|={z_area:.1f})"
+
+                if (
+                    not is_outlier
+                    and fixed_ground
+                    and dist is not None
+                    and dist.has_perspective_line
+                    and ann_a.category not in elevated_classes
+                    and not det_confirmed
+                ):
+                    y2_norm = ann_a.bbox[3] / fh
+                    log_h = math.log(max(h_a / fh, 1e-6))
+                    pred_log_h = dist.persp_slope * y2_norm + dist.persp_intercept
+                    z_resid = (log_h - pred_log_h - dist.resid_median) / dist.resid_sigma
+                    y2_z = (y2_norm - dist.y2_median) / dist.y2_sigma
+                    joint_sky_z = -y2_z + z_resid
+                    if (
+                        y2_norm < persp_sky_max_y2
+                        and y2_z <= -2.0
+                        and z_resid >= 2.0
+                        and joint_sky_z >= persp_sky_min_z
+                    ):
+                        is_outlier = True
+                        is_high_sev = True
+                        detail = (
+                            f"nằm cao trên đường chân trời nhưng quá lớn "
+                            f"(y2={ann_a.bbox[3]:.0f}px, joint_z={joint_sky_z:.1f})"
+                        )
 
                 if is_outlier:
                     n_perspective_outlier += 1
@@ -435,7 +512,9 @@ def evaluate_geometry_and_attribute_rules(
             ar = w_a / max(h_a, 1.0)
             floating_high = ann_a.bbox[3] < scaled_min_y2 and h_a > (36.0 * fh / 720.0)
             bad_aspect = (ar < min_ar or ar > max_ar) and not ann_a.truncated and not ann_a.occluded
-            if floating_high or bad_aspect:
+            if (floating_high or bad_aspect) and not _has_same_class_detector_confirm(
+                ann_a, frame.predictions, persp_veto_iou, persp_veto_conf
+            ):
                 n_perspective_outlier += 1
                 detail = (
                     f"nằm lơ lửng phía trên đường chân trời (y2={ann_a.bbox[3]:.0f}px)"
@@ -500,6 +579,8 @@ def evaluate_geometry_and_attribute_rules(
                 # Rider/pedestrian straddling a bike is not occluded by that bike
                 if ann_a.category in {"rider", "pedestrian"} and ann_b.category in {"bicycle", "motorcycle"}:
                     continue
+                if occ_ignore_same_vru and ann_a.category in VULNERABLE_ROAD_USERS and ann_b.category == ann_a.category:
+                    continue
                 if fixed_ground:
                     if ann_b.category in elevated_classes:
                         continue
@@ -510,8 +591,9 @@ def evaluate_geometry_and_attribute_rules(
                     if box_area(ann_b.bbox) > area_a * 1.15:
                         occluders.append(ann_b)
 
-        # 4. Occlusion flag consistency via multi-box Mask Union + 80% Core-Box verification
-        if check_occ and not ann_a.occluded and occluders:
+        # 4. Occlusion flag consistency via multi-box Mask Union + 80% Core-Box + Detector Visible-Body Veto
+        occ_area_ok = (batch_stats is None) or (area_a >= occ_min_area_ratio * img_area)
+        if check_occ and not ann_a.occluded and occluders and occ_area_ok:
             union_cov, best_fg_id, _ = _compute_mask_union_coverage(ann_a, occluders)
             if len(occluders) == 1:
                 # Single-box overlap must penetrate the 80% central body core, not just graze empty 2D box corners
@@ -521,9 +603,24 @@ def evaluate_geometry_and_attribute_rules(
                 cy2 = ann_a.bbox[3] - 0.10 * h_a
                 core_area = max((cx2 - cx1) * (cy2 - cy1), 1.0)
                 core_cov = intersection_area([cx1, cy1, cx2, cy2], occluders[0].bbox) / core_area
-                occ_triggered = union_cov >= max(occ_thresh, 0.44) and core_cov >= 0.36
+                fg_area_ok = (not occ_require_larger_fg) or (box_area(occluders[0].bbox) >= 0.90 * area_a)
+                occ_triggered = (
+                    union_cov >= occ_single_min_u
+                    and core_cov >= occ_single_min_c
+                    and fg_area_ok
+                )
             else:
                 occ_triggered = union_cov >= occ_thresh
+
+            if occ_triggered and frame.predictions:
+                has_intact_pred = any(
+                    p.category == ann_a.category
+                    and p.confidence >= occ_veto_conf
+                    and compute_iou(ann_a.bbox, p.bbox) >= occ_veto_iou
+                    for p in frame.predictions
+                )
+                if has_intact_pred:
+                    occ_triggered = False
 
             if occ_triggered and best_fg_id is not None:
                 n_occ_conflict += 1
@@ -536,8 +633,8 @@ def evaluate_geometry_and_attribute_rules(
                 reasons.append(
                     SuspectRegion(
                         issue_type="OCCLUSION_CONFLICT",
-                        severity="MEDIUM",
-                        risk_contribution=18.0 + 12.0 * min(1.0, union_cov),
+                        severity="MEDIUM" if union_cov >= 0.75 else "LOW",
+                        risk_contribution=round(occ_risk_base + 8.0 * min(1.0, union_cov), 2),
                         bbox_hint=ann_a.bbox,
                         annotation_id=ann_a.ann_id,
                         target_class=ann_a.category,

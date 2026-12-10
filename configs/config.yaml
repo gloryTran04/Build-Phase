@@ -42,16 +42,16 @@ bdd100k:
 signals:
   # Class & lighting calibrated confidence floors to suppress night/rain false alarms
   base_class_thresholds:
-    pedestrian: 0.62
-    rider: 0.64
-    car: 0.84
-    truck: 0.70
-    bus: 0.70
-    train: 0.55
-    motorcycle: 0.48
-    bicycle: 0.48
-    traffic light: 0.64
-    traffic sign: 0.66
+    pedestrian: 0.74
+    rider: 0.68
+    car: 0.68
+    truck: 0.76
+    bus: 0.76
+    train: 0.65
+    motorcycle: 0.56
+    bicycle: 0.56
+    traffic light: 0.68
+    traffic sign: 0.76
 
   weather_lighting_threshold_shift:
     night: 0.14
@@ -74,11 +74,40 @@ signals:
     truck: 0.62
     bus: 0.62
   boundary_min_conf: 0.66
+  boundary_sym_max_iou: 0.58            # Slightly loose boxes (IoU >= 0.58) are accepted, never flagged
+  boundary_sym4_min: 0.10               # All 4 edges expanded/shrunk >= 10% in same direction (immune to 1-side occlusion)
+  boundary_sym_min_conf: 0.62
+  boundary_min_edge_px_2nd: 2.0         # 2nd-smallest absolute edge error >= 2px at 720p (guards tiny quantization noise)
+  boundary_shift_max_iou: 0.45          # Severe unoccluded shift / 1-axis error fallback
+  boundary_shift_min_conf: 0.78
   min_ghost_area_px: 220.0
+  enable_ghost_box_alerts: false        # Disabled by default (1.5% precision on 4k benchmark); continuous vis_ghost_* kept for ranker
   suppress_occluded_truncated_ghost: true
-  min_missing_area_vehicle_px: 220.0
-  min_missing_area_small_px: 100.0
+  min_missing_area_vehicle_px: 480.0
+  min_missing_area_small_px: 180.0
   single_source_car_shift: 0.06
+  missing_require_dual_scale: true
+  missing_big_full_rescue_area_px: 8000.0
+  missing_big_full_rescue_conf: 0.84
+  missing_single_sahi_rescue_conf: 0.80
+  missing_min_area_by_class:
+    traffic sign: 350.0
+    pedestrian: 400.0
+    truck: 1200.0
+    bus: 1200.0
+  class_swap_require_dual_scale: true
+  class_swap_same_class_veto_conf: 0.22   # Suppress swap if detector ALSO predicts human's class on same box
+  class_swap_ambig_veh_min_margin: 0.78   # car <-> truck <-> bus (high bar for pickup/van ontology overlap)
+  class_swap_ambig_veh_min_iou: 0.65
+  class_swap_ambig_veh_min_area_px: 450.0
+  class_swap_known_min_margin: 0.60       # non-vehicle confusion pairs (light <-> sign, ped <-> rider, moto <-> bike)
+  class_swap_known_min_iou: 0.52
+  class_swap_known_min_area_px: 200.0
+  class_swap_other_min_margin: 0.82       # non-confusion pairs require tight exact-box overlap
+  class_swap_other_min_iou: 0.75
+  class_swap_other_min_area_px: 500.0
+  class_swap_big_full_rescue_area_px: 8000.0
+  class_swap_big_full_rescue_conf: 0.85
   duplicate_iou_threshold: 0.72
   occlusion_overlap_ratio: 0.32
   edge_truncation_margin_px: 4
@@ -87,13 +116,45 @@ signals:
     check_truncated: "auto"            # "auto" | true | false
     camera_mode: "auto"                # "auto" | "fixed_ground" | "free_angle"
     robust_z_threshold: 3.5            # |robust z-score| > threshold for statistical outliers
+    perspective_check_area: false        # Large close objects are physically valid under 1/d^2 perspective
+    perspective_extreme_ar_min: 0.12     # Only flag physically degenerate sliver boxes
+    perspective_extreme_ar_max: 8.5
+    perspective_sky_max_y2_norm: 0.38    # Only flag ground-class objects truly floating in top 38% of frame
+    perspective_sky_min_joint_z: 5.0
+    perspective_detector_veto_iou: 0.45  # Suppress perspective outlier if detector confirms same-class object there
+    perspective_detector_veto_conf: 0.45
     min_samples_per_class: 20          # Minimum batch samples per class for self-calibration
     duplicate_ioa_threshold: 0.90      # Same-class containment ratio (intersection / min_area)
     duplicate_ioa_min_iou: 0.62        # Size-similarity floor so tiny distant objects inside huge foreground boxes are ignored
-    edge_truncation_margin_ratio: 0.003 # 0.3% of min(width, height), at least 2.0 px
-    min_truncation_area_ratio: 0.00027  # ~250px at 1280x720, scales with image area
+    edge_truncation_margin_ratio: 0.0014 # ~1.0px at 720p, scales with min(width, height)
+    min_truncation_area_ratio: 0.013     # ~12000px at 1280x720, scales with image area
+    truncation_ignore_top_edge: true
+    truncation_ignore_elevated: true
+    truncation_min_contact_ratio: 0.055  # ~40px contact along border at 720p
+    truncation_side_ar_ratio_max: 0.88   # require clipped aspect ratio on left/right
+    occ_single_min_union_cov: 0.60
+    occ_single_min_core_cov: 0.50
+    occ_single_require_larger_fg: true
+    occ_ignore_same_class_vru: true
+    occ_min_target_area_ratio: 0.0016    # ~1475px at 1280x720, scales with image area
+    occ_visible_detector_veto_iou: 0.65  # suppress OCC FP if detector sees intact full object
+    occ_visible_detector_veto_conf: 0.55
+    occ_risk_base: 10.0
+    trunc_risk_base: 8.0
     same_class_overlap_groups:
       - [car, truck, bus, train]
+
+  sam_refiner:
+    enabled: true
+    weights_path: "models/mobile_sam.pt"
+    trunc_candidate_margin_px: 4.0       # inspect boxes within 4px of border (catches 1-4px sloppy human boxes)
+    trunc_mask_dist_max_px: 1.0          # actual SAM mask must touch pixel 0 or W-1/H-1
+    trunc_mask_min_span_ratio: 0.45      # >=45% of box side cut flush against border
+    trunc_mask_min_border_px: 45.0       # >=45px continuous mask cut along border
+    occ_candidate_min_union_cov: 0.45    # 2D entry gate for candidate overlap pairs
+    occ_candidate_min_core_cov: 0.38
+    occ_fg_mask_min_box_ratio: 0.35      # foreground object mask must occupy >=35% of target box
+    occ_fg_mask_min_core_ratio: 0.28     # and penetrate >=28% of target 80% central core
 
 triage:
   default_review_budget_pct: 20

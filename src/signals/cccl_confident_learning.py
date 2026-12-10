@@ -13,6 +13,7 @@ from scipy.optimize import linear_sum_assignment
 from src.config import BDD100K_CLASSES, VEHICLE_GROUP, VULNERABLE_ROAD_USERS
 from src.schemas import FrameRecord, ModelPrediction, SuspectRegion
 from src.signals.geometry_rules import box_area, compute_ioa, compute_iou, intersection_area
+from src.signals.model_disagreement import compute_boundary_edge_metrics
 
 
 @dataclass
@@ -27,6 +28,10 @@ class ConsensusPrediction:
     vote_ratio: float
     has_yolo: bool
     dual_scale: bool
+    has_full: bool = False
+    has_sahi: bool = False
+    full_conf: float = 0.0
+    sahi_conf: float = 0.0
 
 
 def _consolidate_predictions(predictions: list[ModelPrediction]) -> list[ConsensusPrediction]:
@@ -64,6 +69,8 @@ def _consolidate_predictions(predictions: list[ModelPrediction]) -> list[Consens
                     "dual_scale": dual_scale,
                     "has_full": has_full,
                     "has_sahi": has_sahi,
+                    "full_conf": float(pred.confidence) if has_full else 0.0,
+                    "sahi_conf": float(pred.confidence) if has_sahi else 0.0,
                 }
             )
         else:
@@ -79,6 +86,10 @@ def _consolidate_predictions(predictions: list[ModelPrediction]) -> list[Consens
             matched["has_yolo"] = matched["has_yolo"] or has_yolo
             matched["has_full"] = matched["has_full"] or has_full
             matched["has_sahi"] = matched["has_sahi"] or has_sahi
+            if has_full:
+                matched["full_conf"] = max(matched["full_conf"], float(pred.confidence))
+            if has_sahi:
+                matched["sahi_conf"] = max(matched["sahi_conf"], float(pred.confidence))
             matched["dual_scale"] = matched["dual_scale"] or dual_scale or (
                 matched["has_full"] and matched["has_sahi"]
             )
@@ -93,6 +104,10 @@ def _consolidate_predictions(predictions: list[ModelPrediction]) -> list[Consens
             vote_ratio=it["vote_ratio"],
             has_yolo=it["has_yolo"],
             dual_scale=it["dual_scale"],
+            has_full=it["has_full"],
+            has_sahi=it["has_sahi"],
+            full_conf=it["full_conf"],
+            sahi_conf=it["sahi_conf"],
         )
         for it in items
     ]
@@ -144,6 +159,28 @@ def evaluate_cccl_frame(
         str(k): float(v) for k, v in (sig_cfg.get("per_class_good_boundary_iou") or {}).items()
     }
     good_iou_default = float(sig_cfg.get("good_boundary_iou", 0.58))
+    min_missing_area_vehicle = float(sig_cfg.get("min_missing_area_vehicle_px", 480.0))
+    min_missing_area_small = float(sig_cfg.get("min_missing_area_small_px", 180.0))
+    missing_min_area_by_class: dict[str, float] = {
+        str(k): float(v) for k, v in (sig_cfg.get("missing_min_area_by_class") or {}).items()
+    }
+    missing_big_full_area = float(sig_cfg.get("missing_big_full_rescue_area_px", 8000.0))
+    missing_big_full_conf = float(sig_cfg.get("missing_big_full_rescue_conf", 0.84))
+    swap_require_dual = bool(sig_cfg.get("class_swap_require_dual_scale", True))
+    swap_same_veto = float(sig_cfg.get("class_swap_same_class_veto_conf", 0.22))
+    swap_ambig_margin = float(sig_cfg.get("class_swap_ambig_veh_min_margin", 0.78))
+    swap_ambig_iou = float(sig_cfg.get("class_swap_ambig_veh_min_iou", 0.65))
+    swap_ambig_area = float(sig_cfg.get("class_swap_ambig_veh_min_area_px", 450.0))
+    swap_known_margin = float(sig_cfg.get("class_swap_known_min_margin", 0.60))
+    swap_known_iou = float(sig_cfg.get("class_swap_known_min_iou", 0.52))
+    swap_known_area = float(sig_cfg.get("class_swap_known_min_area_px", 200.0))
+    swap_other_margin = float(sig_cfg.get("class_swap_other_min_margin", 0.82))
+    swap_other_iou = float(sig_cfg.get("class_swap_other_min_iou", 0.75))
+    swap_other_area = float(sig_cfg.get("class_swap_other_min_area_px", 500.0))
+    swap_big_full_area = float(sig_cfg.get("class_swap_big_full_rescue_area_px", 8000.0))
+    swap_big_full_conf = float(sig_cfg.get("class_swap_big_full_rescue_conf", 0.85))
+    enable_ghost_alerts = bool(sig_cfg.get("enable_ghost_box_alerts", False))
+    frame_has_sahi = any(p.source == "sahi" for p in frame.predictions)
 
     confusion_set: set[tuple[str, str]] = set()
     for a, b in bdd_cfg.get("confusion_pairs", []):
@@ -263,11 +300,28 @@ def evaluate_cccl_frame(
         overlooked_scores.append(score)
         overlooked_safety_scores.append(score * sw)
 
-        min_area = (330.0 if pred.category in VEHICLE_GROUP else 145.0) * res_scale
-        req_votes_ok = pred.votes >= 2.0 or (pred.has_yolo and pred.confidence >= min(0.88, tc + 0.10))
+        if pred.category in missing_min_area_by_class:
+            min_area = missing_min_area_by_class[pred.category] * res_scale
+        elif pred.category in VEHICLE_GROUP:
+            min_area = min_missing_area_vehicle * res_scale
+        else:
+            min_area = min_missing_area_small * res_scale
+
+        req_votes_ok = (
+            pred.votes >= 2.0
+            or (pred.has_yolo and pred.dual_scale and pred.confidence >= min(0.88, tc + 0.16))
+            or (
+                pred.has_yolo
+                and ba >= missing_big_full_area * res_scale
+                and pred.confidence >= missing_big_full_conf
+            )
+        )
+        if pred.category == "traffic sign":
+            req_votes_ok = pred.votes >= 2.0 and pred.confidence >= max(0.72, tc + 0.06)
+        min_score = 0.54 if pred.category == "traffic sign" else (0.50 if pred.category == "pedestrian" else 0.45)
         if score >= 0.35:
             overlooked_actionable_cnt += 1
-        if score >= 0.43 and ba >= min_area and req_votes_ok:
+        if score >= min_score and ba >= min_area and req_votes_ok:
             contrib = min(55.0, (14.0 + 38.0 * score) * sw)
             sev = "CRITICAL" if (pred.category in VULNERABLE_ROAD_USERS or contrib >= 34.0) else "HIGH"
             cx = int(0.5 * (pred.bbox[0] + pred.bbox[2]))
@@ -312,7 +366,7 @@ def evaluate_cccl_frame(
         pred = preds[pred_idx]
         sw = max(float(safety_map.get(ann.category, 1.0)), float(safety_map.get(pred.category, 1.0)))
 
-        if ann.category != pred.category and iou >= 0.46:
+        if ann.category != pred.category and iou >= 0.50:
             pair = (ann.category, pred.category)
             neighbor_same = any(
                 k != ann_idx
@@ -329,13 +383,80 @@ def evaluate_cccl_frame(
                 s_val = margin * pred.vote_ratio * pair_w * sw
                 swap_scores.append(s_val)
 
-                min_cls_area = (260.0 if pair in small_overhead_pair else 160.0) * res_scale
-                req_margin = 0.30 if (is_known and pred.votes >= 2.0) else (0.44 if pred.votes >= 2.0 else 0.58)
-                if (ann.occluded or ann.truncated) and ann.area < 900.0 * res_scale:
-                    req_margin += 0.08
+                same_cls_conf = max(
+                    (
+                        p.confidence
+                        for p in preds
+                        if p.category == ann.category and compute_iou(ann.bbox, p.bbox) >= 0.45
+                    ),
+                    default=0.0,
+                )
+                if pred.votes >= 2.0:
+                    min_cls_area = (320.0 if pair in small_overhead_pair else 220.0) * res_scale
+                    if pair in {("truck", "car"), ("car", "truck")}:
+                        req_margin = 0.54
+                        req_iou = 0.55
+                    elif pair in ambiguous_heavy_vehicles:
+                        req_margin = 0.44
+                        req_iou = 0.52
+                    elif is_known:
+                        req_margin = 0.34
+                        req_iou = 0.50
+                    else:
+                        req_margin = 0.68
+                        req_iou = 0.58
+                    if (ann.occluded or ann.truncated) and ann.area < 900.0 * res_scale:
+                        req_margin += 0.08
+                    swap_triggered = (
+                        iou >= req_iou
+                        and ann.area >= min_cls_area
+                        and margin >= req_margin
+                        and p_hum < 0.20
+                        and same_cls_conf < swap_same_veto
+                    )
+                    eff_margin = margin
+                else:
+                    if pair in ambiguous_heavy_vehicles:
+                        req_iou = swap_ambig_iou
+                        req_margin = swap_ambig_margin
+                        min_cls_area = swap_ambig_area * res_scale
+                    elif is_known:
+                        req_iou = swap_known_iou
+                        req_margin = swap_known_margin
+                        min_cls_area = swap_known_area * res_scale
+                    else:
+                        req_iou = swap_other_iou
+                        req_margin = swap_other_margin
+                        min_cls_area = swap_other_area * res_scale
 
-                if ann.area >= min_cls_area and margin >= req_margin and p_hum < 0.25:
-                    contrib = min(50.0, (16.0 + 32.0 * margin) * sw * (1.15 if pred.votes >= 2.0 else 0.9))
+                    is_d = pred.has_full and pred.has_sahi
+                    if swap_require_dual and frame_has_sahi:
+                        if is_d:
+                            eff_c = math.sqrt(max(0.0, pred.full_conf) * max(0.0, pred.sahi_conf))
+                            src_ok = True
+                        else:
+                            eff_c = pred.full_conf if pred.has_full else 0.0
+                            src_ok = (
+                                pred.has_full
+                                and ann.area >= swap_big_full_area * res_scale
+                                and eff_c >= swap_big_full_conf
+                            )
+                    else:
+                        eff_c = p_top
+                        src_ok = True
+
+                    p_hum_eff = max(float(pred.class_probs.get(ann.category, 0.0)), 0.85 * same_cls_conf)
+                    eff_margin = max(0.0, eff_c - p_hum_eff)
+                    swap_triggered = (
+                        src_ok
+                        and iou >= req_iou
+                        and ann.area >= min_cls_area
+                        and eff_margin >= req_margin
+                        and same_cls_conf < swap_same_veto
+                    )
+
+                if swap_triggered:
+                    contrib = min(50.0, (16.0 + 32.0 * eff_margin) * sw * (1.15 if pred.votes >= 2.0 else 0.9))
                     reasons.append(
                         SuspectRegion(
                             issue_type="CLASS_CONFUSION",
@@ -347,7 +468,7 @@ def evaluate_cccl_frame(
                             pattern_key=f"CLASS_CONFUSION:{ann.category}->{pred.category}",
                             message_vi=(
                                 f"[CCCL] Box #{ann.ann_id} gán '{ann.category}' nhưng nghi nhầm với "
-                                f"'{pred.category}' (Cleanlab margin={margin:.2f}, đồng thuận={pred.vote_ratio * 100:.0f}%)"
+                                f"'{pred.category}' (Cleanlab margin={eff_margin:.2f}, đồng thuận={pred.vote_ratio * 100:.0f}%)"
                             ),
                         )
                     )
@@ -373,25 +494,31 @@ def evaluate_cccl_frame(
             area_ratio = ann.area / pred_area
             log_scale_err = abs(math.log(max(area_ratio, 1e-3)))
 
+            em = compute_boundary_edge_metrics(ann.bbox, pred.bbox)
+            occ_ok_s2 = (not ann.occluded and not ann.truncated) or (
+                em["sym4"] >= 0.10 and em["edge_px_2nd"] >= 2.0 * px_scale
+            )
             # Trigger 1: Stage-2 severe localization failure (IoU < 0.30, same class)
             is_severe_stage2 = (
-                iou < 0.30
+                occ_ok_s2
+                and iou < 0.30
                 and max_pair_area >= 300.0 * res_scale
                 and mean_edge_px >= 6.0 * px_scale
                 and pred.confidence >= 0.56
                 and (pred.votes >= 2.0 or pred.confidence >= 0.70)
             )
             # Trigger 2: Unoccluded medium/large box with substantial pixel & relative boundary error
+            # (Occluded boxes are excluded because detectors naturally see only the visible fragment.)
             is_substantial_stage1 = (
                 not ann.occluded
                 and not ann.truncated
-                and max_pair_area >= 1000.0 * res_scale
-                and mean_edge_px >= 7.0 * px_scale
-                and max_edge_px >= 11.5 * px_scale
+                and max_pair_area >= 1100.0 * res_scale
+                and mean_edge_px >= 7.5 * px_scale
+                and max_edge_px >= 12.0 * px_scale
                 and pred.votes >= 2.0
                 and (
-                    (c_gap >= 0.37 and pred.confidence >= 0.65)
-                    or (pred.confidence >= 0.68 and iou < good_iou - 0.12 and log_scale_err >= 0.33)
+                    (c_gap >= 0.38 and pred.confidence >= 0.65)
+                    or (pred.confidence >= 0.70 and iou < good_iou - 0.14 and log_scale_err >= 0.36)
                 )
             )
             if is_severe_stage2 or is_substantial_stage1:
@@ -443,7 +570,7 @@ def evaluate_cccl_frame(
             sky_boost = 1.4 if ann.bbox[3] < 0.40 * fh else 1.0
             g_score = (1.0 - max_ov * 10.0) * sky_boost
             ghost_scores.append(g_score)
-            if max_ov < 0.05:
+            if enable_ghost_alerts and max_ov < 0.05:
                 reasons.append(
                     SuspectRegion(
                         issue_type="GHOST_BOX",
