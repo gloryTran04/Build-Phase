@@ -1,205 +1,256 @@
 method,reviewed_pct,captured_error_pct
 Baseline 1: Random 20%,0.0,0.0
-Baseline 1: Random 20%,2.0,2.88
-Baseline 1: Random 20%,4.0,3.85
-Baseline 1: Random 20%,6.0,3.85
-Baseline 1: Random 20%,8.0,6.73
-Baseline 1: Random 20%,10.0,8.65
-Baseline 1: Random 20%,12.0,9.62
-Baseline 1: Random 20%,14.0,11.54
-Baseline 1: Random 20%,16.0,14.42
-Baseline 1: Random 20%,18.0,18.27
-Baseline 1: Random 20%,20.0,20.19
-Baseline 1: Random 20%,22.0,23.08
-Baseline 1: Random 20%,24.0,25.96
-Baseline 1: Random 20%,26.0,27.88
-Baseline 1: Random 20%,28.0,30.77
-Baseline 1: Random 20%,30.0,30.77
-Baseline 1: Random 20%,32.0,32.69
-Baseline 1: Random 20%,34.0,33.65
-Baseline 1: Random 20%,36.0,37.5
-Baseline 1: Random 20%,38.0,40.38
-Baseline 1: Random 20%,40.0,45.19
-Baseline 1: Random 20%,42.0,47.12
-Baseline 1: Random 20%,44.0,48.08
-Baseline 1: Random 20%,46.0,49.04
-Baseline 1: Random 20%,48.0,50.96
-Baseline 1: Random 20%,50.0,51.92
-Baseline 1: Random 20%,52.0,52.88
-Baseline 1: Random 20%,54.0,52.88
-Baseline 1: Random 20%,56.0,54.81
-Baseline 1: Random 20%,58.0,55.77
-Baseline 1: Random 20%,60.0,57.69
-Baseline 1: Random 20%,62.0,61.54
-Baseline 1: Random 20%,64.0,65.38
-Baseline 1: Random 20%,66.0,67.31
-Baseline 1: Random 20%,68.0,68.27
-Baseline 1: Random 20%,70.0,70.19
-Baseline 1: Random 20%,72.0,70.19
-Baseline 1: Random 20%,74.0,72.12
-Baseline 1: Random 20%,76.0,75.0
-Baseline 1: Random 20%,78.0,78.85
-Baseline 1: Random 20%,80.0,80.77
-Baseline 1: Random 20%,82.0,81.73
-Baseline 1: Random 20%,84.0,84.62
-Baseline 1: Random 20%,86.0,84.62
-Baseline 1: Random 20%,88.0,86.54
-Baseline 1: Random 20%,90.0,87.5
-Baseline 1: Random 20%,92.0,88.46
-Baseline 1: Random 20%,94.0,91.35
-Baseline 1: Random 20%,96.0,94.23
-Baseline 1: Random 20%,98.0,97.12
+Baseline 1: Random 20%,2.0,1.8
+Baseline 1: Random 20%,4.0,4.9
+Baseline 1: Random 20%,6.0,5.93
+Baseline 1: Random 20%,8.0,7.22
+Baseline 1: Random 20%,10.0,8.76
+Baseline 1: Random 20%,12.0,12.11
+Baseline 1: Random 20%,14.0,13.14
+Baseline 1: Random 20%,16.0,14.95
+Baseline 1: Random 20%,18.0,17.78
+Baseline 1: Random 20%,20.0,18.81
+Baseline 1: Random 20%,22.0,20.88
+Baseline 1: Random 20%,24.0,22.94
+Baseline 1: Random 20%,26.0,24.74
+Baseline 1: Random 20%,28.0,26.8
+Baseline 1: Random 20%,30.0,27.84
+Baseline 1: Random 20%,32.0,29.12
+Baseline 1: Random 20%,34.0,30.93
+Baseline 1: Random 20%,36.0,33.25
+Baseline 1: Random 20%,38.0,35.31
+Baseline 1: Random 20%,40.0,37.11
+Baseline 1: Random 20%,42.0,38.92
+Baseline 1: Random 20%,44.0,40.21
+Baseline 1: Random 20%,46.0,42.27
+Baseline 1: Random 20%,48.0,45.1
+Baseline 1: Random 20%,50.0,48.2
+Baseline 1: Random 20%,52.0,50.77
+Baseline 1: Random 20%,54.0,52.84
+Baseline 1: Random 20%,56.0,55.93
+Baseline 1: Random 20%,58.0,58.25
+Baseline 1: Random 20%,60.0,60.31
+Baseline 1: Random 20%,62.0,62.63
+Baseline 1: Random 20%,64.0,65.72
+Baseline 1: Random 20%,66.0,68.81
+Baseline 1: Random 20%,68.0,69.85
+Baseline 1: Random 20%,70.0,71.13
+Baseline 1: Random 20%,72.0,73.97
+Baseline 1: Random 20%,74.0,74.74
+Baseline 1: Random 20%,76.0,77.32
+Baseline 1: Random 20%,78.0,79.38
+Baseline 1: Random 20%,80.0,80.93
+Baseline 1: Random 20%,82.0,83.51
+Baseline 1: Random 20%,84.0,85.82
+Baseline 1: Random 20%,86.0,87.11
+Baseline 1: Random 20%,88.0,88.4
+Baseline 1: Random 20%,90.0,89.69
+Baseline 1: Random 20%,92.0,92.01
+Baseline 1: Random 20%,94.0,93.56
+Baseline 1: Random 20%,96.0,94.85
+Baseline 1: Random 20%,98.0,96.91
 Baseline 1: Random 20%,100.0,100.0
 Baseline 2: Box-Count,0.0,0.0
-Baseline 2: Box-Count,2.0,0.0
-Baseline 2: Box-Count,4.0,2.88
-Baseline 2: Box-Count,6.0,5.77
-Baseline 2: Box-Count,8.0,9.62
-Baseline 2: Box-Count,10.0,13.46
-Baseline 2: Box-Count,12.0,15.38
-Baseline 2: Box-Count,14.0,17.31
-Baseline 2: Box-Count,16.0,20.19
-Baseline 2: Box-Count,18.0,21.15
-Baseline 2: Box-Count,20.0,21.15
-Baseline 2: Box-Count,22.0,22.12
-Baseline 2: Box-Count,24.0,25.0
-Baseline 2: Box-Count,26.0,25.96
-Baseline 2: Box-Count,28.0,28.85
-Baseline 2: Box-Count,30.0,29.81
-Baseline 2: Box-Count,32.0,31.73
-Baseline 2: Box-Count,34.0,32.69
-Baseline 2: Box-Count,36.0,35.58
-Baseline 2: Box-Count,38.0,35.58
-Baseline 2: Box-Count,40.0,42.31
-Baseline 2: Box-Count,42.0,45.19
-Baseline 2: Box-Count,44.0,45.19
-Baseline 2: Box-Count,46.0,46.15
-Baseline 2: Box-Count,48.0,48.08
-Baseline 2: Box-Count,50.0,49.04
-Baseline 2: Box-Count,52.0,51.92
-Baseline 2: Box-Count,54.0,53.85
-Baseline 2: Box-Count,56.0,55.77
-Baseline 2: Box-Count,58.0,55.77
-Baseline 2: Box-Count,60.0,55.77
-Baseline 2: Box-Count,62.0,59.62
-Baseline 2: Box-Count,64.0,59.62
-Baseline 2: Box-Count,66.0,60.58
-Baseline 2: Box-Count,68.0,64.42
-Baseline 2: Box-Count,70.0,67.31
-Baseline 2: Box-Count,72.0,71.15
-Baseline 2: Box-Count,74.0,71.15
-Baseline 2: Box-Count,76.0,74.04
-Baseline 2: Box-Count,78.0,77.88
-Baseline 2: Box-Count,80.0,79.81
-Baseline 2: Box-Count,82.0,80.77
-Baseline 2: Box-Count,84.0,82.69
-Baseline 2: Box-Count,86.0,83.65
-Baseline 2: Box-Count,88.0,84.62
-Baseline 2: Box-Count,90.0,85.58
-Baseline 2: Box-Count,92.0,85.58
-Baseline 2: Box-Count,94.0,86.54
-Baseline 2: Box-Count,96.0,91.35
-Baseline 2: Box-Count,98.0,95.19
+Baseline 2: Box-Count,2.0,3.09
+Baseline 2: Box-Count,4.0,5.41
+Baseline 2: Box-Count,6.0,6.96
+Baseline 2: Box-Count,8.0,9.54
+Baseline 2: Box-Count,10.0,12.11
+Baseline 2: Box-Count,12.0,13.92
+Baseline 2: Box-Count,14.0,14.95
+Baseline 2: Box-Count,16.0,16.49
+Baseline 2: Box-Count,18.0,19.33
+Baseline 2: Box-Count,20.0,21.65
+Baseline 2: Box-Count,22.0,22.42
+Baseline 2: Box-Count,24.0,23.45
+Baseline 2: Box-Count,26.0,25.52
+Baseline 2: Box-Count,28.0,27.32
+Baseline 2: Box-Count,30.0,29.12
+Baseline 2: Box-Count,32.0,31.19
+Baseline 2: Box-Count,34.0,33.51
+Baseline 2: Box-Count,36.0,34.79
+Baseline 2: Box-Count,38.0,36.86
+Baseline 2: Box-Count,40.0,38.66
+Baseline 2: Box-Count,42.0,40.98
+Baseline 2: Box-Count,44.0,42.53
+Baseline 2: Box-Count,46.0,44.33
+Baseline 2: Box-Count,48.0,45.88
+Baseline 2: Box-Count,50.0,48.45
+Baseline 2: Box-Count,52.0,50.52
+Baseline 2: Box-Count,54.0,53.09
+Baseline 2: Box-Count,56.0,55.93
+Baseline 2: Box-Count,58.0,58.76
+Baseline 2: Box-Count,60.0,61.86
+Baseline 2: Box-Count,62.0,64.18
+Baseline 2: Box-Count,64.0,65.72
+Baseline 2: Box-Count,66.0,67.53
+Baseline 2: Box-Count,68.0,69.85
+Baseline 2: Box-Count,70.0,72.16
+Baseline 2: Box-Count,72.0,73.97
+Baseline 2: Box-Count,74.0,76.03
+Baseline 2: Box-Count,76.0,77.06
+Baseline 2: Box-Count,78.0,79.12
+Baseline 2: Box-Count,80.0,80.41
+Baseline 2: Box-Count,82.0,82.22
+Baseline 2: Box-Count,84.0,84.02
+Baseline 2: Box-Count,86.0,86.86
+Baseline 2: Box-Count,88.0,88.66
+Baseline 2: Box-Count,90.0,90.46
+Baseline 2: Box-Count,92.0,93.04
+Baseline 2: Box-Count,94.0,94.85
+Baseline 2: Box-Count,96.0,95.62
+Baseline 2: Box-Count,98.0,96.91
 Baseline 2: Box-Count,100.0,100.0
 Baseline 3: Single YOLO (Naive),0.0,0.0
-Baseline 3: Single YOLO (Naive),2.0,5.77
-Baseline 3: Single YOLO (Naive),4.0,9.62
-Baseline 3: Single YOLO (Naive),6.0,13.46
-Baseline 3: Single YOLO (Naive),8.0,14.42
-Baseline 3: Single YOLO (Naive),10.0,17.31
-Baseline 3: Single YOLO (Naive),12.0,20.19
-Baseline 3: Single YOLO (Naive),14.0,21.15
-Baseline 3: Single YOLO (Naive),16.0,23.08
-Baseline 3: Single YOLO (Naive),18.0,23.08
-Baseline 3: Single YOLO (Naive),20.0,27.88
-Baseline 3: Single YOLO (Naive),22.0,33.65
-Baseline 3: Single YOLO (Naive),24.0,36.54
-Baseline 3: Single YOLO (Naive),26.0,39.42
-Baseline 3: Single YOLO (Naive),28.0,42.31
-Baseline 3: Single YOLO (Naive),30.0,42.31
-Baseline 3: Single YOLO (Naive),32.0,42.31
-Baseline 3: Single YOLO (Naive),34.0,43.27
-Baseline 3: Single YOLO (Naive),36.0,45.19
-Baseline 3: Single YOLO (Naive),38.0,47.12
-Baseline 3: Single YOLO (Naive),40.0,52.88
-Baseline 3: Single YOLO (Naive),42.0,60.58
-Baseline 3: Single YOLO (Naive),44.0,62.5
-Baseline 3: Single YOLO (Naive),46.0,65.38
-Baseline 3: Single YOLO (Naive),48.0,65.38
-Baseline 3: Single YOLO (Naive),50.0,65.38
-Baseline 3: Single YOLO (Naive),52.0,65.38
-Baseline 3: Single YOLO (Naive),54.0,65.38
-Baseline 3: Single YOLO (Naive),56.0,66.35
-Baseline 3: Single YOLO (Naive),58.0,74.04
-Baseline 3: Single YOLO (Naive),60.0,75.96
-Baseline 3: Single YOLO (Naive),62.0,81.73
-Baseline 3: Single YOLO (Naive),64.0,82.69
-Baseline 3: Single YOLO (Naive),66.0,84.62
-Baseline 3: Single YOLO (Naive),68.0,86.54
-Baseline 3: Single YOLO (Naive),70.0,87.5
-Baseline 3: Single YOLO (Naive),72.0,87.5
-Baseline 3: Single YOLO (Naive),74.0,87.5
-Baseline 3: Single YOLO (Naive),76.0,87.5
-Baseline 3: Single YOLO (Naive),78.0,87.5
-Baseline 3: Single YOLO (Naive),80.0,88.46
-Baseline 3: Single YOLO (Naive),82.0,89.42
-Baseline 3: Single YOLO (Naive),84.0,91.35
-Baseline 3: Single YOLO (Naive),86.0,96.15
-Baseline 3: Single YOLO (Naive),88.0,96.15
-Baseline 3: Single YOLO (Naive),90.0,96.15
-Baseline 3: Single YOLO (Naive),92.0,97.12
-Baseline 3: Single YOLO (Naive),94.0,98.08
-Baseline 3: Single YOLO (Naive),96.0,98.08
-Baseline 3: Single YOLO (Naive),98.0,98.08
+Baseline 3: Single YOLO (Naive),2.0,2.84
+Baseline 3: Single YOLO (Naive),4.0,5.41
+Baseline 3: Single YOLO (Naive),6.0,8.51
+Baseline 3: Single YOLO (Naive),8.0,10.82
+Baseline 3: Single YOLO (Naive),10.0,12.37
+Baseline 3: Single YOLO (Naive),12.0,15.21
+Baseline 3: Single YOLO (Naive),14.0,17.27
+Baseline 3: Single YOLO (Naive),16.0,18.3
+Baseline 3: Single YOLO (Naive),18.0,21.39
+Baseline 3: Single YOLO (Naive),20.0,23.71
+Baseline 3: Single YOLO (Naive),22.0,26.29
+Baseline 3: Single YOLO (Naive),24.0,29.64
+Baseline 3: Single YOLO (Naive),26.0,32.99
+Baseline 3: Single YOLO (Naive),28.0,36.08
+Baseline 3: Single YOLO (Naive),30.0,38.14
+Baseline 3: Single YOLO (Naive),32.0,39.43
+Baseline 3: Single YOLO (Naive),34.0,42.27
+Baseline 3: Single YOLO (Naive),36.0,43.81
+Baseline 3: Single YOLO (Naive),38.0,46.65
+Baseline 3: Single YOLO (Naive),40.0,49.23
+Baseline 3: Single YOLO (Naive),42.0,51.8
+Baseline 3: Single YOLO (Naive),44.0,53.35
+Baseline 3: Single YOLO (Naive),46.0,56.7
+Baseline 3: Single YOLO (Naive),48.0,59.54
+Baseline 3: Single YOLO (Naive),50.0,61.08
+Baseline 3: Single YOLO (Naive),52.0,62.63
+Baseline 3: Single YOLO (Naive),54.0,64.95
+Baseline 3: Single YOLO (Naive),56.0,66.75
+Baseline 3: Single YOLO (Naive),58.0,69.33
+Baseline 3: Single YOLO (Naive),60.0,71.39
+Baseline 3: Single YOLO (Naive),62.0,73.97
+Baseline 3: Single YOLO (Naive),64.0,75.77
+Baseline 3: Single YOLO (Naive),66.0,77.32
+Baseline 3: Single YOLO (Naive),68.0,79.38
+Baseline 3: Single YOLO (Naive),70.0,81.19
+Baseline 3: Single YOLO (Naive),72.0,82.73
+Baseline 3: Single YOLO (Naive),74.0,85.57
+Baseline 3: Single YOLO (Naive),76.0,86.86
+Baseline 3: Single YOLO (Naive),78.0,87.89
+Baseline 3: Single YOLO (Naive),80.0,88.92
+Baseline 3: Single YOLO (Naive),82.0,89.69
+Baseline 3: Single YOLO (Naive),84.0,91.49
+Baseline 3: Single YOLO (Naive),86.0,92.78
+Baseline 3: Single YOLO (Naive),88.0,93.56
+Baseline 3: Single YOLO (Naive),90.0,95.1
+Baseline 3: Single YOLO (Naive),92.0,96.65
+Baseline 3: Single YOLO (Naive),94.0,97.42
+Baseline 3: Single YOLO (Naive),96.0,98.2
+Baseline 3: Single YOLO (Naive),98.0,99.74
 Baseline 3: Single YOLO (Naive),100.0,100.0
-Pilot: SpotlightQC (Proposed),0.0,0.0
-Pilot: SpotlightQC (Proposed),2.0,9.62
-Pilot: SpotlightQC (Proposed),4.0,19.23
-Pilot: SpotlightQC (Proposed),6.0,28.85
-Pilot: SpotlightQC (Proposed),8.0,38.46
-Pilot: SpotlightQC (Proposed),10.0,48.08
-Pilot: SpotlightQC (Proposed),12.0,57.69
-Pilot: SpotlightQC (Proposed),14.0,67.31
-Pilot: SpotlightQC (Proposed),16.0,75.96
-Pilot: SpotlightQC (Proposed),18.0,85.58
-Pilot: SpotlightQC (Proposed),20.0,93.27
-Pilot: SpotlightQC (Proposed),22.0,96.15
-Pilot: SpotlightQC (Proposed),24.0,97.12
-Pilot: SpotlightQC (Proposed),26.0,97.12
-Pilot: SpotlightQC (Proposed),28.0,97.12
-Pilot: SpotlightQC (Proposed),30.0,97.12
-Pilot: SpotlightQC (Proposed),32.0,97.12
-Pilot: SpotlightQC (Proposed),34.0,97.12
-Pilot: SpotlightQC (Proposed),36.0,97.12
-Pilot: SpotlightQC (Proposed),38.0,97.12
-Pilot: SpotlightQC (Proposed),40.0,97.12
-Pilot: SpotlightQC (Proposed),42.0,98.08
-Pilot: SpotlightQC (Proposed),44.0,98.08
-Pilot: SpotlightQC (Proposed),46.0,98.08
-Pilot: SpotlightQC (Proposed),48.0,98.08
-Pilot: SpotlightQC (Proposed),50.0,98.08
-Pilot: SpotlightQC (Proposed),52.0,98.08
-Pilot: SpotlightQC (Proposed),54.0,98.08
-Pilot: SpotlightQC (Proposed),56.0,98.08
-Pilot: SpotlightQC (Proposed),58.0,98.08
-Pilot: SpotlightQC (Proposed),60.0,98.08
-Pilot: SpotlightQC (Proposed),62.0,99.04
-Pilot: SpotlightQC (Proposed),64.0,100.0
-Pilot: SpotlightQC (Proposed),66.0,100.0
-Pilot: SpotlightQC (Proposed),68.0,100.0
-Pilot: SpotlightQC (Proposed),70.0,100.0
-Pilot: SpotlightQC (Proposed),72.0,100.0
-Pilot: SpotlightQC (Proposed),74.0,100.0
-Pilot: SpotlightQC (Proposed),76.0,100.0
-Pilot: SpotlightQC (Proposed),78.0,100.0
-Pilot: SpotlightQC (Proposed),80.0,100.0
-Pilot: SpotlightQC (Proposed),82.0,100.0
-Pilot: SpotlightQC (Proposed),84.0,100.0
-Pilot: SpotlightQC (Proposed),86.0,100.0
-Pilot: SpotlightQC (Proposed),88.0,100.0
-Pilot: SpotlightQC (Proposed),90.0,100.0
-Pilot: SpotlightQC (Proposed),92.0,100.0
-Pilot: SpotlightQC (Proposed),94.0,100.0
-Pilot: SpotlightQC (Proposed),96.0,100.0
-Pilot: SpotlightQC (Proposed),98.0,100.0
-Pilot: SpotlightQC (Proposed),100.0,100.0
+Pilot: SpotlightQC (Static DA),0.0,0.0
+Pilot: SpotlightQC (Static DA),2.0,10.31
+Pilot: SpotlightQC (Static DA),4.0,20.62
+Pilot: SpotlightQC (Static DA),6.0,30.93
+Pilot: SpotlightQC (Static DA),8.0,40.72
+Pilot: SpotlightQC (Static DA),10.0,48.2
+Pilot: SpotlightQC (Static DA),12.0,53.09
+Pilot: SpotlightQC (Static DA),14.0,58.76
+Pilot: SpotlightQC (Static DA),16.0,63.66
+Pilot: SpotlightQC (Static DA),18.0,67.01
+Pilot: SpotlightQC (Static DA),20.0,70.62
+Pilot: SpotlightQC (Static DA),22.0,73.45
+Pilot: SpotlightQC (Static DA),24.0,76.55
+Pilot: SpotlightQC (Static DA),26.0,78.87
+Pilot: SpotlightQC (Static DA),28.0,81.19
+Pilot: SpotlightQC (Static DA),30.0,82.22
+Pilot: SpotlightQC (Static DA),32.0,83.51
+Pilot: SpotlightQC (Static DA),34.0,85.05
+Pilot: SpotlightQC (Static DA),36.0,85.82
+Pilot: SpotlightQC (Static DA),38.0,87.63
+Pilot: SpotlightQC (Static DA),40.0,88.66
+Pilot: SpotlightQC (Static DA),42.0,89.18
+Pilot: SpotlightQC (Static DA),44.0,89.69
+Pilot: SpotlightQC (Static DA),46.0,90.72
+Pilot: SpotlightQC (Static DA),48.0,90.98
+Pilot: SpotlightQC (Static DA),50.0,91.24
+Pilot: SpotlightQC (Static DA),52.0,91.75
+Pilot: SpotlightQC (Static DA),54.0,92.53
+Pilot: SpotlightQC (Static DA),56.0,93.04
+Pilot: SpotlightQC (Static DA),58.0,93.81
+Pilot: SpotlightQC (Static DA),60.0,94.07
+Pilot: SpotlightQC (Static DA),62.0,94.33
+Pilot: SpotlightQC (Static DA),64.0,95.36
+Pilot: SpotlightQC (Static DA),66.0,96.39
+Pilot: SpotlightQC (Static DA),68.0,96.39
+Pilot: SpotlightQC (Static DA),70.0,96.65
+Pilot: SpotlightQC (Static DA),72.0,97.16
+Pilot: SpotlightQC (Static DA),74.0,97.68
+Pilot: SpotlightQC (Static DA),76.0,97.94
+Pilot: SpotlightQC (Static DA),78.0,98.2
+Pilot: SpotlightQC (Static DA),80.0,98.2
+Pilot: SpotlightQC (Static DA),82.0,98.45
+Pilot: SpotlightQC (Static DA),84.0,98.71
+Pilot: SpotlightQC (Static DA),86.0,99.23
+Pilot: SpotlightQC (Static DA),88.0,99.23
+Pilot: SpotlightQC (Static DA),90.0,99.48
+Pilot: SpotlightQC (Static DA),92.0,100.0
+Pilot: SpotlightQC (Static DA),94.0,100.0
+Pilot: SpotlightQC (Static DA),96.0,100.0
+Pilot: SpotlightQC (Static DA),98.0,100.0
+Pilot: SpotlightQC (Static DA),100.0,100.0
+Pilot+: SpotlightQC (DA + Active Learning),0.0,0.0
+Pilot+: SpotlightQC (DA + Active Learning),2.0,10.31
+Pilot+: SpotlightQC (DA + Active Learning),4.0,20.62
+Pilot+: SpotlightQC (DA + Active Learning),6.0,30.93
+Pilot+: SpotlightQC (DA + Active Learning),8.0,40.72
+Pilot+: SpotlightQC (DA + Active Learning),10.0,48.2
+Pilot+: SpotlightQC (DA + Active Learning),12.0,53.87
+Pilot+: SpotlightQC (DA + Active Learning),14.0,59.28
+Pilot+: SpotlightQC (DA + Active Learning),16.0,63.14
+Pilot+: SpotlightQC (DA + Active Learning),18.0,67.27
+Pilot+: SpotlightQC (DA + Active Learning),20.0,71.13
+Pilot+: SpotlightQC (DA + Active Learning),22.0,74.23
+Pilot+: SpotlightQC (DA + Active Learning),24.0,76.55
+Pilot+: SpotlightQC (DA + Active Learning),26.0,78.61
+Pilot+: SpotlightQC (DA + Active Learning),28.0,81.44
+Pilot+: SpotlightQC (DA + Active Learning),30.0,82.47
+Pilot+: SpotlightQC (DA + Active Learning),32.0,84.02
+Pilot+: SpotlightQC (DA + Active Learning),34.0,85.05
+Pilot+: SpotlightQC (DA + Active Learning),36.0,86.08
+Pilot+: SpotlightQC (DA + Active Learning),38.0,86.6
+Pilot+: SpotlightQC (DA + Active Learning),40.0,88.4
+Pilot+: SpotlightQC (DA + Active Learning),42.0,89.43
+Pilot+: SpotlightQC (DA + Active Learning),44.0,89.95
+Pilot+: SpotlightQC (DA + Active Learning),46.0,90.72
+Pilot+: SpotlightQC (DA + Active Learning),48.0,91.24
+Pilot+: SpotlightQC (DA + Active Learning),50.0,91.49
+Pilot+: SpotlightQC (DA + Active Learning),52.0,91.75
+Pilot+: SpotlightQC (DA + Active Learning),54.0,92.53
+Pilot+: SpotlightQC (DA + Active Learning),56.0,93.04
+Pilot+: SpotlightQC (DA + Active Learning),58.0,93.56
+Pilot+: SpotlightQC (DA + Active Learning),60.0,93.81
+Pilot+: SpotlightQC (DA + Active Learning),62.0,93.81
+Pilot+: SpotlightQC (DA + Active Learning),64.0,95.62
+Pilot+: SpotlightQC (DA + Active Learning),66.0,96.13
+Pilot+: SpotlightQC (DA + Active Learning),68.0,96.39
+Pilot+: SpotlightQC (DA + Active Learning),70.0,96.65
+Pilot+: SpotlightQC (DA + Active Learning),72.0,97.42
+Pilot+: SpotlightQC (DA + Active Learning),74.0,97.68
+Pilot+: SpotlightQC (DA + Active Learning),76.0,97.94
+Pilot+: SpotlightQC (DA + Active Learning),78.0,97.94
+Pilot+: SpotlightQC (DA + Active Learning),80.0,98.2
+Pilot+: SpotlightQC (DA + Active Learning),82.0,98.45
+Pilot+: SpotlightQC (DA + Active Learning),84.0,98.97
+Pilot+: SpotlightQC (DA + Active Learning),86.0,99.23
+Pilot+: SpotlightQC (DA + Active Learning),88.0,99.48
+Pilot+: SpotlightQC (DA + Active Learning),90.0,99.74
+Pilot+: SpotlightQC (DA + Active Learning),92.0,100.0
+Pilot+: SpotlightQC (DA + Active Learning),94.0,100.0
+Pilot+: SpotlightQC (DA + Active Learning),96.0,100.0
+Pilot+: SpotlightQC (DA + Active Learning),98.0,100.0
+Pilot+: SpotlightQC (DA + Active Learning),100.0,100.0

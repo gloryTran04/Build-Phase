@@ -1,4 +1,6 @@
 # %% [markdown]
+# > ⚠️ BẢN CŨ — đã được thay bằng notebook `M13_Colab_Data_Train_AutoResume.ipynb`
+# > (tự lưu lên Google Drive và chạy tiếp khi bị ngắt). Giữ lại để tham khảo.
 # # Kaggle Cloud Script 02: YOLOv11 / RT-DETR + SAHI Sliced Inference Exporter
 # Runs on free Kaggle T4 GPU -> Exports compact `model_predictions.parquet` (~15 MB) + Intel OpenVINO weights for MacBook i5!
 # Install once on Kaggle cell: `!pip install -q ultralytics sahi pyarrow`

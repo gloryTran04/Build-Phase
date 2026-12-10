@@ -1,4 +1,6 @@
 # %% [markdown]
+# > ⚠️ BẢN CŨ — đã được thay bằng notebook `M13_Colab_Data_Train_AutoResume.ipynb`
+# > (tự lưu lên Google Drive, chạy tiếp khi bị ngắt, tự đổi tên class person/bike/motor). Giữ lại để tham khảo.
 # # Kaggle Cloud Script 01: Stratified BDD100K Subset Builder (2,000 Diverse Frames)
 # Mount dataset `solesensei/solesensei_bdd100k` on Kaggle -> Run -> Download `bdd100k_m13_subset_2k.zip` (~380 MB).
 

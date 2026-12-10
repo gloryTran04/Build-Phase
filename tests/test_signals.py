@@ -121,3 +121,136 @@ def test_rushed_annotation_telemetry_detection() -> None:
     feats, reasons = evaluate_scene_and_telemetry(rushed_frame, cfg, batch_median_sec_per_box=3.8)
     assert feats["tel_is_rushed"] == 1.0
     assert any(r.issue_type == "RUSHED_ANNOTATION" for r in reasons)
+
+
+def test_prelabel_human_diff_catches_deletion_and_rubber_stamp() -> None:
+    from src.signals.prelabel_diff import evaluate_prelabel_human_diff
+
+    pre_boxes = [
+        ModelPrediction(pred_id=i + 1, category="car", bbox=[60.0 * i + 10, 380, 60.0 * i + 55, 430], confidence=0.90)
+        for i in range(8)
+    ]
+    edited = FrameRecord(
+        image_id="diff1.jpg",
+        cvat_frame=1,
+        scene_attrs=SceneAttributes(annotation_time_sec=20.0),
+        annotations=[
+            BBoxAnnotation(ann_id=i + 1, category="car", bbox=[60.0 * i + 10, 380, 60.0 * i + 55, 430])
+            for i in range(1, 8)
+        ],
+    )
+    feats1, reasons1 = evaluate_prelabel_human_diff(pre_boxes, edited)
+    assert feats1["diff_deleted_high_conf"] == 1.0
+    assert any(r.issue_type == "ACCIDENTAL_DELETION" for r in reasons1)
+
+    untouched = FrameRecord(
+        image_id="diff2.jpg",
+        cvat_frame=2,
+        scene_attrs=SceneAttributes(annotation_time_sec=3.0),
+        annotations=[
+            BBoxAnnotation(ann_id=i + 1, category="car", bbox=[60.0 * i + 10, 380, 60.0 * i + 55, 430])
+            for i in range(8)
+        ],
+    )
+    feats2, reasons2 = evaluate_prelabel_human_diff(pre_boxes, untouched)
+    assert feats2["diff_rubber_stamp"] == 1.0
+    assert any(r.issue_type == "RUBBER_STAMP_SUBMISSION" for r in reasons2)
+
+
+def test_mask_union_multi_box_occlusion_and_auto_elevated_exclusion() -> None:
+    from src.signals.geometry_rules import build_batch_geometry_stats
+
+    cfg = load_config()
+    # Build 30 dashcam-like frames so BatchGeometryStats learns elevated class "hanging_lamp" & ground "sedan"
+    batch_frames: list[FrameRecord] = []
+    for k in range(30):
+        scale = 0.5 + 0.5 * (k / 29.0)
+        y2 = 340.0 + 300.0 * scale
+        h = 35.0 + 115.0 * scale
+        w = 1.6 * h
+        batch_frames.append(
+            FrameRecord(
+                image_id=f"cam_{k:02d}.jpg",
+                cvat_frame=k,
+                width=1280,
+                height=720,
+                annotations=[
+                    BBoxAnnotation(ann_id=1, category="sedan", bbox=[300, y2 - h, 300 + w, y2], occluded=(k == 0)),
+                    # Non-BDD100K overhead class sitting high in frame
+                    BBoxAnnotation(ann_id=2, category="hanging_lamp", bbox=[500, 120, 540, 190], occluded=False),
+                ],
+            )
+        )
+
+    stats = build_batch_geometry_stats(batch_frames, cfg)
+    assert stats.has_occluded_attr is True
+    assert stats.is_fixed_ground_camera is True
+    assert "hanging_lamp" in stats.elevated_classes
+    assert "sedan" not in stats.elevated_classes
+
+    # Target box covered ~20% on left + ~22% on right by two foreground boxes (neither alone hits 32%)
+    multi_occ_frame = FrameRecord(
+        image_id="multi_occ.jpg",
+        cvat_frame=31,
+        width=1280,
+        height=720,
+        annotations=[
+            BBoxAnnotation(ann_id=10, category="sedan", bbox=[400, 380, 500, 460], occluded=False),
+            BBoxAnnotation(ann_id=11, category="sedan", bbox=[380, 380, 420, 480], occluded=False),  # covers 20%
+            BBoxAnnotation(ann_id=12, category="sedan", bbox=[478, 380, 520, 480], occluded=False),  # covers 22%
+            # Elevated object overlapped by closer sedan must NOT raise OCCLUSION_CONFLICT
+            BBoxAnnotation(ann_id=13, category="hanging_lamp", bbox=[600, 220, 660, 290], occluded=False),
+            BBoxAnnotation(ann_id=14, category="sedan", bbox=[580, 230, 700, 500], occluded=False),
+        ],
+    )
+    feats, reasons = evaluate_geometry_and_attribute_rules(multi_occ_frame, cfg, batch_stats=stats)
+    occ_ids = {r.annotation_id for r in reasons if r.issue_type == "OCCLUSION_CONFLICT"}
+    assert 10 in occ_ids
+    assert 13 not in occ_ids
+    assert feats["geom_max_unflagged_occ_ratio"] >= 0.38
+
+
+def test_ioa_same_class_vs_cross_class_and_free_angle_auto_disable() -> None:
+    from src.signals.geometry_rules import build_batch_geometry_stats
+
+    cfg = load_config()
+    # Dataset without occluded/truncated attributes & mixed portrait/landscape aspect ratios (non-BDD100K)
+    frames = [
+        FrameRecord(
+            image_id="coco_a.jpg",
+            cvat_frame=0,
+            width=640,
+            height=480,
+            annotations=[
+                # Nested same-class sloppy duplicate (IoA=1.0, IoU=0.66 < 0.72) -> MUST flag DUPLICATE_BOX
+                BBoxAnnotation(ann_id=1, category="product", bbox=[100, 100, 300, 300]),
+                BBoxAnnotation(ann_id=2, category="product", bbox=[105, 110, 265, 275]),
+                # Cross-class nested child part inside parent (e.g. cap inside person) -> MUST NOT flag DUPLICATE_BOX
+                BBoxAnnotation(ann_id=3, category="person", bbox=[350, 80, 480, 380]),
+                BBoxAnnotation(ann_id=4, category="helmet", bbox=[370, 85, 460, 155]),
+                # Touching border & high in frame on free-angle photo without truncated/occluded flags -> 0 false alarms
+                BBoxAnnotation(ann_id=5, category="person", bbox=[1, 20, 90, 160]),
+            ],
+        ),
+        FrameRecord(
+            image_id="coco_b.jpg",
+            cvat_frame=1,
+            width=480,
+            height=640,
+            annotations=[
+                BBoxAnnotation(ann_id=6, category="product", bbox=[80, 90, 240, 260]),
+            ],
+        ),
+    ]
+
+    stats = build_batch_geometry_stats(frames, cfg)
+    assert stats.has_occluded_attr is False
+    assert stats.has_truncated_attr is False
+    assert stats.is_fixed_ground_camera is False
+
+    _, reasons = evaluate_geometry_and_attribute_rules(frames[0], cfg, batch_stats=stats)
+    issue_types = [r.issue_type for r in reasons]
+    assert issue_types.count("DUPLICATE_BOX") == 1
+    assert "TRUNCATION_CONFLICT" not in issue_types
+    assert "OCCLUSION_CONFLICT" not in issue_types
+    assert "PERSPECTIVE_OUTLIER" not in issue_types

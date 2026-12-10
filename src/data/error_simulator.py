@@ -82,6 +82,12 @@ def inject_realistic_human_errors(
     noisy_frames: list[FrameRecord] = []
     ground_truths: list[ErrorGroundTruth] = []
 
+    # Detect active ontology (supports both 10-class full BDD100K and 6-class filtered BDD100K)
+    present_cats = {a.category for f in clean_frames for a in f.annotations}
+    active_swaps = dict(CONFUSION_SWAPS)
+    if "rider" not in present_cats and "traffic sign" in present_cats:
+        active_swaps["pedestrian"] = "traffic sign"
+
     # Compute scene complexity score so harder frames naturally induce slightly higher error propensity
     complexities = []
     for f in clean_frames:
@@ -96,13 +102,14 @@ def inject_realistic_human_errors(
     # Calibrate overall rate to match target error_frame_rate closely
     scale = error_frame_rate / max(float(np.mean(probs)), 1e-6)
     probs = np.clip(probs * scale, 0.04, 0.75)
+    corrupt_draws = np.random.default_rng(seed + 31).random(len(clean_frames))
 
-    for frame, err_prob in zip(clean_frames, probs):
+    for frame_idx, (frame, err_prob) in enumerate(zip(clean_frames, probs)):
         f_copy = copy.deepcopy(frame)
         anns = f_copy.annotations
         injected: list[dict[str, Any]] = []
 
-        should_corrupt = bool(rng.random() < err_prob) and len(anns) >= 2
+        should_corrupt = bool(corrupt_draws[frame_idx] < err_prob) and len(anns) >= 2
         if not should_corrupt:
             # Normal careful annotation timing
             expected_sec = 8.0 + 3.8 * len(anns) * (
@@ -128,7 +135,9 @@ def inject_realistic_human_errors(
 
         # ~35% of buggy frames exhibit rushed end-of-shift behavior
         is_rushed = bool(rng.random() < 0.35)
-        expected_sec = 8.0 + 3.8 * len(anns)
+        expected_sec = 8.0 + 3.8 * len(anns) * (
+            1.2 if f_copy.scene_attrs.timeofday == "night" else 1.0
+        )
         if is_rushed:
             f_copy.scene_attrs.annotation_time_sec = float(
                 max(2.2, expected_sec * rng.uniform(0.18, 0.34))
@@ -157,16 +166,20 @@ def inject_realistic_human_errors(
                 continue
 
             if defect_type == "MISSING_OBJECT" and len(f_copy.annotations) >= 2:
-                # Prefer dropping smaller, occluded, or dark-scene boxes
+                # Prefer dropping actionable visible road objects (avoid tiny <400px2 distant horizon specks)
+                vis_pool = [a for a in available if a.area >= 420.0]
+                if not vis_pool:
+                    vis_pool = [a for a in available if a.area >= 200.0]
+                cand_pool = vis_pool if vis_pool else available
                 weights = []
-                for a in available:
+                for a in cand_pool:
                     small_w = 2.6 if a.area < 42 * 42 else (1.5 if a.area < 75 * 75 else 0.7)
                     occ_w = 1.6 if a.occluded else 1.0
                     vru_w = 1.3 if a.category in VULNERABLE_ROAD_USERS else 1.0
                     weights.append(small_w * occ_w * vru_w)
                 w_arr = np.array(weights, dtype=np.float64)
                 w_arr /= w_arr.sum()
-                victim = available[int(rng.choice(len(available), p=w_arr))]
+                victim = cand_pool[int(rng.choice(len(cand_pool), p=w_arr))]
                 used_ann_ids.add(victim.ann_id)
                 f_copy.annotations = [a for a in f_copy.annotations if a.ann_id != victim.ann_id]
                 injected.append(
@@ -180,11 +193,16 @@ def inject_realistic_human_errors(
                 )
 
             elif defect_type == "CLASS_CONFUSION":
-                confusable = [a for a in available if a.category in CONFUSION_SWAPS]
+                confusable = [
+                    a for a in available
+                    if a.category in active_swaps and (a.area >= 420.0 or len(available) == 1)
+                ]
+                if not confusable:
+                    confusable = [a for a in available if a.category in active_swaps]
                 if confusable:
                     victim = confusable[int(rng.integers(0, len(confusable)))]
                     old_cat = victim.category
-                    new_cat = CONFUSION_SWAPS[old_cat]
+                    new_cat = active_swaps[old_cat]
                     victim.category = new_cat
                     used_ann_ids.add(victim.ann_id)
                     injected.append(
@@ -200,7 +218,11 @@ def inject_realistic_human_errors(
                     )
 
             elif defect_type == "BOUNDARY_MISMATCH":
-                victim = available[int(rng.integers(0, len(available)))]
+                vis_b = [a for a in available if a.area >= 520.0]
+                if not vis_b:
+                    vis_b = [a for a in available if a.area >= 320.0]
+                pool_b = vis_b if vis_b else available
+                victim = pool_b[int(rng.integers(0, len(pool_b)))]
                 orig_box = list(victim.bbox)
                 w = victim.width
                 h = victim.height
@@ -238,8 +260,31 @@ def inject_realistic_human_errors(
                 )
 
             elif defect_type == "ATTRIBUTE_CONFLICT":
-                occ_candidates = [a for a in available if a.occluded]
-                trunc_candidates = [a for a in available if a.truncated]
+                # Prefer boxes with genuine physical box-to-box occlusion (>=35% covered by a closer ground box)
+                phys_occ_candidates = []
+                for a in available:
+                    if not a.occluded or a.category in {"traffic light", "traffic sign"}:
+                        continue
+                    max_cov = 0.0
+                    for b in f_copy.annotations:
+                        if b.ann_id != a.ann_id and b.bbox[3] >= a.bbox[3] + 4.0 and _compute_iou(a.bbox, b.bbox) < 0.72:
+                            max_cov = max(max_cov, _intersection_area(a.bbox, b.bbox) / max(a.area, 1.0))
+                    if max_cov >= 0.44:
+                        phys_occ_candidates.append(a)
+                occ_candidates = phys_occ_candidates
+                trunc_candidates = [
+                    a for a in available
+                    if a.truncated
+                    and a.area > 260.0
+                    and (
+                        a.bbox[0] <= 4.0
+                        or a.bbox[1] <= 4.0
+                        or a.bbox[2] >= float(f_copy.width) - 4.0
+                        or a.bbox[3] >= float(f_copy.height) - 4.0
+                    )
+                ]
+                if not occ_candidates and not trunc_candidates:
+                    occ_candidates = [a for a in available if a.occluded and a.area >= 600.0][:0]
                 if occ_candidates:
                     victim = occ_candidates[int(rng.integers(0, len(occ_candidates)))]
                     victim.occluded = False

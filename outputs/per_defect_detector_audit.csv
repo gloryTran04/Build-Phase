@@ -1,0 +1,13 @@
+detector_code,stream_group,description_vi,eval_cases,direct_detector_hit_pct,captured_in_top20_pct,captured_in_top30_pct,batch_alerts_count
+MISSING_OBJECT,1. AI Đồng thuận (CCCL + SAHI),"Bỏ sót vật thể (xe/người nhỏ ở xa, góc tối)",200,45.0,72.0,81.5,206
+CLASS_CONFUSION,"1. AI Đồng thuận (Cleanlab t_{c,d})","Gán nhầm nhãn class (car↔truck, sign↔light...)",137,74.5,74.5,82.5,294
+BOUNDARY_MISMATCH,1. AI Đồng thuận (IoU & Containment),Vẽ khung ẩu (rộng loãng hoặc cắt hụt thân),95,49.5,69.5,78.9,252
+GHOST_BOX,1. AI Đồng thuận (5-View Filter),"Vẽ thừa hộp ma (bóng kính, quầng lóa đèn)",25,100.0,84.0,100.0,36
+OCCLUSION_CONFLICT,2. Luật Hình học 0-AI,Bị xe trước che khuất nhưng quên tích occluded=True,46,100.0,80.4,95.7,146
+TRUNCATION_CONFLICT,2. Luật Hình học 0-AI,Chạm sát mép khung hình nhưng quên tích truncated=True,16,87.5,75.0,87.5,73
+DUPLICATE_BOX,2. Luật Hình học 0-AI,Vẽ trùng đúp 2 khung lên cùng 1 vật thể,44,93.2,90.9,97.7,53
+PERSPECTIVE_OUTLIER,2. Luật Hình học 0-AI,Bất thường tỉ lệ / phối cảnh camera hành trình (|z| > 3.5),30,100.0,100.0,100.0,131
+RUSHED_ANNOTATION,3. Hành vi & Tốc độ gán,Gán ẩu quá nhanh (số giây/box thấp bất thường),131,100.0,100.0,100.0,131
+ACCIDENTAL_DELETION,4. Soi vết Pre-label Diff (Tab 4),Lỡ tay bấm Delete xóa mất box Pre-label tự tin cao,30,100.0,100.0,100.0,30
+SUSPECT_RECLASSIFY,4. Soi vết Pre-label Diff (Tab 4),Sửa nhầm nhãn class đúng của Pre-label sang class sai,30,100.0,100.0,100.0,30
+RUBBER_STAMP_SUBMISSION,4. Soi vết Pre-label Diff (Tab 4),Nộp ẩu 'đóng dấu cao su' (0 chỉnh sửa trên cảnh đông >=8 vật thể),30,100.0,100.0,100.0,30

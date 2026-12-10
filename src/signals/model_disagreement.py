@@ -10,7 +10,7 @@ from scipy.optimize import linear_sum_assignment
 
 from src.config import VULNERABLE_ROAD_USERS
 from src.schemas import FrameRecord, ModelPrediction, SuspectRegion
-from src.signals.geometry_rules import compute_iou
+from src.signals.geometry_rules import compute_ioa, compute_iou, intersection_area
 
 
 @dataclass
@@ -99,7 +99,16 @@ def evaluate_model_disagreement(
     """Match human labels against calibrated detector + SAHI predictions via Hungarian matching."""
     sig_cfg = config["signals"]
     match_iou_min = float(sig_cfg.get("matching_iou_threshold", 0.35))
-    good_iou = float(sig_cfg.get("good_boundary_iou", 0.72))
+    good_iou_default = float(sig_cfg.get("good_boundary_iou", 0.62))
+    per_class_good_iou: dict[str, float] = {
+        str(k): float(v) for k, v in (sig_cfg.get("per_class_good_boundary_iou") or {}).items()
+    }
+    boundary_min_conf = float(sig_cfg.get("boundary_min_conf", 0.64))
+    min_ghost_area_px = float(sig_cfg.get("min_ghost_area_px", 220.0))
+    suppress_occ_trunc_ghost = bool(sig_cfg.get("suppress_occluded_truncated_ghost", True))
+    min_missing_area_vehicle = float(sig_cfg.get("min_missing_area_vehicle_px", 220.0))
+    min_missing_area_small = float(sig_cfg.get("min_missing_area_small_px", 100.0))
+    single_source_car_shift = float(sig_cfg.get("single_source_car_shift", 0.06))
     safety_map: dict[str, float] = config["bdd100k"]["safety_weights"]
 
     confusion_set: set[tuple[str, str]] = set()
@@ -141,6 +150,39 @@ def evaluate_model_disagreement(
                 matched_pred_indices.add(int(c))
                 matches.append((int(r), int(c), float(iou_mat[r, c])))
 
+        # Stage-2 same-class sloppy-box recovery (0.12 <= IoU < match_iou_min or nested IoA >= 0.80)
+        unmatched_r = [i for i in range(n_anns) if i not in matched_ann_indices]
+        unmatched_c = [j for j in range(n_preds) if j not in matched_pred_indices]
+        if unmatched_r and unmatched_c:
+            s2_candidates: list[tuple[float, int, int, float]] = []
+            for r in unmatched_r:
+                ann_r = anns[r]
+                for c in unmatched_c:
+                    pred_c = merged_preds[c]
+                    if ann_r.category != pred_c.category:
+                        continue
+                    iou_rc = float(iou_mat[r, c])
+                    ioa_rc = compute_ioa(ann_r.bbox, pred_c.bbox) if iou_rc > 0.0 else 0.0
+                    if iou_rc >= 0.12 or (iou_rc >= 0.05 and ioa_rc >= 0.80):
+                        other_ov = max(
+                            (float(iou_mat[k, c]) for k in matched_ann_indices),
+                            default=0.0,
+                        )
+                        if other_ov < 0.30:
+                            s2_candidates.append((iou_rc + 0.35 * ioa_rc, r, c, iou_rc))
+            s2_candidates.sort(reverse=True)
+            for _, r, c, iou_rc in s2_candidates:
+                if r in matched_ann_indices or c in matched_pred_indices:
+                    continue
+                matched_ann_indices.add(r)
+                matched_pred_indices.add(c)
+                matches.append((r, c, iou_rc))
+
+    fw = float(max(frame.width, 1))
+    fh = float(max(frame.height, 1))
+    res_scale = (fw * fh) / (1280.0 * 720.0)
+    px_scale = min(fw / 1280.0, fh / 720.0)
+
     missing_risk_sum = 0.0
     missing_max_excess = 0.0
     missing_count = 0
@@ -158,17 +200,58 @@ def evaluate_model_disagreement(
     max_safety_weighted_issue = 0.0
 
     # 1. Inspect unmatched predictions -> Suspected MISSING_OBJECT
+    tight_matched_anns = {r for r, _, m_iou in matches if m_iou >= 0.65}
+    veh_set = {"car", "truck", "bus", "train"}
     for j, pred in enumerate(merged_preds):
         if j in matched_pred_indices:
             continue
-        # Ensure it doesn't substantially overlap any existing human box
-        max_ov = max((compute_iou(pred.bbox, a.bbox) for a in anns), default=0.0)
-        if max_ov >= 0.42:
+        # Suppress unlabeled tiny horizon objects outside typical BDD100K annotation floor
+        pred_w = max(0.0, pred.bbox[2] - pred.bbox[0])
+        pred_h = max(0.0, pred.bbox[3] - pred.bbox[1])
+        pred_area = pred_w * pred_h
+        min_area_req = (
+            max(min_missing_area_vehicle, 340.0 * res_scale)
+            if pred.category in veh_set
+            else max(min_missing_area_small, 150.0 * res_scale)
+        )
+        if pred_area < min_area_req:
+            continue
+        votes = float((pred.class_probs or {}).get("__votes__", 1.0))
+        dual_sc = float((pred.class_probs or {}).get("__dual_scale__", 0.0)) > 0.5
+        strong_cons = (votes >= 2.0 or (pred.has_full and pred.has_sahi)) and pred.confidence >= 0.72
+
+        # Suppress overlapping or nested sub-part predictions inside an already labeled human box
+        blocked_ov = False
+        for a_idx, a in enumerate(anns):
+            ov_iou = compute_iou(pred.bbox, a.bbox)
+            iou_cap = 0.50 if (strong_cons and a_idx in tight_matched_anns) else 0.32
+            if ov_iou >= iou_cap:
+                blocked_ov = True
+                break
+        if blocked_ov:
+            continue
+
+        pred_is_veh = pred.category in veh_set
+        blocked_ioa = False
+        for a in anns:
+            ioa_in = intersection_area(pred.bbox, a.bbox) / max(pred_area, 1.0)
+            same_grp = (a.category == pred.category) or (pred_is_veh and a.category in veh_set)
+            if ioa_in >= (0.58 if same_grp else 0.88):
+                blocked_ioa = True
+                break
+        if blocked_ioa:
             continue
 
         thresh = _calibrated_threshold(pred, frame, config)
+        if pred.category == "car" and not (pred.has_full and pred.has_sahi) and not (votes >= 2.0 and dual_sc):
+            thresh = min(0.92, thresh + single_source_car_shift)
         excess = pred.confidence - thresh
-        if excess > 0.02:
+        min_excess = (
+            0.09
+            if (pred.category in {"traffic sign", "traffic light"} and pred_area < 950.0 * res_scale)
+            else 0.02
+        )
+        if excess > min_excess:
             missing_count += 1
             if pred.has_sahi:
                 sahi_missing_count += 1
@@ -200,6 +283,19 @@ def evaluate_model_disagreement(
                 )
             )
 
+    ambiguous_heavy_vehicles = {
+        ("truck", "car"),
+        ("car", "truck"),
+        ("bus", "truck"),
+        ("truck", "bus"),
+        ("bus", "car"),
+        ("car", "bus"),
+    }
+    small_overhead_pair = {
+        ("traffic light", "traffic sign"),
+        ("traffic sign", "traffic light"),
+    }
+
     # 2. Inspect matched pairs -> CLASS_CONFUSION & BOUNDARY_MISMATCH
     for ann_idx, pred_idx, iou in matches:
         ann = anns[ann_idx]
@@ -209,59 +305,91 @@ def evaluate_model_disagreement(
             float(safety_map.get(pred.category, 1.0)),
         )
 
-        # 2a. Cleanlab-inspired Class Confusion Margin
-        if ann.category != pred.category:
-            p_pred = float(pred.class_probs.get(pred.category, pred.confidence))
-            p_human = float(pred.class_probs.get(ann.category, max(0.01, 1.0 - pred.confidence)))
-            margin = p_pred - p_human
-            is_known_pair = (ann.category, pred.category) in confusion_set
-            min_req_margin = 0.22 if is_known_pair else 0.36
+        # 2a. Neighbor- & Resolution-Aware Class Confusion Margin
+        if ann.category != pred.category and iou >= 0.46:
+            pair = (ann.category, pred.category)
+            min_cls_area = (260.0 if pair in small_overhead_pair else 160.0) * res_scale
+            neighbor_same = any(
+                k != ann_idx
+                and anns[k].category == pred.category
+                and compute_iou(anns[k].bbox, pred.bbox) >= 0.28
+                for k in range(n_anns)
+            )
+            if ann.area >= min_cls_area and not neighbor_same:
+                p_pred = float(pred.class_probs.get(pred.category, pred.confidence))
+                p_human = float(pred.class_probs.get(ann.category, max(0.01, 1.0 - pred.confidence)))
+                margin = p_pred - p_human
+                is_known_pair = pair in confusion_set
+                is_ambig_heavy = pair in ambiguous_heavy_vehicles
+                min_req_margin = 0.54 if is_ambig_heavy else (0.28 if is_known_pair else 0.42)
+                if (ann.occluded or ann.truncated) and ann.area < 900.0 * res_scale:
+                    min_req_margin += 0.08
 
-            if margin >= min_req_margin:
-                class_conflict_count += 1
-                pair_boost = 1.25 if is_known_pair else 1.0
-                contrib = (14.0 + 28.0 * margin) * safety_w * pair_boost
-                class_conflict_sum += contrib
-                class_conflict_max_margin = max(class_conflict_max_margin, margin)
-                max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
+                if margin >= min_req_margin:
+                    class_conflict_count += 1
+                    pair_boost = 1.25 if is_known_pair else 1.0
+                    contrib = (14.0 + 28.0 * margin) * safety_w * pair_boost
+                    class_conflict_sum += contrib
+                    class_conflict_max_margin = max(class_conflict_max_margin, margin)
+                    max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
 
-                sev = "CRITICAL" if contrib >= 34.0 else "HIGH"
-                reasons.append(
-                    SuspectRegion(
-                        issue_type="CLASS_CONFUSION",
-                        severity=sev,
-                        risk_contribution=round(contrib, 2),
-                        bbox_hint=ann.bbox,
-                        annotation_id=ann.ann_id,
-                        target_class=pred.category,
-                        pattern_key=f"CLASS_CONFUSION:{ann.category}->{pred.category}",
-                        message_vi=(
-                            f"Box #{ann.ann_id} đang gán '{ann.category}' nhưng nghi nhầm với "
-                            f"'{pred.category}' (Cleanlab margin = {margin:.2f})"
-                        ),
+                    sev = "CRITICAL" if contrib >= 34.0 else "HIGH"
+                    reasons.append(
+                        SuspectRegion(
+                            issue_type="CLASS_CONFUSION",
+                            severity=sev,
+                            risk_contribution=round(contrib, 2),
+                            bbox_hint=ann.bbox,
+                            annotation_id=ann.ann_id,
+                            target_class=pred.category,
+                            pattern_key=f"CLASS_CONFUSION:{ann.category}->{pred.category}",
+                            message_vi=(
+                                f"Box #{ann.ann_id} đang gán '{ann.category}' nhưng nghi nhầm với "
+                                f"'{pred.category}' (Cleanlab margin = {margin:.2f})"
+                            ),
+                        )
                     )
-                )
 
-        # 2b. Poor Boundary Localization (Loose / Tight sloppy box)
-        if iou < good_iou and pred.confidence >= 0.58:
-            gap = good_iou - iou
-            if gap >= 0.07:
+        # 2b. Poor Boundary Localization (Stage-2 severe or Stage-1 substantial pixel error)
+        if ann.category == pred.category:
+            good_iou = per_class_good_iou.get(ann.category, good_iou_default)
+            pred_area = max(1.0, (pred.bbox[2] - pred.bbox[0]) * (pred.bbox[3] - pred.bbox[1]))
+            max_pair_area = max(ann.area, pred_area)
+            edge_diffs = [abs(ann.bbox[k] - pred.bbox[k]) for k in range(4)]
+            mean_edge_px = 0.25 * sum(edge_diffs)
+            max_edge_px = max(edge_diffs)
+            gap = max(0.0, good_iou - iou)
+
+            is_severe_s2 = (
+                iou < match_iou_min
+                and max_pair_area >= 320.0 * res_scale
+                and mean_edge_px >= 6.0 * px_scale
+                and pred.confidence >= 0.58
+            )
+            occ_gap_extra = 0.04 if (ann.occluded or ann.truncated) else 0.0
+            is_stage1_bad = (
+                max_pair_area >= 480.0 * res_scale
+                and mean_edge_px >= 6.5 * px_scale
+                and max_edge_px >= 10.5 * px_scale
+                and iou < (good_iou - occ_gap_extra)
+                and pred.confidence >= boundary_min_conf
+                and gap >= (0.09 + occ_gap_extra)
+            )
+            if is_severe_s2 or is_stage1_bad:
                 boundary_bad_count += 1
                 boundary_min_iou = min(boundary_min_iou, iou)
                 contrib = (10.0 + 48.0 * gap) * (0.85 + 0.15 * safety_w)
                 boundary_gap_sum += contrib
                 max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)
 
-                area_ratio = (ann.width * ann.height) / max(
-                    1.0, (pred.bbox[2] - pred.bbox[0]) * (pred.bbox[3] - pred.bbox[1])
-                )
+                area_ratio = (ann.width * ann.height) / pred_area
                 shape_desc = "vẽ quá rộng (loose box)" if area_ratio > 1.22 else (
                     "cắt quá hẹp (tight box)" if area_ratio < 0.80 else "lệch tâm viền"
                 )
                 reasons.append(
                     SuspectRegion(
                         issue_type="BOUNDARY_MISMATCH",
-                        severity="HIGH" if iou < 0.52 else "MEDIUM",
+                        severity="HIGH" if iou < 0.48 else "MEDIUM",
                         risk_contribution=round(contrib, 2),
                         bbox_hint=ann.bbox,
                         annotation_id=ann.ann_id,
@@ -274,12 +402,23 @@ def evaluate_model_disagreement(
                     )
                 )
 
-    # 3. Inspect unmatched human boxes -> Suspected GHOST_BOX (drawn on empty background/glare)
+    # 3. Inspect unmatched human boxes -> Suspected GHOST_BOX (only in detector high-recall regime)
+    is_low_vis_scene = frame.scene_attrs.timeofday == "night" or frame.scene_attrs.weather in {"rainy", "foggy", "snowy"}
     for i, ann in enumerate(anns):
         if i in matched_ann_indices:
             continue
+        eff_min_ghost = max(
+            min_ghost_area_px,
+            (4800.0 if ann.category in {"traffic sign", "traffic light"} else 2600.0) * res_scale,
+        )
+        if is_low_vis_scene and ann.bbox[3] >= 0.42 * fh:
+            eff_min_ghost = max(eff_min_ghost, 4800.0 * res_scale)
+        if (ann.width * ann.height) < eff_min_ghost or min(ann.width, ann.height) < 32.0 * px_scale:
+            continue
+        if suppress_occ_trunc_ghost and (ann.occluded or ann.truncated):
+            continue
         max_any_iou = max((compute_iou(ann.bbox, p.bbox) for p in frame.predictions), default=0.0)
-        if max_any_iou < 0.12 and len(frame.predictions) > 0:
+        if max_any_iou < 0.06 and len(frame.predictions) >= 2:
             ghost_box_count += 1
             contrib = 20.0
             max_safety_weighted_issue = max(max_safety_weighted_issue, contrib)

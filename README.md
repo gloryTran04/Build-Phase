@@ -38,6 +38,9 @@ Gồm 3 phân hệ:
 
 ---
 
-## ☁️ Mở rộng Quy mô Thực tế trên Kaggle GPU T4 (Miễn phí)
-- `notebooks_cloud/01_prepare_bdd100k_subset.py`: Lọc phân tầng 2.000 ảnh thật từ dataset `solesensei/solesensei_bdd100k` trên Kaggle.
-- `notebooks_cloud/02_kaggle_detector_sahi_export.py`: Chạy `YOLOv11m` + cắt lát vật thể nhỏ `SAHI` xuất ra file nhẹ `model_predictions.parquet` (~15MB) + trọng số `Intel OpenVINO` cho MacBook Core i5.
+## ☁️ Dữ liệu thật + Train YOLOv11m trên Google Colab (GPU T4 miễn phí, tự lưu Drive)
+- **`notebooks_cloud/M13_Colab_Data_Train_AutoResume.ipynb`** — 1 notebook làm trọn: tải BDD100K từ Kaggle → lọc 12.000 ảnh train / 1.500 ảnh val / 2.000 ảnh benchmark → train `YOLOv11m` → đánh giá mAP → dự đoán Full-frame + `SAHI` → xuất `model_predictions.parquet` + OpenVINO.
+- **Tự lưu lên Google Drive** (`MyDrive/SpotlightQC_M13/`): `last.pt` sau mỗi epoch, dự đoán mỗi 100 ảnh. Bị ngắt thì bấm `Runtime → Run all` lại là chạy tiếp.
+- Mở trên Colab: `File → Upload notebook` (hoặc mở từ GitHub nếu repo để public).
+- Các script `00_`, `01_`, `02_` là bản cũ để tham khảo.
+- Test của notebook (chạy ngoài Colab với dữ liệu giả lập): `.venv/bin/pytest -v tests/test_colab_notebook.py`.

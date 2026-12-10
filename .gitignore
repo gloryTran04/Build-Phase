@@ -10,6 +10,8 @@ env/
 
 # Data & Heavy Binary Artifacts (keep code & lightweight benchmark reports clean)
 data/images_subset_2k/
+data/team_6class_2k/
+data/uploaded_batches/
 data/*.zip
 data/*.tar
 data/*.parquet
@@ -18,6 +20,9 @@ data/ground_truth_errors.json
 data/sample_cvat_export.xml
 outputs/*.joblib
 outputs/ranked_review_queue.json
+outputs/webapp_*.json
+web/node_modules/
+web/dist/
 *.pt
 *.onnx
 *.bin
@@ -30,3 +35,4 @@ outputs/ranked_review_queue.json
 # Secrets & Environment
 .env
 *.local
+cvat_review/

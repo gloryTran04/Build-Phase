@@ -1,0 +1,4 @@
+method,total_frames,total_error_frames,error_recall_at_10pct,error_recall_at_20pct,error_recall_at_30pct,bug_instance_recall_at_20pct,safety_critical_recall_at_20pct,precision_at_20pct,lift_at_20pct,baseline_100pct_minutes,top20_review_minutes,review_time_saved_top20_pct,pct_frames_for_80pct_recall,time_saved_at_80pct_recall
+1. Không DA (Train Ban ngày -> Chấm Đêm/Mưa),1193,267,26.22,47.57,59.93,51.62,63.46,53.14,2.38,794.75,90.96,88.56,49.54,69.46
+"2. + Unsupervised Domain Adaptation (t_{c,d} + w_DA)",1193,267,26.97,50.19,67.79,57.41,63.46,56.07,2.51,794.75,92.92,88.31,44.01,72.6
+3. + Active Domain Adaptation (DA + Online HITL),1193,267,31.09,55.81,70.79,62.27,71.15,62.34,2.79,794.75,91.56,88.48,42.25,73.71

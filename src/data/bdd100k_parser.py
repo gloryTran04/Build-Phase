@@ -14,6 +14,11 @@ from src.config import BDD100K_CLASSES
 from src.schemas import BBoxAnnotation, FrameRecord, ModelPrediction, SceneAttributes
 
 VALID_CLASSES = set(BDD100K_CLASSES)
+CATEGORY_ALIASES: dict[str, str] = {
+    "person": "pedestrian",
+    "motor": "motorcycle",
+    "bike": "bicycle",
+}
 
 
 def compute_image_optical_stats(image_path: Path | str) -> tuple[float, float, float]:
@@ -55,11 +60,15 @@ def parse_bdd100k_json(
             for row in group.itertuples(index=False):
                 probs_raw = getattr(row, "class_probs_json", "{}")
                 probs = json.loads(probs_raw) if isinstance(probs_raw, str) else dict(probs_raw)
+                if hasattr(row, "x1"):
+                    b_coords = [float(row.x1), float(row.y1), float(row.x2), float(row.y2)]
+                else:
+                    b_coords = [float(v) for v in getattr(row, "bbox")]
                 preds.append(
                     ModelPrediction(
                         pred_id=int(row.pred_id),
                         category=str(row.category),
-                        bbox=[float(row.x1), float(row.y1), float(row.x2), float(row.y2)],
+                        bbox=b_coords,
                         confidence=float(row.confidence),
                         class_probs=probs,
                         source=str(getattr(row, "source", "full")),
@@ -78,14 +87,26 @@ def parse_bdd100k_json(
         timeofday = str(attrs.get("timeofday", "daytime") or "daytime")
 
         img_path_str: str | None = None
+        img_w = int(item.get("width", 1280))
+        img_h = int(item.get("height", 720))
         brightness = float(attrs.get("brightness", 52.0 if timeofday == "night" else 135.0))
         glare_ratio = float(attrs.get("glare_ratio", 0.04 if timeofday == "night" else 0.01))
         blur_score = float(attrs.get("blur_score", 160.0))
 
-        if img_root is not None:
+        if item.get("image_rel_path"):
+            rel_cand = Path(str(item["image_rel_path"]))
+            if not rel_cand.is_absolute():
+                rel_cand = json_file.resolve().parent.parent / rel_cand
+            if rel_cand.exists():
+                img_path_str = str(rel_cand)
+
+        if img_path_str is None and img_root is not None:
             candidate = img_root / image_id
             if candidate.exists():
                 img_path_str = str(candidate)
+                if "width" not in item or "height" not in item:
+                    with Image.open(candidate) as im:
+                        img_w, img_h = im.size
                 if "brightness" not in attrs:
                     brightness, glare_ratio, blur_score = compute_image_optical_stats(candidate)
 
@@ -103,7 +124,8 @@ def parse_bdd100k_json(
         annotations: list[BBoxAnnotation] = []
         raw_labels = item.get("labels") or []
         for ann_idx, lbl in enumerate(raw_labels):
-            cat = str(lbl.get("category", ""))
+            raw_cat = str(lbl.get("category", ""))
+            cat = CATEGORY_ALIASES.get(raw_cat, raw_cat)
             box2d = lbl.get("box2d")
             if cat not in VALID_CLASSES or not box2d:
                 continue
@@ -127,6 +149,8 @@ def parse_bdd100k_json(
             FrameRecord(
                 image_id=image_id,
                 cvat_frame=int(item.get("cvat_frame", idx)),
+                width=img_w,
+                height=img_h,
                 image_path=img_path_str,
                 scene_attrs=scene_attrs,
                 annotations=annotations,

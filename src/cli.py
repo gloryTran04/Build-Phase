@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.config import PROJECT_ROOT, load_config
@@ -17,8 +18,13 @@ from src.data.bdd100k_parser import (
     save_frames_to_bdd100k_json,
     save_predictions_to_parquet,
 )
-from src.data.error_simulator import generate_synthetic_bdd100k_benchmark
+from src.data.error_simulator import (
+    generate_synthetic_bdd100k_benchmark,
+    inject_realistic_human_errors,
+)
+from src.data.real_coco_runner import build_real_coco_dataset_and_predictions
 from src.evaluation.metrics import build_cumulative_gain_curve, evaluate_ranking_metrics
+from src.ranker.active_learning import simulate_active_learning_session
 from src.ranker.meta_ranker import (
     SpotlightQCMetaRanker,
     score_box_count_baseline,
@@ -29,14 +35,15 @@ from src.ranker.triage_queue import build_ranked_review_queue, compute_smart_sto
 from src.signals.extractor import extract_batch_signals
 
 
-def run_full_benchmark_pipeline(
-    n_frames: int = 500,
-    error_rate: float = 0.20,
+def run_real_coco_benchmark_pipeline(
+    coco_root: Path | str,
+    yolo_weights: Path | str = "yolov8n.pt",
+    error_rate: float = 0.28,
     data_dir: Path | str | None = None,
     output_dir: Path | str | None = None,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Execute complete M13 data preparation, 4-signal extraction, 5-fold OOF ranking & evaluation."""
+    """Run complete M13 pipeline on REAL street photos + REAL YOLOv8n (full + 2x2 SAHI) predictions."""
     t0 = time.perf_counter()
     config = load_config()
     d_dir = Path(data_dir) if data_dir else PROJECT_ROOT / "data"
@@ -44,12 +51,16 @@ def run_full_benchmark_pipeline(
     d_dir.mkdir(parents=True, exist_ok=True)
     o_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Generate realistic BDD100K benchmark + sample street-scene images + CVAT XML export
-    clean_frames, noisy_frames, ground_truths = generate_synthetic_bdd100k_benchmark(
-        n_frames=n_frames,
+    img_out_dir = d_dir / "images_subset_2k"
+    if img_out_dir.exists():
+        for old_img in img_out_dir.glob("*.jpg"):
+            old_img.unlink()
+
+    clean_frames, noisy_frames, ground_truths = build_real_coco_dataset_and_predictions(
+        coco_root=coco_root,
+        target_images_dir=img_out_dir,
+        yolo_weights=yolo_weights,
         error_frame_rate=error_rate,
-        render_images_dir=d_dir / "images_subset_2k",
-        max_rendered_images=45,
         seed=seed,
     )
 
@@ -80,26 +91,128 @@ def run_full_benchmark_pipeline(
         encoding="utf-8",
     )
 
+    loaded_frames = parse_bdd100k_json(
+        noisy_json,
+        images_dir=img_out_dir,
+        predictions_parquet=pred_parquet,
+    )
+    return _score_rank_and_export(loaded_frames, ground_truths, config, o_dir, seed, t0)
+
+
+def run_full_benchmark_pipeline(
+    n_frames: int = 500,
+    error_rate: float = 0.20,
+    data_dir: Path | str | None = None,
+    output_dir: Path | str | None = None,
+    seed: int = 42,
+    use_real_data: bool = False,
+) -> dict[str, Any]:
+    """Execute complete M13 data preparation, 4-signal extraction, 5-fold OOF ranking & evaluation."""
+    t0 = time.perf_counter()
+    config = load_config()
+    d_dir = Path(data_dir) if data_dir else PROJECT_ROOT / "data"
+    o_dir = Path(output_dir) if output_dir else PROJECT_ROOT / "outputs"
+    d_dir.mkdir(parents=True, exist_ok=True)
+    o_dir.mkdir(parents=True, exist_ok=True)
+
+    clean_json = d_dir / "annotations_clean.json"
+    noisy_json = d_dir / "annotations_noisy_eval.json"
+    pred_parquet = d_dir / "model_predictions.parquet"
+    gt_errors_json = d_dir / "ground_truth_errors.json"
+    sample_cvat_xml = d_dir / "sample_cvat_export.xml"
+
+    if use_real_data and clean_json.exists() and pred_parquet.exists():
+        clean_frames = parse_bdd100k_json(
+            clean_json,
+            images_dir=d_dir / "images_subset_2k",
+            predictions_parquet=pred_parquet,
+            max_frames=n_frames if n_frames > 0 else None,
+        )
+        noisy_frames, ground_truths = inject_realistic_human_errors(
+            clean_frames, error_frame_rate=error_rate, seed=seed
+        )
+        save_frames_to_bdd100k_json(noisy_frames, noisy_json)
+        export_frames_to_cvat_xml(noisy_frames[:100], sample_cvat_xml)
+    else:
+        # 1. Generate realistic BDD100K benchmark + sample street-scene images + CVAT XML export
+        clean_frames, noisy_frames, ground_truths = generate_synthetic_bdd100k_benchmark(
+            n_frames=n_frames,
+            error_frame_rate=error_rate,
+            render_images_dir=d_dir / "images_subset_2k",
+            max_rendered_images=45,
+            seed=seed,
+        )
+        save_frames_to_bdd100k_json(clean_frames, clean_json)
+        save_frames_to_bdd100k_json(noisy_frames, noisy_json)
+        save_predictions_to_parquet(noisy_frames, pred_parquet)
+        export_frames_to_cvat_xml(noisy_frames[:60], sample_cvat_xml)
+    gt_errors_json.write_text(
+        json.dumps(
+            [
+                {
+                    "image_id": gt.image_id,
+                    "has_error": gt.has_error,
+                    "has_safety_critical_error": gt.has_safety_critical_error,
+                    "injected_errors": gt.injected_errors,
+                }
+                for gt in ground_truths
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     # 2. Reload through real BDD100K JSON + Parquet parser to validate full I/O contract
     loaded_frames = parse_bdd100k_json(
         noisy_json,
         images_dir=d_dir / "images_subset_2k",
         predictions_parquet=pred_parquet,
     )
+    return _score_rank_and_export(loaded_frames, ground_truths, config, o_dir, seed, t0)
+
+
+def _score_rank_and_export(
+    loaded_frames: list[Any],
+    ground_truths: list[Any],
+    config: dict[str, Any],
+    o_dir: Path,
+    seed: int,
+    t0: float,
+) -> dict[str, Any]:
+    """Run 4-signal extraction, 5-fold OOF ranking, baseline evaluation, and artifact export."""
 
     # 3. Extract 4-signal feature matrix & pinpointed Vietnamese reasons
     feature_df, reasons_map = extract_batch_signals(loaded_frames, config)
 
-    # 4. Score all 4 competing methods (Leak-free 5-Fold Out-of-Fold CV for SpotlightQC)
+    # 4. Score competing methods (Leak-free 5-Fold Out-of-Fold CV for SpotlightQC + Active Learning)
     ranker = SpotlightQCMetaRanker(random_state=seed)
     spotlight_oof_probs = ranker.fit_predict_oof(feature_df, ground_truths, n_splits=5)
+    _, spotlight_uncertainties = ranker.predict_scores_with_uncertainty(feature_df)
     ranker.save(o_dir / "ranker_model.joblib")
 
     random_scores = score_random_baseline(len(loaded_frames), seed=seed)
     box_count_scores = score_box_count_baseline(feature_df, seed=seed)
     naive_yolo_scores = score_single_model_naive_baseline(loaded_frames)
 
-    # 5. Evaluate official M13 metrics (Baseline -> Pilot)
+    # Build static queue first, then evaluate leak-free Sequential Active Label Cleaning under same 20% budget
+    queue = build_ranked_review_queue(
+        loaded_frames, feature_df, reasons_map, spotlight_oof_probs, config
+    )
+    al_sim = simulate_active_learning_session(
+        frames=loaded_frames,
+        feature_df=feature_df,
+        base_queue=queue,
+        base_probs=spotlight_oof_probs,
+        uncertainties=spotlight_uncertainties,
+        ground_truths=ground_truths,
+        config=config,
+        budget_pct=20.0,
+        step_size=max(5, len(loaded_frames) // 100),
+    )
+    al_sim["curve_df"].to_csv(o_dir / "active_learning_curve.csv", index=False)
+
+    # 5. Evaluate official M13 metrics (Baseline -> Static Pilot -> DA + Active Learning Pilot+)
     results_table = [
         evaluate_ranking_metrics(
             random_scores,
@@ -133,6 +246,7 @@ def run_full_benchmark_pipeline(
             method_name="Pilot: SpotlightQC (4-Signal + GBDT)",
             uses_spotlight_pinpoint=True,
         ),
+        al_sim["active_metrics"],
     ]
     comp_df = pd.DataFrame(results_table)
     comp_df.to_csv(o_dir / "benchmark_comparison.csv", index=False)
@@ -142,7 +256,8 @@ def run_full_benchmark_pipeline(
             "Baseline 1: Random 20%": random_scores,
             "Baseline 2: Box-Count": box_count_scores,
             "Baseline 3: Single YOLO (Naive)": naive_yolo_scores,
-            "Pilot: SpotlightQC (Proposed)": spotlight_oof_probs,
+            "Pilot: SpotlightQC (Static DA)": spotlight_oof_probs,
+            "Pilot+: SpotlightQC (DA + Active Learning)": al_sim["al_eval_scores"],
         },
         ground_truths,
     )
@@ -151,10 +266,10 @@ def run_full_benchmark_pipeline(
     imp_df = ranker.compute_feature_importances(feature_df, ground_truths)
     imp_df.to_csv(o_dir / "feature_importances.csv", index=False)
 
-    # 6. Build & export Explainable Ranked Review Queue (M13 primary output)
-    queue = build_ranked_review_queue(
-        loaded_frames, feature_df, reasons_map, spotlight_oof_probs, config
-    )
+    # 6. Export Explainable Ranked Review Queue (M13 primary output)
+    unc_by_id = dict(zip(feature_df["image_id"].tolist(), spotlight_uncertainties.tolist()))
+    for item_q in queue:
+        item_q.feature_dict["epistemic_uncertainty"] = round(float(unc_by_id.get(item_q.image_id, 0.15)), 4)
     stopping_summary = compute_smart_stopping_summary(queue, budget_pct=20.0, config=config)
 
     queue_json_path = o_dir / "ranked_review_queue.json"
@@ -233,16 +348,32 @@ def run_full_benchmark_pipeline(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="SpotlightQC (M13) CLI Runner")
-    parser.add_argument("--frames", type=int, default=500, help="Number of benchmark frames")
+    parser.add_argument("--frames", type=int, default=500, help="Number of benchmark frames (synthetic mode)")
     parser.add_argument("--error-rate", type=float, default=0.20, help="Fraction of frames with errors")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--real-coco", type=str, default="", help="Path to real COCO128 folder to run real photos + YOLOv8n")
+    parser.add_argument("--yolo-weights", type=str, default="yolov8n.pt", help="Path to YOLO weights")
+    parser.add_argument(
+        "--use-real-data",
+        action="store_true",
+        help="Train & evaluate on real BDD100K data/annotations_clean.json + model_predictions.parquet",
+    )
     args = parser.parse_args()
 
-    summary = run_full_benchmark_pipeline(
-        n_frames=args.frames,
-        error_rate=args.error_rate,
-        seed=args.seed,
-    )
+    if args.real_coco:
+        summary = run_real_coco_benchmark_pipeline(
+            coco_root=args.real_coco,
+            yolo_weights=args.yolo_weights,
+            error_rate=args.error_rate if args.error_rate != 0.20 else 0.28,
+            seed=args.seed,
+        )
+    else:
+        summary = run_full_benchmark_pipeline(
+            n_frames=args.frames if not args.use_real_data or args.frames != 500 else 2000,
+            error_rate=args.error_rate,
+            seed=args.seed,
+            use_real_data=args.use_real_data,
+        )
     print("\n=== SPOTLIGHTQC (M13) BENCHMARK COMPLETED ===")
     print(f"Frames evaluated: {summary['n_frames']} | Elapsed: {summary['elapsed_seconds']}s\n")
     df = pd.DataFrame(summary["comparison"])[

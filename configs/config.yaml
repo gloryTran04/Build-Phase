@@ -42,16 +42,16 @@ bdd100k:
 signals:
   # Class & lighting calibrated confidence floors to suppress night/rain false alarms
   base_class_thresholds:
-    pedestrian: 0.48
-    rider: 0.50
-    car: 0.45
-    truck: 0.48
-    bus: 0.50
+    pedestrian: 0.62
+    rider: 0.64
+    car: 0.84
+    truck: 0.70
+    bus: 0.70
     train: 0.55
     motorcycle: 0.48
     bicycle: 0.48
-    traffic light: 0.42
-    traffic sign: 0.42
+    traffic light: 0.64
+    traffic sign: 0.66
 
   weather_lighting_threshold_shift:
     night: 0.14
@@ -62,10 +62,38 @@ signals:
     snowy: 0.10
 
   matching_iou_threshold: 0.35
-  good_boundary_iou: 0.72
+  good_boundary_iou: 0.58
+  per_class_good_boundary_iou:
+    traffic light: 0.48
+    traffic sign: 0.54
+    pedestrian: 0.54
+    rider: 0.54
+    motorcycle: 0.54
+    bicycle: 0.54
+    car: 0.60
+    truck: 0.62
+    bus: 0.62
+  boundary_min_conf: 0.66
+  min_ghost_area_px: 220.0
+  suppress_occluded_truncated_ghost: true
+  min_missing_area_vehicle_px: 220.0
+  min_missing_area_small_px: 100.0
+  single_source_car_shift: 0.06
   duplicate_iou_threshold: 0.72
   occlusion_overlap_ratio: 0.32
   edge_truncation_margin_px: 4
+  geometry_guideline:
+    check_occluded: "auto"             # "auto" | true | false
+    check_truncated: "auto"            # "auto" | true | false
+    camera_mode: "auto"                # "auto" | "fixed_ground" | "free_angle"
+    robust_z_threshold: 3.5            # |robust z-score| > threshold for statistical outliers
+    min_samples_per_class: 20          # Minimum batch samples per class for self-calibration
+    duplicate_ioa_threshold: 0.90      # Same-class containment ratio (intersection / min_area)
+    duplicate_ioa_min_iou: 0.62        # Size-similarity floor so tiny distant objects inside huge foreground boxes are ignored
+    edge_truncation_margin_ratio: 0.003 # 0.3% of min(width, height), at least 2.0 px
+    min_truncation_area_ratio: 0.00027  # ~250px at 1280x720, scales with image area
+    same_class_overlap_groups:
+      - [car, truck, bus, train]
 
 triage:
   default_review_budget_pct: 20
@@ -76,6 +104,6 @@ triage:
   spotlight_speedup_factor: 0.48
 
 cvat:
-  base_url: "https://app.cvat.ai"
-  default_task_id: 101
-  default_job_id: 201
+  base_url: "http://localhost:8080"
+  default_task_id: 33
+  default_job_id: 30
