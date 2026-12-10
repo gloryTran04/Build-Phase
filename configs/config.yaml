@@ -42,16 +42,16 @@ bdd100k:
 signals:
   # Class & lighting calibrated confidence floors to suppress night/rain false alarms
   base_class_thresholds:
-    pedestrian: 0.74
-    rider: 0.68
-    car: 0.68
-    truck: 0.76
-    bus: 0.76
-    train: 0.65
-    motorcycle: 0.56
-    bicycle: 0.56
-    traffic light: 0.68
-    traffic sign: 0.76
+    pedestrian: 0.58
+    rider: 0.58
+    car: 0.56
+    truck: 0.64
+    bus: 0.64
+    train: 0.60
+    motorcycle: 0.52
+    bicycle: 0.52
+    traffic light: 0.56
+    traffic sign: 0.60
 
   weather_lighting_threshold_shift:
     night: 0.14
@@ -64,51 +64,51 @@ signals:
   matching_iou_threshold: 0.35
   good_boundary_iou: 0.58
   per_class_good_boundary_iou:
-    traffic light: 0.48
-    traffic sign: 0.54
-    pedestrian: 0.54
-    rider: 0.54
-    motorcycle: 0.54
-    bicycle: 0.54
-    car: 0.60
-    truck: 0.62
-    bus: 0.62
-  boundary_min_conf: 0.66
-  boundary_sym_max_iou: 0.58            # Slightly loose boxes (IoU >= 0.58) are accepted, never flagged
-  boundary_sym4_min: 0.10               # All 4 edges expanded/shrunk >= 10% in same direction (immune to 1-side occlusion)
-  boundary_sym_min_conf: 0.62
-  boundary_min_edge_px_2nd: 2.0         # 2nd-smallest absolute edge error >= 2px at 720p (guards tiny quantization noise)
-  boundary_shift_max_iou: 0.45          # Severe unoccluded shift / 1-axis error fallback
-  boundary_shift_min_conf: 0.78
+    traffic light: 0.54
+    traffic sign: 0.58
+    pedestrian: 0.58
+    rider: 0.58
+    motorcycle: 0.58
+    bicycle: 0.58
+    car: 0.64
+    truck: 0.64
+    bus: 0.64
+  boundary_min_conf: 0.56
+  boundary_sym_max_iou: 0.64            # Slightly loose boxes (IoU >= 0.64) are accepted
+  boundary_sym4_min: 0.075              # All 4 edges expanded/shrunk >= 7.5% in same direction
+  boundary_sym_min_conf: 0.52
+  boundary_min_edge_px_2nd: 1.5         # 2nd-smallest absolute edge error >= 1.5px at 720p
+  boundary_shift_max_iou: 0.52          # Severe unoccluded shift / 1-axis error fallback
+  boundary_shift_min_conf: 0.66
   min_ghost_area_px: 220.0
   enable_ghost_box_alerts: false        # Disabled by default (1.5% precision on 4k benchmark); continuous vis_ghost_* kept for ranker
   suppress_occluded_truncated_ghost: true
-  min_missing_area_vehicle_px: 480.0
+  min_missing_area_vehicle_px: 320.0
   min_missing_area_small_px: 180.0
   single_source_car_shift: 0.06
   missing_require_dual_scale: true
-  missing_big_full_rescue_area_px: 8000.0
-  missing_big_full_rescue_conf: 0.84
-  missing_single_sahi_rescue_conf: 0.80
+  missing_big_full_rescue_area_px: 3000.0
+  missing_big_full_rescue_conf: 0.74
+  missing_single_sahi_rescue_conf: 0.78
   missing_min_area_by_class:
-    traffic sign: 350.0
-    pedestrian: 400.0
-    truck: 1200.0
-    bus: 1200.0
+    traffic sign: 196.0
+    pedestrian: 225.0
+    truck: 700.0
+    bus: 700.0
   class_swap_require_dual_scale: true
   class_swap_same_class_veto_conf: 0.22   # Suppress swap if detector ALSO predicts human's class on same box
-  class_swap_ambig_veh_min_margin: 0.78   # car <-> truck <-> bus (high bar for pickup/van ontology overlap)
-  class_swap_ambig_veh_min_iou: 0.65
-  class_swap_ambig_veh_min_area_px: 450.0
-  class_swap_known_min_margin: 0.60       # non-vehicle confusion pairs (light <-> sign, ped <-> rider, moto <-> bike)
-  class_swap_known_min_iou: 0.52
-  class_swap_known_min_area_px: 200.0
-  class_swap_other_min_margin: 0.82       # non-confusion pairs require tight exact-box overlap
-  class_swap_other_min_iou: 0.75
-  class_swap_other_min_area_px: 500.0
-  class_swap_big_full_rescue_area_px: 8000.0
-  class_swap_big_full_rescue_conf: 0.85
-  duplicate_iou_threshold: 0.72
+  class_swap_ambig_veh_min_margin: 0.68   # car <-> truck <-> bus
+  class_swap_ambig_veh_min_iou: 0.58
+  class_swap_ambig_veh_min_area_px: 350.0
+  class_swap_known_min_margin: 0.48       # non-vehicle confusion pairs (light <-> sign, ped <-> rider, moto <-> bike)
+  class_swap_known_min_iou: 0.48
+  class_swap_known_min_area_px: 144.0
+  class_swap_other_min_margin: 0.70       # non-confusion pairs
+  class_swap_other_min_iou: 0.62
+  class_swap_other_min_area_px: 350.0
+  class_swap_big_full_rescue_area_px: 2500.0
+  class_swap_big_full_rescue_conf: 0.72
+  duplicate_iou_threshold: 0.62
   occlusion_overlap_ratio: 0.32
   edge_truncation_margin_px: 4
   geometry_guideline:
@@ -125,7 +125,7 @@ signals:
     perspective_detector_veto_conf: 0.45
     min_samples_per_class: 20          # Minimum batch samples per class for self-calibration
     duplicate_ioa_threshold: 0.90      # Same-class containment ratio (intersection / min_area)
-    duplicate_ioa_min_iou: 0.62        # Size-similarity floor so tiny distant objects inside huge foreground boxes are ignored
+    duplicate_ioa_min_iou: 0.52        # Size-similarity floor so tiny distant objects inside huge foreground boxes are ignored
     edge_truncation_margin_ratio: 0.0014 # ~1.0px at 720p, scales with min(width, height)
     min_truncation_area_ratio: 0.013     # ~12000px at 1280x720, scales with image area
     truncation_ignore_top_edge: true

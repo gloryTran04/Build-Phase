@@ -321,17 +321,17 @@ def evaluate_model_disagreement(
                 thresh = missing_big_full_conf
                 excess = eff_conf - thresh
                 triggered = (
-                    pred.category in {"car", "truck", "bus", "train"}
-                    and pred_area >= missing_big_full_area * res_scale
+                    pred_area >= missing_big_full_area * res_scale
                     and eff_conf >= missing_big_full_conf
                 )
             else:
                 eff_conf = pred.confidence
                 thresh = missing_sahi_rescue_conf
                 excess = eff_conf - thresh
+                min_sahi_area = 180.0 if pred.category not in {"car", "truck", "bus", "train"} else 320.0
                 triggered = (
                     pred.category not in {"traffic sign", "bus"}
-                    and pred_area >= 400.0 * res_scale
+                    and pred_area >= min_sahi_area * res_scale
                     and eff_conf >= missing_sahi_rescue_conf
                 )
         else:
@@ -436,12 +436,18 @@ def evaluate_model_disagreement(
                 if is_dual:
                     eff_pred_conf = math.sqrt(max(0.0, pred.full_conf) * max(0.0, pred.sahi_conf))
                     source_ok = True
-                else:
-                    eff_pred_conf = pred.full_conf if pred.has_full else 0.0
+                elif pred.has_full:
+                    eff_pred_conf = pred.full_conf
                     source_ok = (
-                        pred.has_full
-                        and ann.area >= swap_big_full_area * res_scale
+                        ann.area >= swap_big_full_area * res_scale
                         and eff_pred_conf >= swap_big_full_conf
+                    )
+                else:
+                    eff_pred_conf = pred.sahi_conf
+                    source_ok = (
+                        is_known_pair
+                        and ann.area >= min_cls_area
+                        and eff_pred_conf >= 0.70
                     )
             else:
                 eff_pred_conf = float(pred.class_probs.get(pred.category, pred.confidence))
@@ -501,12 +507,12 @@ def evaluate_model_disagreement(
             is_unoccluded_severe_shift = (
                 not ann.occluded
                 and not ann.truncated
-                and max_pair_area >= 1100.0 * res_scale
+                and max_pair_area >= 600.0 * res_scale
                 and iou < min(boundary_shift_max_iou, good_iou)
                 and pred.confidence >= boundary_shift_min_conf
-                and mean_edge_px >= 9.0 * px_scale
-                and max_edge_px >= 14.0 * px_scale
-                and gap >= 0.12
+                and mean_edge_px >= 6.0 * px_scale
+                and max_edge_px >= 10.0 * px_scale
+                and gap >= 0.08
             )
             if is_symmetric_mismatch or is_unoccluded_severe_shift:
                 boundary_bad_count += 1
