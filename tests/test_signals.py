@@ -33,9 +33,7 @@ def test_geometry_rules_catch_occlusion_truncation_duplicate_and_sky_box() -> No
     assert feats["geom_duplicate_count"] >= 1.0
     assert feats["geom_trunc_conflict_count"] >= 1.0
     assert feats["geom_perspective_outlier_count"] >= 1.0
-    assert {"OCCLUSION_CONFLICT", "DUPLICATE_BOX", "TRUNCATION_CONFLICT", "PERSPECTIVE_OUTLIER"}.issubset(
-        issue_types
-    )
+    assert {"OCCLUSION_CONFLICT", "DUPLICATE_BOX", "TRUNCATION_CONFLICT", "PERSPECTIVE_OUTLIER"}.issubset(issue_types)
 
 
 def test_clean_geometry_frame_triggers_zero_violations() -> None:
@@ -109,8 +107,7 @@ def test_model_disagreement_catches_sahi_missing_class_swap_and_suppresses_night
 def test_rushed_annotation_telemetry_detection() -> None:
     cfg = load_config()
     boxes = [
-        BBoxAnnotation(ann_id=i + 1, category="car", bbox=[60.0 * i + 20, 400, 60.0 * i + 70, 450])
-        for i in range(10)
+        BBoxAnnotation(ann_id=i + 1, category="car", bbox=[60.0 * i + 20, 400, 60.0 * i + 70, 450]) for i in range(10)
     ]
     rushed_frame = FrameRecord(
         image_id="rushed.jpg",
@@ -254,3 +251,132 @@ def test_ioa_same_class_vs_cross_class_and_free_angle_auto_disable() -> None:
     assert "TRUNCATION_CONFLICT" not in issue_types
     assert "OCCLUSION_CONFLICT" not in issue_types
     assert "PERSPECTIVE_OUTLIER" not in issue_types
+
+
+# --- Ported from feat/bang-preflight-and-prelabel (perspective veto + 4-edge boundary rule) ---
+
+
+def test_perspective_outlier_detector_veto_suppresses_valid_and_catches_sky_sliver() -> None:
+    from src.signals.geometry_rules import build_batch_geometry_stats
+
+    cfg = load_config()
+    batch_frames: list[FrameRecord] = []
+    for k in range(30):
+        scale = 0.5 + 0.5 * (k / 29.0)
+        y2 = 340.0 + 300.0 * scale
+        h = 35.0 + 115.0 * scale
+        w = 1.6 * h
+        batch_frames.append(
+            FrameRecord(
+                image_id=f"persp_{k:02d}.jpg",
+                cvat_frame=k,
+                width=1280,
+                height=720,
+                annotations=[
+                    BBoxAnnotation(
+                        ann_id=1,
+                        category="sedan",
+                        bbox=[300.0, y2 - h, 300.0 + w, y2],
+                        occluded=False,
+                        truncated=False,
+                    ),
+                ],
+            )
+        )
+
+    stats = build_batch_geometry_stats(batch_frames, cfg)
+    test_frame = FrameRecord(
+        image_id="persp_eval.jpg",
+        cvat_frame=31,
+        width=1280,
+        height=720,
+        annotations=[
+            # 1. Large close sedan -> valid under 1/d^2 perspective
+            BBoxAnnotation(
+                ann_id=1, category="sedan", bbox=[200.0, 330.0, 720.0, 680.0], occluded=False, truncated=False
+            ),
+            # 2. Wide sideways sedan (ar=3.71) -> valid orientation
+            BBoxAnnotation(
+                ann_id=2, category="sedan", bbox=[500.0, 410.0, 760.0, 480.0], occluded=False, truncated=False
+            ),
+            # 3. Sloped-road sedan moderately above median horizon (y2_norm=0.444) -> valid terrain
+            BBoxAnnotation(
+                ann_id=3, category="sedan", bbox=[100.0, 260.0, 200.0, 320.0], occluded=False, truncated=False
+            ),
+            # 4. Degenerate paper-thin sliver (ar=16.67, no detector confirm) -> MUST flag
+            BBoxAnnotation(
+                ann_id=4, category="sedan", bbox=[300.0, 420.0, 500.0, 432.0], occluded=False, truncated=False
+            ),
+            # 5. Genuine sky-floating large sedan (y2_norm=0.25, h=120, no detector confirm) -> MUST flag
+            BBoxAnnotation(
+                ann_id=5, category="sedan", bbox=[800.0, 60.0, 980.0, 180.0], occluded=False, truncated=False
+            ),
+            # 6. Same sky-floating sedan WITH matching detector confirmation -> MUST be vetoed
+            BBoxAnnotation(
+                ann_id=6, category="sedan", bbox=[990.0, 60.0, 1170.0, 180.0], occluded=False, truncated=False
+            ),
+        ],
+        predictions=[
+            ModelPrediction(
+                pred_id=1,
+                category="sedan",
+                bbox=[992.0, 62.0, 1168.0, 178.0],
+                confidence=0.80,
+                source="full",
+            ),
+        ],
+    )
+    _, reasons = evaluate_geometry_and_attribute_rules(test_frame, cfg, batch_stats=stats)
+    persp_ids = {r.annotation_id for r in reasons if r.issue_type == "PERSPECTIVE_OUTLIER"}
+    assert 1 not in persp_ids
+    assert 2 not in persp_ids
+    assert 3 not in persp_ids
+    assert 4 in persp_ids
+    assert 5 in persp_ids
+    assert 6 not in persp_ids
+
+
+def test_boundary_mismatch_allows_slightly_loose_and_1side_occlusion_but_catches_severe_loose_tight_shift() -> None:
+    cfg = load_config()
+    frame = FrameRecord(
+        image_id="bm_eval.jpg",
+        cvat_frame=1,
+        width=1280,
+        height=720,
+        annotations=[
+            # 1. Slightly loose car box (~5% padding, IoU ~0.82) -> MUST NOT flag
+            BBoxAnnotation(ann_id=1, category="car", bbox=[94.0, 396.0, 226.0, 484.0], occluded=False, truncated=False),
+            # 2. 1-side occluded car (3 edges within 1px, left edge cut by occluder) -> MUST NOT flag
+            BBoxAnnotation(ann_id=2, category="car", bbox=[382.0, 401.0, 419.0, 479.0], occluded=True, truncated=False),
+            # 3. All-around loose car box even with occluded=True (+25px/20px all 4 sides, IoU=0.44) -> MUST flag
+            BBoxAnnotation(ann_id=3, category="car", bbox=[475.0, 380.0, 625.0, 500.0], occluded=True, truncated=False),
+            # 4. All-around tight car box (-22px/-16px all 4 sides, IoU=0.38) -> MUST flag
+            BBoxAnnotation(
+                ann_id=4, category="car", bbox=[722.0, 416.0, 798.0, 464.0], occluded=False, truncated=False
+            ),
+            # 5. Unoccluded severely shifted car box (+55px horizontal shift, IoU=0.36) -> MUST flag
+            BBoxAnnotation(
+                ann_id=5, category="car", bbox=[955.0, 402.0, 1075.0, 482.0], occluded=False, truncated=False
+            ),
+        ],
+        predictions=[
+            ModelPrediction(
+                pred_id=1, category="car", bbox=[100.0, 400.0, 220.0, 480.0], confidence=0.85, source="full"
+            ),
+            ModelPrediction(
+                pred_id=2, category="car", bbox=[300.0, 400.0, 420.0, 480.0], confidence=0.85, source="full"
+            ),
+            ModelPrediction(
+                pred_id=3, category="car", bbox=[500.0, 400.0, 600.0, 480.0], confidence=0.85, source="full"
+            ),
+            ModelPrediction(
+                pred_id=4, category="car", bbox=[700.0, 400.0, 820.0, 480.0], confidence=0.85, source="full"
+            ),
+            ModelPrediction(
+                pred_id=5, category="car", bbox=[900.0, 400.0, 1020.0, 480.0], confidence=0.85, source="full"
+            ),
+        ],
+    )
+    _, reasons = evaluate_model_disagreement(frame, cfg)
+    bm_ids = {r.annotation_id for r in reasons if r.issue_type == "BOUNDARY_MISMATCH"}
+    assert bm_ids == {3, 4, 5}

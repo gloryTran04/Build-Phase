@@ -10,7 +10,6 @@ from src.ranker.active_learning import (
     simulate_active_learning_session,
 )
 from src.ranker.meta_ranker import SpotlightQCMetaRanker
-from src.ranker.triage_queue import build_ranked_review_queue
 from src.schemas import (
     BBoxAnnotation,
     ErrorGroundTruth,
@@ -31,10 +30,15 @@ from src.signals.extractor import extract_batch_signals
 
 def test_domain_assignment_and_empirical_bayes_cleanlab_thresholds() -> None:
     cfg = load_config()
-    assert assign_frame_domain(SceneAttributes(weather="rainy", timeofday="daytime", brightness=130.0)) == "adverse_weather"
+    assert (
+        assign_frame_domain(SceneAttributes(weather="rainy", timeofday="daytime", brightness=130.0))
+        == "adverse_weather"
+    )
     assert assign_frame_domain(SceneAttributes(weather="clear", timeofday="night", brightness=45.0)) == "night_clear"
     assert assign_frame_domain(SceneAttributes(weather="clear", timeofday="dawn/dusk", brightness=90.0)) == "dawn_dusk"
-    assert assign_frame_domain(SceneAttributes(weather="clear", timeofday="daytime", brightness=150.0)) == "daytime_clear"
+    assert (
+        assign_frame_domain(SceneAttributes(weather="clear", timeofday="daytime", brightness=150.0)) == "daytime_clear"
+    )
     # Optical fallback when timeofday is daytime/unknown but image is very dark
     assert assign_frame_domain(SceneAttributes(weather="clear", timeofday="daytime", brightness=52.0)) == "night_clear"
 
@@ -83,7 +87,7 @@ def test_covariate_shift_weights_and_domain_adapted_ranker() -> None:
     # Source: mostly daytime (85% day, 15% night); Target: 90% night/rain
     for i in range(40):
         is_night = i >= 34
-        is_err = (i % 4 == 0)
+        is_err = i % 4 == 0
         anns = [BBoxAnnotation(ann_id=1, category="car", bbox=[120, 380, 260, 470])]
         preds = [ModelPrediction(pred_id=1, category="car", bbox=[120, 380, 260, 470], confidence=0.88)]
         if is_err:
@@ -111,7 +115,9 @@ def test_covariate_shift_weights_and_domain_adapted_ranker() -> None:
                 predictions=preds,
             )
         )
-        source_gts.append(ErrorGroundTruth(image_id=f"src_{i:02d}.jpg", has_error=is_err, has_safety_critical_error=is_err))
+        source_gts.append(
+            ErrorGroundTruth(image_id=f"src_{i:02d}.jpg", has_error=is_err, has_safety_critical_error=is_err)
+        )
 
     for j in range(24):
         target_frames.append(
@@ -227,7 +233,9 @@ def test_online_active_learning_reranking_and_sequential_lift() -> None:
                         pattern_key=pk,
                         message_vi="Cảnh báo kiểm thử",
                     )
-                ] if i < 38 else [],
+                ]
+                if i < 38
+                else [],
             )
         )
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import ClassVar
 
 import numpy as np
 from PIL import Image
@@ -71,7 +72,7 @@ def test_predict_image_to_predictions_onnx_uses_cpu_and_static_imgsz(monkeypatch
     calls: list[dict[str, object]] = []
 
     class FakeYOLO:
-        names = {2: "car", 99: "unknown_class"}
+        names: ClassVar[dict[int, str]] = {2: "car", 99: "unknown_class"}
 
         def __init__(self, path: str, task: str = "detect") -> None:
             self.path = path
@@ -79,7 +80,7 @@ def test_predict_image_to_predictions_onnx_uses_cpu_and_static_imgsz(monkeypatch
 
         def predict(self, crop_im, **kwargs):
             calls.append(kwargs)
-            w_crop, h_crop = crop_im.size
+            w_crop, _h_crop = crop_im.size
             # Return distinct small box when predicting on a SAHI sub-crop (< 400px wide)
             if w_crop < 400:
                 boxes = _FakeBoxes(

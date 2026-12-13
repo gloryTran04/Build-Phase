@@ -2,16 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import shutil
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 from PIL import Image
 
 from src.data.bdd100k_parser import compute_image_optical_stats
-from src.data.error_simulator import _box_area, _intersection_area, inject_realistic_human_errors
+from src.data.error_simulator import inject_realistic_human_errors
+from src.geometry import box_area, intersection_area
 from src.schemas import (
     BBoxAnnotation,
     ErrorGroundTruth,
@@ -117,11 +116,11 @@ def build_real_coco_dataset_and_predictions(
         raw_boxes.sort(key=lambda p: p[1][3])
         annotations: list[BBoxAnnotation] = []
         for idx_b, (cat, box) in enumerate(raw_boxes, start=1):
-            area_self = max(_box_area(box), 1.0)
+            area_self = max(box_area(box), 1.0)
             max_cov = 0.0
             for _, closer in raw_boxes[idx_b:]:
                 if closer[3] >= box[3] + 3.0:
-                    max_cov = max(max_cov, _intersection_area(box, closer) / area_self)
+                    max_cov = max(max_cov, intersection_area(box, closer) / area_self)
             is_occ = max_cov > 0.32
             is_trunc = box[0] <= 3.0 or box[1] <= 3.0 or box[2] >= w - 3.0 or box[3] >= h - 3.0
             annotations.append(
@@ -165,8 +164,8 @@ def build_real_coco_dataset_and_predictions(
             pred_id += 1
 
         # 2x2 overlapping slices to mimic SAHI on real photos
-        with Image.open(dst_img) as im_rgb:
-            im_rgb = im_rgb.convert("RGB")
+        with Image.open(dst_img) as im_src:
+            im_rgb = im_src.convert("RGB")
             sw = int(w * 0.6)
             sh = int(h * 0.6)
             offsets = [(0, 0), (w - sw, 0), (0, h - sh), (w - sw, h - sh)]

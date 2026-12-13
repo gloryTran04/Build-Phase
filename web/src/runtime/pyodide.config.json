@@ -1,0 +1,5 @@
+{
+  "version": "314.0.8",
+  "cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+  "packages": ["numpy", "scipy", "pandas", "scikit-learn", "pyarrow", "pillow", "pyyaml", "pydantic", "joblib", "fastapi", "requests"]
+}

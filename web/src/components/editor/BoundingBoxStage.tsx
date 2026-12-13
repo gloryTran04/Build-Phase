@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { BBoxAnnotation, FrameDetail } from "../../types/qc";
 import { ZincButton } from "../ui/Primitives";
+import { useI18n } from "../../i18n";
 
 const CLASS_HEX: Record<string, string> = {
   car: "#38bdf8",
@@ -85,6 +86,7 @@ export function BoundingBoxStage({
   onResetOriginal: () => void;
   onSmartFixReason: (reasonIdx: number) => void;
 }) {
+  const { t } = useI18n();
   const svgRef = useRef<SVGSVGElement>(null);
   const [toolMode, setToolMode] = useState<"select" | "draw">("select");
   const [drawClass, setDrawClass] = useState<string>("car");
@@ -98,11 +100,15 @@ export function BoundingBoxStage({
   const imgH = frame.height || 720;
   const [viewBox, setViewBox] = useState({ vx: 0, vy: 0, vw: imgW, vh: imgH });
 
-  useEffect(() => {
-    setViewBox({ vx: 0, vy: 0, vw: frame.width || 1280, vh: frame.height || 720 });
+  // Reset zoom, undo history and tool when another frame is opened.
+  const frameKey = `${frame.image_id}:${imgW}x${imgH}`;
+  const [shownFrameKey, setShownFrameKey] = useState(frameKey);
+  if (shownFrameKey !== frameKey) {
+    setShownFrameKey(frameKey);
+    setViewBox({ vx: 0, vy: 0, vw: imgW, vh: imgH });
     setUndoStack([]);
     setToolMode("select");
-  }, [frame.image_id, frame.width, frame.height]);
+  }
 
   const zoom = imgW / Math.max(1, viewBox.vw);
 
@@ -191,11 +197,23 @@ export function BoundingBoxStage({
     });
   };
 
-  const onWheel = (e: React.WheelEvent<SVGSVGElement>) => {
-    e.preventDefault();
-    const pt = clientToImage(e.clientX, e.clientY);
-    zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, pt.x, pt.y);
-  };
+  // Wheel zoom needs a non-passive listener: React registers onWheel as passive, so calling
+  // preventDefault there neither stops the page from scrolling nor stays quiet in the console.
+  const wheelZoomRef = useRef<(e: WheelEvent) => void>(() => {});
+  useEffect(() => {
+    wheelZoomRef.current = (e: WheelEvent) => {
+      e.preventDefault();
+      const pt = clientToImage(e.clientX, e.clientY);
+      zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, pt.x, pt.y);
+    };
+  });
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const listener = (e: WheelEvent) => wheelZoomRef.current(e);
+    svg.addEventListener("wheel", listener, { passive: false });
+    return () => svg.removeEventListener("wheel", listener);
+  }, []);
 
   const onMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
     if (spacePressed || e.button === 1) {
@@ -370,7 +388,7 @@ export function BoundingBoxStage({
             onClick={() => setToolMode("select")}
           >
             <MousePointer className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Select / Edit</span>
+            <span>{t("Select / Edit")}</span>
           </ZincButton>
 
           <ZincButton
@@ -379,7 +397,7 @@ export function BoundingBoxStage({
             onClick={() => setToolMode("draw")}
           >
             <PlusSquare className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Draw [N]</span>
+            <span>{t("Draw [N]")}</span>
           </ZincButton>
 
           {toolMode === "draw" && (
@@ -401,21 +419,21 @@ export function BoundingBoxStage({
             variant="outline"
             disabled={undoStack.length === 0}
             onClick={handleUndo}
-            title="Undo [Ctrl+Z]"
+            title={t("Undo [Ctrl+Z]")}
           >
             <Undo2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Undo</span>
+            <span>{t("Undo")}</span>
           </ZincButton>
 
           <div className="h-4 w-px bg-border mx-0.5" />
 
-          <ZincButton size="xs" variant="ghost" onClick={() => zoomBy(1.25)} title="Zoom in">
+          <ZincButton size="xs" variant="ghost" onClick={() => zoomBy(1.25)} title={t("Zoom in")}>
             <ZoomIn className="w-3.5 h-3.5" />
           </ZincButton>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
             {zoom.toFixed(1)}x
           </span>
-          <ZincButton size="xs" variant="ghost" onClick={() => zoomBy(0.8)} title="Zoom out">
+          <ZincButton size="xs" variant="ghost" onClick={() => zoomBy(0.8)} title={t("Zoom out")}>
             <ZoomOut className="w-3.5 h-3.5" />
           </ZincButton>
           {zoom > 1.02 && (
@@ -423,7 +441,7 @@ export function BoundingBoxStage({
               size="xs"
               variant="ghost"
               onClick={() => setViewBox({ vx: 0, vy: 0, vw: imgW, vh: imgH })}
-              title="Reset zoom"
+              title={t("Reset zoom")}
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </ZincButton>
@@ -438,12 +456,12 @@ export function BoundingBoxStage({
               onChange={(e) => setShowAllBoxes(e.target.checked)}
               className="accent-primary"
             />
-            <span>All ({draftBoxes.length})</span>
+            <span>{t("All ({n})", { n: draftBoxes.length })}</span>
           </label>
 
           <label
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer select-none"
-            title="Overlay 5-View Ensemble & SAHI predictions [M]"
+            title={t("Overlay 5-View Ensemble & SAHI predictions [M]")}
           >
             <input
               type="checkbox"
@@ -452,13 +470,13 @@ export function BoundingBoxStage({
               className="accent-primary"
             />
             <Eye className="w-3.5 h-3.5" />
-            <span>Ensemble [M]</span>
+            <span>{t("Ensemble [M]")}</span>
           </label>
 
           {frame.is_edited && (
-            <ZincButton size="xs" variant="outline" onClick={onResetOriginal} title="Restore original dataset labels">
+            <ZincButton size="xs" variant="outline" onClick={onResetOriginal} title={t("Restore original dataset labels")}>
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset</span>
+              <span>{t("Reset")}</span>
             </ZincButton>
           )}
 
@@ -469,17 +487,16 @@ export function BoundingBoxStage({
             onClick={onSaveAndRescore}
           >
             <Check className="w-3.5 h-3.5" strokeWidth={2} />
-            <span>{isSaving ? "Scoring..." : isDirty ? "Save & Re-Score*" : "Re-Score"}</span>
+            <span>{isSaving ? t("Scoring...") : isDirty ? t("Save & Re-Score*") : t("Re-Score")}</span>
           </ZincButton>
         </div>
       </div>
 
-      {/* Native 1280x720 HD Interactive SVG Viewport */}
+      {/* Image viewport: boxes are drawn in image pixel coordinates */}
       <div className="relative bg-[#09090b] select-none overflow-hidden flex items-center justify-center">
         <svg
           ref={svgRef}
           viewBox={`${viewBox.vx} ${viewBox.vy} ${viewBox.vw} ${viewBox.vh}`}
-          onWheel={onWheel}
           onMouseDown={onMouseDown}
           className={`w-full h-auto block max-h-[540px] ${
             spacePressed ? "cursor-grab" : toolMode === "draw" ? "cursor-crosshair" : "cursor-default"
@@ -584,7 +601,7 @@ export function BoundingBoxStage({
             );
           })}
 
-          {/* Missing Object & Accidental Deletion Ghost Hints (Click to 1-Click Insert!) */}
+          {/* Hints for missing or deleted boxes: click one to insert it */}
           {frame.reasons
             .filter((r) => r.annotation_id === null && r.bbox_hint !== null)
             .map((r) => {
@@ -624,7 +641,7 @@ export function BoundingBoxStage({
                     fontFamily="monospace"
                     fontWeight={700}
                   >
-                    + {r.issue_type === "ACCIDENTAL_DELETION" ? "RESTORE" : "ADD"}: {r.target_class}
+                    + {r.issue_type === "ACCIDENTAL_DELETION" ? t("RESTORE") : t("ADD")}: {r.target_class}
                   </text>
                 </g>
               );
@@ -683,9 +700,9 @@ export function BoundingBoxStage({
       {/* Bottom Selected Box Direct Attribute & Coordinate Inspector Bar */}
       <div className="px-3 py-2 border-t border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground">Box:</span>
+          <span className="text-muted-foreground">{t("Box:")}</span>
           <span className="font-mono font-semibold">
-            {selectedBox ? `#${selectedBox.ann_id}` : "None (click box)"}
+            {selectedBox ? `#${selectedBox.ann_id}` : t("None (click box)")}
           </span>
 
           <select
@@ -755,17 +772,17 @@ export function BoundingBoxStage({
           <span className="font-mono text-muted-foreground tabular-nums">
             {selectedBox
               ? `[${selectedBox.bbox.map((v) => Math.round(v)).join(", ")}]`
-              : `${imgW}x${imgH} · Wheel Zoom · Space+Drag Pan`}
+              : t("{w}x{h} · Wheel Zoom · Space+Drag Pan", { w: imgW, h: imgH })}
           </span>
           <ZincButton
             size="xs"
             variant="destructive"
             disabled={!selectedBox}
             onClick={handleDeleteSelected}
-            title="Delete selected box [Del]"
+            title={t("Delete selected box [Del]")}
           >
             <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Delete</span>
+            <span>{t("Delete")}</span>
           </ZincButton>
         </div>
       </div>

@@ -85,7 +85,7 @@ class ErrorGroundTruth:
 
 @dataclass
 class SuspectRegion:
-    """Pinpointed suspect box or image region with Vietnamese explanation."""
+    """Pinpointed suspect box or image region with Vietnamese (and English) explanation."""
 
     issue_type: str
     severity: str  # "CRITICAL" | "HIGH" | "MEDIUM" | "LOW"
@@ -95,6 +95,7 @@ class SuspectRegion:
     target_class: str
     pattern_key: str
     message_vi: str
+    message_en: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

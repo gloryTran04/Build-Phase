@@ -1,1 +1,1 @@
-"""FastAPI production backend for SpotlightQC v2.0 (M13)."""
+"""HTTP API of SpotlightQC (FastAPI)."""

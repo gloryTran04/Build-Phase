@@ -71,9 +71,7 @@ RANKER_FEATURE_COLS: list[str] = [
     "hazard_amplified_risk",
 ]
 
-VISION_FEATURE_COLS: list[str] = [
-    c for c in RANKER_FEATURE_COLS if not c.startswith("tel_")
-]
+VISION_FEATURE_COLS: list[str] = [c for c in RANKER_FEATURE_COLS if not c.startswith("tel_")]
 
 
 def _col_arr(df: pd.DataFrame, col: str) -> np.ndarray:
@@ -107,7 +105,7 @@ class _QCInteractionFeatureAugmenter(BaseEstimator, TransformerMixin):
     def __init__(self, col_names: list[str]) -> None:
         self.col_names = col_names
 
-    def fit(self, X: np.ndarray, y: Any = None) -> "_QCInteractionFeatureAugmenter":
+    def fit(self, X: np.ndarray, y: Any = None) -> _QCInteractionFeatureAugmenter:
         self._idx = {name: i for i, name in enumerate(self.col_names)}
         return self
 
@@ -181,7 +179,9 @@ class _SignedLogLogisticClassifier(ClassifierMixin, BaseEstimator):
     def _squash(X: np.ndarray) -> np.ndarray:
         return np.sign(X) * np.log1p(np.abs(X))
 
-    def fit(self, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray | None = None) -> "_SignedLogLogisticClassifier":
+    def fit(
+        self, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray | None = None
+    ) -> _SignedLogLogisticClassifier:
         self._scaler = StandardScaler()
         Xs = self._scaler.fit_transform(self._squash(X))
         self._clf = LogisticRegression(C=self.C, max_iter=1000, random_state=self.random_state)
@@ -264,9 +264,7 @@ class SpotlightQCMetaRanker:
         y = np.array([1 if gt.has_error else 0 for gt in ground_truths], dtype=np.int32)
         weights = np.array(
             [
-                1.35
-                if gt.has_safety_critical_error
-                else (1.15 if len(gt.injected_errors) >= 2 else 1.0)
+                1.35 if gt.has_safety_critical_error else (1.15 if len(gt.injected_errors) >= 2 else 1.0)
                 for gt in ground_truths
             ],
             dtype=np.float64,
@@ -277,7 +275,7 @@ class SpotlightQCMetaRanker:
         self,
         feature_df: pd.DataFrame,
         ground_truths: list[ErrorGroundTruth],
-    ) -> "SpotlightQCMetaRanker":
+    ) -> SpotlightQCMetaRanker:
         y, sample_weight = self._make_targets_and_weights(ground_truths)
         X_full = feature_df[self.feature_cols].to_numpy(dtype=np.float64)
         self.model = self._build_estimator(self.feature_cols)
@@ -295,12 +293,10 @@ class SpotlightQCMetaRanker:
         source_df: pd.DataFrame,
         source_ground_truths: list[ErrorGroundTruth],
         target_df: pd.DataFrame,
-    ) -> "SpotlightQCMetaRanker":
+    ) -> SpotlightQCMetaRanker:
         """Train Meta-Ranker with Covariate-Shift Importance Weighting toward an unlabeled Target domain."""
         y, base_weight = self._make_targets_and_weights(source_ground_truths)
-        da_weights = compute_covariate_shift_weights(
-            source_df, target_df, random_state=self.random_state
-        )
+        da_weights = compute_covariate_shift_weights(source_df, target_df, random_state=self.random_state)
         combined_weight = base_weight * da_weights
 
         X_full = source_df[self.feature_cols].to_numpy(dtype=np.float64)
@@ -333,7 +329,7 @@ class SpotlightQCMetaRanker:
         try:
             X = feature_df[active_cols].to_numpy(dtype=np.float64)
             Xt = X
-            for step_name, step_tr in active_pipe.steps[:-1]:
+            for _step_name, step_tr in active_pipe.steps[:-1]:
                 Xt = step_tr.transform(Xt)
             voting_est = active_pipe.steps[-1][1]
             member_probs = np.vstack([est.predict_proba(Xt)[:, 1] for est in voting_est.estimators_])
@@ -420,9 +416,7 @@ class SpotlightQCMetaRanker:
             except Exception:
                 shap_vals_abs = None
 
-        perm = permutation_importance(
-            active_model, X, y, n_repeats=6, random_state=self.random_state
-        )
+        perm = permutation_importance(active_model, X, y, n_repeats=6, random_state=self.random_state)
         imp_mean = shap_vals_abs if shap_vals_abs is not None else perm.importances_mean
         imp_df = pd.DataFrame(
             {
@@ -449,7 +443,7 @@ class SpotlightQCMetaRanker:
         )
 
     @classmethod
-    def load(cls, model_path: Path | str) -> "SpotlightQCMetaRanker":
+    def load(cls, model_path: Path | str) -> SpotlightQCMetaRanker:
         payload: dict[str, Any] = joblib.load(Path(model_path))
         inst = cls()
         inst.feature_cols = payload["feature_cols"]
@@ -466,6 +460,7 @@ class SpotlightQCMetaRanker:
 # ---------------------------------------------------------------------------
 # Baseline Rankers for Honest Apples-to-Apples M13 Benchmarking
 # ---------------------------------------------------------------------------
+
 
 def score_random_baseline(n_frames: int, seed: int = 42) -> np.ndarray:
     """Baseline 1: Random 20% spot-check ordering."""
@@ -519,7 +514,7 @@ def score_single_model_naive_baseline(frames: list[FrameRecord]) -> np.ndarray:
             if best_iou < 0.35:
                 unmatched_anns += 1
 
-        scores[idx] = mismatch_score + 0.55 * abs(len(full_preds) - len(anns)) + 0.35 * (
-            unmatched_preds + unmatched_anns
+        scores[idx] = (
+            mismatch_score + 0.55 * abs(len(full_preds) - len(anns)) + 0.35 * (unmatched_preds + unmatched_anns)
         )
     return scores

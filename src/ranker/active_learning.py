@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import time
 from collections import Counter, defaultdict
 from dataclasses import replace
-import time
 from typing import Any
 
 import numpy as np
@@ -254,7 +254,7 @@ class ActiveLabelCleaningEngine:
             u_val = float(unc_map.get(iid, 0.15))
             new_reasons = list(item.reasons)
 
-            # Apply explicit 1-click pattern dismissals if any
+            # Apply the alert patterns the reviewer dismissed
             if dismissed and new_reasons:
                 removed_c = sum(r.risk_contribution for r in new_reasons if r.pattern_key in dismissed)
                 new_reasons = [r for r in new_reasons if r.pattern_key not in dismissed]
@@ -350,11 +350,7 @@ def simulate_active_learning_session(
         )
         # Pick top `take_n` uninspected frames
         take_n = min(step_size, k_budget - len(inspected_order))
-        uninspected = [
-            (acq_scores[idx], image_ids[idx])
-            for idx in range(n_total)
-            if image_ids[idx] not in decisions
-        ]
+        uninspected = [(acq_scores[idx], image_ids[idx]) for idx in range(n_total) if image_ids[idx] not in decisions]
         uninspected.sort(key=lambda pair: pair[0], reverse=True)
 
         for _, chosen_id in uninspected[:take_n]:

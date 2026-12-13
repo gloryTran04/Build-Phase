@@ -1,7 +1,8 @@
-import React, { useState } from "react";
-import { CloudDownload, FileUp, Link2, Send } from "lucide-react";
-import { qcApi } from "../api/client";
+import React, { useEffect, useState } from "react";
+import { Cpu, CloudDownload, FileUp, Link2, Send } from "lucide-react";
+import { qcApi, type InferenceStatus, type UploadJob } from "../api/client";
 import { ZincButton } from "../components/ui/Primitives";
+import { useI18n } from "../i18n";
 
 export function CvatSyncUploadPage({
   budgetPct,
@@ -10,8 +11,15 @@ export function CvatSyncUploadPage({
   budgetPct: number;
   onDatasetIngested: (datasetId: string, msg: string) => void;
 }) {
+  const { t } = useI18n();
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState("");
+  const [job, setJob] = useState<UploadJob | null>(null);
+  const [inference, setInference] = useState<InferenceStatus | null>(null);
+
+  useEffect(() => {
+    qcApi.getInferenceStatus().then(setInference).catch(() => setInference(null));
+  }, []);
 
   const [baseUrl, setBaseUrl] = useState("https://app.cvat.ai");
   const [apiToken, setApiToken] = useState("");
@@ -28,23 +36,47 @@ export function CvatSyncUploadPage({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     setUploading(true);
-    setUploadMsg(`Ingesting & scoring '${file.name}' across all 12 defect detectors...`);
+    setJob(null);
+    setUploadMsg(t("Ingesting & scoring '{name}' across all 12 defect detectors...", { name: file.name }));
     try {
-      const res = await qcApi.uploadBatch(file);
-      setUploadMsg(`Loaded ${res.total_frames} frames from ${file.name}.`);
-      onDatasetIngested(res.dataset_id, `Uploaded & scored ${file.name} (${res.total_frames} frames)`);
+      let cur = await qcApi.startUploadJob(file);
+      setJob(cur);
+      while (cur.status !== "done" && cur.status !== "error") {
+        await new Promise((r) => setTimeout(r, 1200));
+        cur = await qcApi.getUploadJob(cur.job_id);
+        setJob(cur);
+      }
+      if (cur.status === "error" || !cur.dataset_id) {
+        throw new Error(cur.error || "Upload failed");
+      }
+      const ls = cur.live_stats;
+      const detail =
+        ls && ls.detected > 0
+          ? " " + t("Live detector scored {n} new images ({s} s/img).", { n: ls.detected, s: ls.sec_per_image ?? "-" })
+          : "";
+      const noImg = ls && ls.no_image > 0 ? " " + t("{n} frames had no image file: geometry checks only.", { n: ls.no_image }) : "";
+      setUploadMsg(t("Loaded {n} frames from {name}.", { n: cur.total_frames, name: file.name }) + detail + noImg);
+      onDatasetIngested(cur.dataset_id, t("Uploaded & scored {name} ({n} frames)", { name: file.name, n: cur.total_frames }));
     } catch (err) {
-      setUploadMsg(`Upload error: ${(err as Error).message}`);
+      setUploadMsg(t("Upload error: {err}", { err: (err as Error).message }));
     } finally {
       setUploading(false);
     }
   };
 
+  const stageLabel = (j: UploadJob) => {
+    if (j.status === "parsing") return t("Reading annotations...");
+    if (j.status === "detecting") return t("Running detector on new images {d}/{n}", { d: j.done, n: j.total });
+    if (j.status === "scoring") return t("Scoring with 12 detectors and meta-ranker...");
+    return "";
+  };
+
   const handleTestCvat = async () => {
     setCvatBusy(true);
-    setCvatStatus("Testing CVAT API connection...");
+    setCvatStatus(t("Testing CVAT API connection..."));
     try {
       const res = await qcApi.cvatConnect({
         base_url: baseUrl,
@@ -59,9 +91,9 @@ export function CvatSyncUploadPage({
           setJobId(String(res.tasks[0].job_ids[0]));
         }
       }
-      setCvatStatus(`Connected to ${res.url} — found ${res.tasks.length} accessible tasks.`);
+      setCvatStatus(t("Connected to {url} — found {n} accessible tasks.", { url: res.url, n: res.tasks.length }));
     } catch (err) {
-      setCvatStatus(`Connection error: ${(err as Error).message}`);
+      setCvatStatus(t("Connection error: {err}", { err: (err as Error).message }));
     } finally {
       setCvatBusy(false);
     }
@@ -69,7 +101,7 @@ export function CvatSyncUploadPage({
 
   const handlePullJob = async () => {
     setCvatBusy(true);
-    setCvatStatus(`Pulling frames & shapes from Task #${taskId} / Job #${jobId}...`);
+    setCvatStatus(t("Pulling frames & shapes from Task #{task} / Job #{job}...", { task: taskId, job: jobId }));
     try {
       const res = await qcApi.cvatPullJob({
         base_url: baseUrl,
@@ -80,13 +112,13 @@ export function CvatSyncUploadPage({
         job_id: Number(jobId),
         download_missing_images: true,
       });
-      setCvatStatus(`Pulled ${res.total_frames} frames into SpotlightQC.`);
+      setCvatStatus(t("Pulled {n} frames into SpotlightQC.", { n: res.total_frames }));
       onDatasetIngested(
         res.dataset_id,
-        `Synced CVAT Task #${taskId} / Job #${jobId} (${res.total_frames} frames)`
+        t("Synced CVAT Task #{task} / Job #{job} ({n} frames)", { task: taskId, job: jobId, n: res.total_frames })
       );
     } catch (err) {
-      setCvatStatus(`Pull error: ${(err as Error).message}`);
+      setCvatStatus(t("Pull error: {err}", { err: (err as Error).message }));
     } finally {
       setCvatBusy(false);
     }
@@ -94,7 +126,7 @@ export function CvatSyncUploadPage({
 
   const handlePushIssues = async () => {
     setCvatBusy(true);
-    setCvatStatus(`Pushing anchored defect Issue pins to CVAT Job #${jobId}...`);
+    setCvatStatus(t("Pushing anchored defect Issue pins to CVAT Job #{job}...", { job: jobId }));
     try {
       const res = await qcApi.cvatPushIssues({
         base_url: baseUrl,
@@ -106,10 +138,10 @@ export function CvatSyncUploadPage({
         budget_pct: budgetPct,
       });
       setCvatStatus(
-        `Created ${res.created_count} CVAT Issue pins (${res.skipped_duplicate} duplicates skipped).`
+        t("Created {n} CVAT Issue pins ({d} duplicates skipped).", { n: res.created_count, d: res.skipped_duplicate })
       );
     } catch (err) {
-      setCvatStatus(`Push error: ${(err as Error).message}`);
+      setCvatStatus(t("Push error: {err}", { err: (err as Error).message }));
     } finally {
       setCvatBusy(false);
     }
@@ -123,10 +155,10 @@ export function CvatSyncUploadPage({
           <FileUp className="w-5 h-5 text-muted-foreground" strokeWidth={1.75} />
           <div>
             <div className="font-semibold text-[13px]">
-              Upload Real Annotation Batch (CVAT XML / BDD100K JSON / YOLO ZIP)
+              {t("Upload Real Annotation Batch (CVAT XML / BDD100K JSON / YOLO ZIP)")}
             </div>
             <div className="text-xs text-muted-foreground">
-              Drop any real export from CVAT or team members to audit with all 12 defect detectors and edit in-app.
+              {t("Drop any real export from CVAT or team members to audit with all 12 defect detectors and edit in-app.")}
             </div>
           </div>
         </div>
@@ -134,10 +166,10 @@ export function CvatSyncUploadPage({
         <label className="block border border-dashed border-border rounded-lg p-8 text-center hover:bg-accent/40 cursor-pointer transition-colors">
           <FileUp className="w-7 h-7 mx-auto text-muted-foreground mb-2" strokeWidth={1.5} />
           <div className="font-medium text-xs">
-            {uploading ? "Scoring batch..." : "Click to select .xml, .json, or .zip archive"}
+            {uploading ? t("Scoring batch...") : t("Click to select .xml, .json, or .zip archive")}
           </div>
           <div className="text-[11px] text-muted-foreground mt-1 font-mono">
-            Supports CVAT for Images 1.1 (.xml), BDD100K (.json), or .zip (images/ + labels/)
+            {t("Supports CVAT for Images 1.1 (.xml), BDD100K (.json), or .zip (images/ + labels/)")}
           </div>
           <input
             type="file"
@@ -147,6 +179,43 @@ export function CvatSyncUploadPage({
             className="hidden"
           />
         </label>
+
+        <div className="flex items-start gap-2 text-[11px] text-muted-foreground">
+          <Cpu className="w-3.5 h-3.5 mt-px shrink-0" strokeWidth={1.75} />
+          {inference?.enabled ? (
+            <span>
+              {t("New images without cached predictions are scored live on CPU by {model}{tta}.", {
+                model: inference.model ?? "-",
+                tta: inference.hflip_tta ? " + flip TTA" : "",
+              })}{" "}
+              {t("Max {n} new images per batch.", { n: inference.max_images_per_upload })}
+            </span>
+          ) : (
+            <span>{t("Live detector unavailable: only images with cached predictions get model-based checks.")}</span>
+          )}
+        </div>
+
+        {uploading && job && job.status !== "done" && job.status !== "error" && (
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-[11px] font-mono text-muted-foreground">
+              <span>{stageLabel(job)}</span>
+              <span className="tabular-nums">{job.elapsed_sec ?? 0}s</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-full bg-foreground/70 transition-all"
+                style={{
+                  width:
+                    job.status === "scoring"
+                      ? "100%"
+                      : job.total > 0
+                        ? `${Math.round((job.done / job.total) * 100)}%`
+                        : "4%",
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {uploadMsg && (
           <div className="p-3 rounded-md border border-border bg-muted/40 font-mono text-xs">
@@ -161,17 +230,17 @@ export function CvatSyncUploadPage({
           <Link2 className="w-5 h-5 text-muted-foreground" strokeWidth={1.75} />
           <div>
             <div className="font-semibold text-[13px]">
-              Live CVAT Server Bridge (app.cvat.ai / Local CVAT)
+              {t("Live CVAT Server Bridge (app.cvat.ai / Local CVAT)")}
             </div>
             <div className="text-xs text-muted-foreground">
-              Pull live Job frames &amp; annotations into SpotlightQC or push defect pins directly onto CVAT frames.
+              {t("Pull live Job frames & annotations into SpotlightQC or push defect pins directly onto CVAT frames.")}
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <label className="space-y-1">
-            <span className="text-muted-foreground">CVAT Base URL</span>
+            <span className="text-muted-foreground">{t("CVAT Base URL")}</span>
             <input
               type="text"
               value={baseUrl}
@@ -180,7 +249,7 @@ export function CvatSyncUploadPage({
             />
           </label>
           <label className="space-y-1">
-            <span className="text-muted-foreground">Personal Access Token</span>
+            <span className="text-muted-foreground">{t("Personal Access Token")}</span>
             <input
               type="password"
               placeholder="Token..."
@@ -190,7 +259,7 @@ export function CvatSyncUploadPage({
             />
           </label>
           <label className="space-y-1">
-            <span className="text-muted-foreground">Or Username</span>
+            <span className="text-muted-foreground">{t("Or Username")}</span>
             <input
               type="text"
               value={username}
@@ -199,7 +268,7 @@ export function CvatSyncUploadPage({
             />
           </label>
           <label className="space-y-1">
-            <span className="text-muted-foreground">Password</span>
+            <span className="text-muted-foreground">{t("Password")}</span>
             <input
               type="password"
               value={password}
@@ -229,7 +298,7 @@ export function CvatSyncUploadPage({
             />
           </label>
           <label className="space-y-1">
-            <span className="text-muted-foreground">Min Push Risk</span>
+            <span className="text-muted-foreground">{t("Min Push Risk")}</span>
             <input
               type="number"
               value={minRiskScore}
@@ -242,15 +311,15 @@ export function CvatSyncUploadPage({
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <ZincButton disabled={cvatBusy} onClick={handleTestCvat}>
             <Link2 className="w-3.5 h-3.5" />
-            <span>Test Connection</span>
+            <span>{t("Test Connection")}</span>
           </ZincButton>
           <ZincButton variant="primary" disabled={cvatBusy} onClick={handlePullJob}>
             <CloudDownload className="w-3.5 h-3.5" />
-            <span>Pull CVAT Job</span>
+            <span>{t("Pull CVAT Job")}</span>
           </ZincButton>
           <ZincButton disabled={cvatBusy} onClick={handlePushIssues}>
             <Send className="w-3.5 h-3.5" />
-            <span>Push Slice Issues to CVAT</span>
+            <span>{t("Push Slice Issues to CVAT")}</span>
           </ZincButton>
         </div>
 

@@ -25,9 +25,7 @@ def evaluate_ranking_metrics(
 
     order = np.argsort(-scores, kind="mergesort")
     has_err = np.array([1 if gt.has_error else 0 for gt in ground_truths], dtype=np.int32)[order]
-    has_safety = np.array(
-        [1 if gt.has_safety_critical_error else 0 for gt in ground_truths], dtype=np.int32
-    )[order]
+    has_safety = np.array([1 if gt.has_safety_critical_error else 0 for gt in ground_truths], dtype=np.int32)[order]
     bug_counts = np.array([len(gt.injected_errors) for gt in ground_truths], dtype=np.int32)[order]
 
     total_err_frames = max(1, int(has_err.sum()))
@@ -56,9 +54,7 @@ def evaluate_ranking_metrics(
     manual_secs = np.array(
         [
             base_sec
-            + per_box_sec
-            * len(frames[i].annotations)
-            * (1.18 if frames[i].scene_attrs.timeofday == "night" else 1.0)
+            + per_box_sec * len(frames[i].annotations) * (1.18 if frames[i].scene_attrs.timeofday == "night" else 1.0)
             for i in order
         ],
         dtype=np.float64,

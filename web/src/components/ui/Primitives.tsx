@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, PlusCircle, RotateCcw } from "lucide-react";
 import type { DetectorAuditRow, PriorityTier } from "../../types/qc";
+import { useI18n } from "../../i18n";
 
 export function TierBadge({
   tier,
@@ -82,6 +83,7 @@ export function FacetedDetectorPopover({
   selected: string[];
   onChange: (codes: string[]) => void;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -105,23 +107,23 @@ export function FacetedDetectorPopover({
     <div ref={ref} className="relative">
       <ZincButton variant="dashed" onClick={() => setOpen((o) => !o)}>
         <PlusCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
-        <span>Defect Detectors</span>
+        <span>{t("Defect Detectors")}</span>
         <span className="ml-1 px-1.5 py-0.2 rounded bg-muted text-foreground font-mono text-xs tabular-nums">
-          {selected.length === 0 ? "All 12" : `${selected.length} / 12`}
+          {selected.length === 0 ? t("All 12") : `${selected.length} / 12`}
         </span>
       </ZincButton>
 
       {open && (
         <div className="absolute left-0 top-9 z-40 w-80 rounded-lg border border-border bg-popover text-popover-foreground shadow-xl p-2">
           <div className="flex items-center justify-between px-2 py-1.5 border-b border-border text-xs">
-            <span className="font-semibold">12 Defect Detectors</span>
+            <span className="font-semibold">{t("12 Defect Detectors")}</span>
             {selected.length > 0 && (
               <button
                 onClick={() => onChange([])}
                 className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="w-3 h-3" />
-                Clear filter
+                {t("Clear filter")}
               </button>
             )}
           </div>
@@ -148,7 +150,7 @@ export function FacetedDetectorPopover({
                     <span className="truncate">
                       <span className="font-mono text-xs block leading-tight">{d.code}</span>
                       <span className="text-[11px] text-muted-foreground block leading-tight">
-                        {d.family}
+                        {t(d.family)}
                       </span>
                     </span>
                   </span>

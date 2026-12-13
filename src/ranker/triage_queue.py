@@ -11,7 +11,7 @@ import pandas as pd
 from src.schemas import FrameRecord, RankedFrameResult, SuspectRegion
 
 
-def _assign_priority_tier(risk_score: float) -> str:
+def assign_priority_tier(risk_score: float) -> str:
     if risk_score >= 72.0:
         return "CRITICAL"
     if risk_score >= 48.0:
@@ -69,6 +69,10 @@ def build_ranked_review_queue(
                         f"Ảnh độ khó cao ({sa.timeofday}, {sa.weather}, {len(frame.annotations)} box) "
                         f"— nên kiểm tra lướt nhanh"
                     ),
+                    message_en=(
+                        f"Hard scene ({sa.timeofday}, {sa.weather}, {len(frame.annotations)} boxes) "
+                        f"— worth a quick look"
+                    ),
                 )
             )
 
@@ -99,7 +103,7 @@ def build_ranked_review_queue(
                 cvat_frame=frame.cvat_frame,
                 risk_score=risk_score,
                 raw_prob=prob,
-                priority_tier=_assign_priority_tier(risk_score),
+                priority_tier=assign_priority_tier(risk_score),
                 estimated_manual_sec=manual_sec,
                 estimated_spotlight_sec=spotlight_sec,
                 cvat_url=cvat_url,
@@ -118,7 +122,7 @@ def recompute_queue_with_dismissed_patterns(
     queue: list[RankedFrameResult],
     dismissed_pattern_keys: set[str],
 ) -> list[RankedFrameResult]:
-    """1-Click Active Calibration: suppress dismissed false-alarm patterns across the entire batch."""
+    """Suppress alert patterns the reviewer marked as false alarms, across the whole batch."""
     if not dismissed_pattern_keys:
         return queue
 
@@ -137,7 +141,7 @@ def recompute_queue_with_dismissed_patterns(
             penalty = min(cloned.risk_score - 3.0, removed_contrib * 1.15)
             cloned.risk_score = round(max(2.0, cloned.risk_score - penalty), 2)
             cloned.raw_prob = round(cloned.risk_score / 100.0, 4)
-            cloned.priority_tier = _assign_priority_tier(cloned.risk_score)
+            cloned.priority_tier = assign_priority_tier(cloned.risk_score)
             cloned.reasons = kept_reasons
 
         updated.append(cloned)
@@ -160,9 +164,7 @@ def compute_smart_stopping_summary(
 
     total_expected_bugs = sum(item.raw_prob for item in queue)
     captured_expected_bugs = sum(item.raw_prob for item in queue[:k_budget])
-    estimated_recall_pct = (
-        (captured_expected_bugs / max(total_expected_bugs, 1e-6)) * 100.0
-    )
+    estimated_recall_pct = (captured_expected_bugs / max(total_expected_bugs, 1e-6)) * 100.0
 
     total_manual_min = sum(item.estimated_manual_sec for item in queue) / 60.0
     pilot_budget_min = sum(item.estimated_spotlight_sec for item in queue[:k_budget]) / 60.0
@@ -184,9 +186,7 @@ def compute_smart_stopping_summary(
     live_safe_to_stop = False
     recent_hit_rate: float | None = None
     if live_decisions and len(live_decisions) >= min(10, window):
-        reviewed_in_order = [
-            item for item in queue if item.image_id in live_decisions
-        ]
+        reviewed_in_order = [item for item in queue if item.image_id in live_decisions]
         tail = reviewed_in_order[-min(len(reviewed_in_order), window) :]
         hits = sum(1 for item in tail if live_decisions[item.image_id] == "confirmed_bug")
         recent_hit_rate = hits / max(1, len(tail))

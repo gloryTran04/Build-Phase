@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from src.config import BDD100K_CLASSES, VULNERABLE_ROAD_USERS
+from src.geometry import box_area, compute_iou, intersection_area
 from src.schemas import (
     BBoxAnnotation,
     ErrorGroundTruth,
@@ -42,26 +43,6 @@ CLASS_COLORS: dict[str, tuple[int, int, int]] = {
     "traffic light": (255, 230, 75),
     "traffic sign": (235, 110, 210),
 }
-
-
-def _intersection_area(box_a: list[float], box_b: list[float]) -> float:
-    ix1 = max(box_a[0], box_b[0])
-    iy1 = max(box_a[1], box_b[1])
-    ix2 = min(box_a[2], box_b[2])
-    iy2 = min(box_a[3], box_b[3])
-    return max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
-
-
-def _box_area(box: list[float]) -> float:
-    return max(0.0, box[2] - box[0]) * max(0.0, box[3] - box[1])
-
-
-def _compute_iou(box_a: list[float], box_b: list[float]) -> float:
-    inter = _intersection_area(box_a, box_b)
-    if inter <= 0.0:
-        return 0.0
-    union = _box_area(box_a) + _box_area(box_b) - inter
-    return inter / max(union, 1e-6)
 
 
 def inject_realistic_human_errors(
@@ -112,12 +93,8 @@ def inject_realistic_human_errors(
         should_corrupt = bool(corrupt_draws[frame_idx] < err_prob) and len(anns) >= 2
         if not should_corrupt:
             # Normal careful annotation timing
-            expected_sec = 8.0 + 3.8 * len(anns) * (
-                1.2 if f_copy.scene_attrs.timeofday == "night" else 1.0
-            )
-            f_copy.scene_attrs.annotation_time_sec = float(
-                max(4.0, rng.normal(expected_sec, expected_sec * 0.16))
-            )
+            expected_sec = 8.0 + 3.8 * len(anns) * (1.2 if f_copy.scene_attrs.timeofday == "night" else 1.0)
+            f_copy.scene_attrs.annotation_time_sec = float(max(4.0, rng.normal(expected_sec, expected_sec * 0.16)))
             noisy_frames.append(f_copy)
             ground_truths.append(
                 ErrorGroundTruth(
@@ -135,13 +112,9 @@ def inject_realistic_human_errors(
 
         # ~35% of buggy frames exhibit rushed end-of-shift behavior
         is_rushed = bool(rng.random() < 0.35)
-        expected_sec = 8.0 + 3.8 * len(anns) * (
-            1.2 if f_copy.scene_attrs.timeofday == "night" else 1.0
-        )
+        expected_sec = 8.0 + 3.8 * len(anns) * (1.2 if f_copy.scene_attrs.timeofday == "night" else 1.0)
         if is_rushed:
-            f_copy.scene_attrs.annotation_time_sec = float(
-                max(2.2, expected_sec * rng.uniform(0.18, 0.34))
-            )
+            f_copy.scene_attrs.annotation_time_sec = float(max(2.2, expected_sec * rng.uniform(0.18, 0.34)))
         else:
             f_copy.scene_attrs.annotation_time_sec = float(
                 max(4.0, rng.normal(expected_sec * 0.88, expected_sec * 0.18))
@@ -194,8 +167,7 @@ def inject_realistic_human_errors(
 
             elif defect_type == "CLASS_CONFUSION":
                 confusable = [
-                    a for a in available
-                    if a.category in active_swaps and (a.area >= 420.0 or len(available) == 1)
+                    a for a in available if a.category in active_swaps and (a.area >= 420.0 or len(available) == 1)
                 ]
                 if not confusable:
                     confusable = [a for a in available if a.category in active_swaps]
@@ -212,8 +184,7 @@ def inject_realistic_human_errors(
                             "from_category": old_cat,
                             "to_category": new_cat,
                             "bbox": victim.bbox,
-                            "safety_critical": old_cat in VULNERABLE_ROAD_USERS
-                            or new_cat in VULNERABLE_ROAD_USERS,
+                            "safety_critical": old_cat in VULNERABLE_ROAD_USERS or new_cat in VULNERABLE_ROAD_USERS,
                         }
                     )
 
@@ -253,9 +224,8 @@ def inject_realistic_human_errors(
                         "ann_id": victim.ann_id,
                         "category": victim.category,
                         "bbox": victim.bbox,
-                        "iou_with_clean": round(_compute_iou(orig_box, victim.bbox), 3),
-                        "safety_critical": victim.category in VULNERABLE_ROAD_USERS
-                        and orig_box[3] > 460,
+                        "iou_with_clean": round(compute_iou(orig_box, victim.bbox), 3),
+                        "safety_critical": victim.category in VULNERABLE_ROAD_USERS and orig_box[3] > 460,
                     }
                 )
 
@@ -267,13 +237,14 @@ def inject_realistic_human_errors(
                         continue
                     max_cov = 0.0
                     for b in f_copy.annotations:
-                        if b.ann_id != a.ann_id and b.bbox[3] >= a.bbox[3] + 4.0 and _compute_iou(a.bbox, b.bbox) < 0.72:
-                            max_cov = max(max_cov, _intersection_area(a.bbox, b.bbox) / max(a.area, 1.0))
+                        if b.ann_id != a.ann_id and b.bbox[3] >= a.bbox[3] + 4.0 and compute_iou(a.bbox, b.bbox) < 0.72:
+                            max_cov = max(max_cov, intersection_area(a.bbox, b.bbox) / max(a.area, 1.0))
                     if max_cov >= 0.44:
                         phys_occ_candidates.append(a)
                 occ_candidates = phys_occ_candidates
                 trunc_candidates = [
-                    a for a in available
+                    a
+                    for a in available
                     if a.truncated
                     and a.area > 260.0
                     and (
@@ -577,19 +548,15 @@ def generate_synthetic_bdd100k_benchmark(
                 0.28,
             )
         )
-        blur_score = float(
-            np.clip(rng.normal(115.0 if is_adverse else 175.0, 35.0), 35.0, 320.0)
-        )
+        blur_score = float(np.clip(rng.normal(115.0 if is_adverse else 175.0, 35.0), 35.0, 320.0))
 
-        n_objs = int(
-            rng.integers(5, 22) if scene == "city street" else rng.integers(3, 14)
-        )
+        n_objs = int(rng.integers(5, 22) if scene == "city street" else rng.integers(3, 14))
         raw_boxes: list[tuple[str, list[float]]] = []
         for _ in range(n_objs):
             cat = str(rng.choice(BDD100K_CLASSES, p=class_probs_prior))
             box = _sample_clean_box(rng, cat)
             # Avoid accidental near-identical duplicate boxes in clean GT
-            if any(_compute_iou(box, prev_b) > 0.62 for _, prev_b in raw_boxes):
+            if any(compute_iou(box, prev_b) > 0.62 for _, prev_b in raw_boxes):
                 continue
             raw_boxes.append((cat, box))
 
@@ -598,17 +565,15 @@ def generate_synthetic_bdd100k_benchmark(
 
         annotations: list[BBoxAnnotation] = []
         for ann_idx, (cat, box) in enumerate(raw_boxes):
-            area_self = max(_box_area(box), 1.0)
+            area_self = max(box_area(box), 1.0)
             # Check if any closer object (higher index => larger y2) covers > 32% of this object
             max_covered = 0.0
             for _, closer_box in raw_boxes[ann_idx + 1 :]:
                 if closer_box[3] >= box[3] + 4.0:
-                    cov = _intersection_area(box, closer_box) / area_self
+                    cov = intersection_area(box, closer_box) / area_self
                     max_covered = max(max_covered, cov)
             is_occluded = max_covered > 0.32
-            is_truncated = (
-                box[0] <= 3.0 or box[1] <= 3.0 or box[2] >= 1277.0 or box[3] >= 717.0
-            )
+            is_truncated = box[0] <= 3.0 or box[1] <= 3.0 or box[2] >= 1277.0 or box[3] >= 717.0
             annotations.append(
                 BBoxAnnotation(
                     ann_id=ann_idx + 1,
@@ -678,7 +643,7 @@ def generate_synthetic_bdd100k_benchmark(
             for _ in range(n_glare_fps):
                 fp_cat = str(rng.choice(["car", "pedestrian", "traffic light"]))
                 fp_box = _sample_clean_box(rng, fp_cat)
-                if any(_compute_iou(fp_box, a.bbox) > 0.20 for a in annotations):
+                if any(compute_iou(fp_box, a.bbox) > 0.20 for a in annotations):
                     continue
                 fp_conf = float(rng.uniform(0.45, 0.59))
                 predictions.append(

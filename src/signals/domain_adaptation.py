@@ -80,25 +80,22 @@ def estimate_domain_cleanlab_thresholds(
     remain statistically stable:
         t_{c, d} = (n_{c, d} / (n_{c, d} + tau)) * mean_{c, d} + (tau / (n_{c, d} + tau)) * t_c_global
     """
-    from src.signals.cccl_confident_learning import _consolidate_predictions
+    from src.signals.cccl_confident_learning import consolidate_predictions
 
     base_cfg = config.get("signals", {}).get("base_class_thresholds", {})
     global_confs: dict[str, list[float]] = defaultdict(list)
-    domain_confs: dict[str, dict[str, list[float]]] = {
-        d: defaultdict(list) for d in OPERATIONAL_DOMAINS
-    }
+    domain_confs: dict[str, dict[str, list[float]]] = {d: defaultdict(list) for d in OPERATIONAL_DOMAINS}
 
     for frame in frames:
         if not frame.annotations or not frame.predictions:
             continue
         dom = assign_frame_domain(frame.scene_attrs)
-        preds = _consolidate_predictions(frame.predictions)
+        preds = consolidate_predictions(frame.predictions)
         for ann in frame.annotations:
             best_conf = 0.0
             for p in preds:
-                if p.category == ann.category and compute_iou(ann.bbox, p.bbox) >= 0.55:
-                    if p.confidence > best_conf:
-                        best_conf = p.confidence
+                if p.category == ann.category and p.confidence > best_conf and compute_iou(ann.bbox, p.bbox) >= 0.55:
+                    best_conf = p.confidence
             if best_conf > 0.0:
                 global_confs[ann.category].append(best_conf)
                 domain_confs[dom][ann.category].append(best_conf)
@@ -107,10 +104,7 @@ def estimate_domain_cleanlab_thresholds(
     global_tc: dict[str, float] = {}
     for cat in all_cats:
         vals = global_confs.get(cat, [])
-        if len(vals) >= 5:
-            t_val = float(np.mean(vals))
-        else:
-            t_val = 0.85 * float(base_cfg.get(cat, 0.58))
+        t_val = float(np.mean(vals)) if len(vals) >= 5 else 0.85 * float(base_cfg.get(cat, 0.58))
         global_tc[cat] = float(np.clip(t_val, 0.42, 0.78))
 
     stratified: dict[str, dict[str, float]] = {"__global__": global_tc}
@@ -220,7 +214,7 @@ class DomainRelativeRiskCalibrator(BaseEstimator, TransformerMixin):
         sigma = max(1.4826 * mad, 0.7413 * iqr, 0.15)
         return med, sigma
 
-    def fit(self, X: np.ndarray, y: Any = None) -> "DomainRelativeRiskCalibrator":
+    def fit(self, X: np.ndarray, y: Any = None) -> DomainRelativeRiskCalibrator:
         self._idx = {name: i for i, name in enumerate(self.col_names)}
         doms = assign_domain_ids_from_array(X, self._idx)
         self._global_stats: dict[str, tuple[float, float]] = {}
@@ -250,9 +244,7 @@ class DomainRelativeRiskCalibrator(BaseEstimator, TransformerMixin):
             z_out = np.zeros(n, dtype=np.float64)
 
             # Unsupervised Test-Time Batch Alignment when batch is large enough
-            batch_med, batch_sig = (
-                self._med_sigma(vals) if n >= self.min_group_frames * 2 else self._global_stats[sig]
-            )
+            batch_med, batch_sig = self._med_sigma(vals) if n >= self.min_group_frames * 2 else self._global_stats[sig]
             for d_id in range(4):
                 mask = doms == d_id
                 cnt = int(mask.sum())

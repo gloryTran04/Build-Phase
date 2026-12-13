@@ -16,9 +16,7 @@ VALID_CLASSES = set(BDD100K_CLASSES)
 
 def parse_cvat_xml(xml_source: Path | str) -> list[FrameRecord]:
     """Parse CVAT for Images 1.1 XML file or XML string into FrameRecord objects."""
-    if isinstance(xml_source, Path) or (
-        isinstance(xml_source, str) and not xml_source.lstrip().startswith("<")
-    ):
+    if isinstance(xml_source, Path) or (isinstance(xml_source, str) and not xml_source.lstrip().startswith("<")):
         tree = ET.parse(Path(xml_source))
         root = tree.getroot()
     else:

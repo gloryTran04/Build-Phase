@@ -155,9 +155,13 @@ def test_stage2_boundary_recovery_and_tiny_jitter_or_distant_sign_ghost_suppress
             # 1. Severely shrunken box inside true car (IoU=0.18 < 0.30, IoA=1.0) -> Stage-2 BOUNDARY_MISMATCH
             BBoxAnnotation(ann_id=10, category="car", bbox=[220, 405, 265, 435], occluded=False, truncated=False),
             # 2. Tiny distant traffic sign (16x20=320 px^2) with 3px WBF padding -> MUST NOT trigger BOUNDARY_MISMATCH
-            BBoxAnnotation(ann_id=11, category="traffic sign", bbox=[600, 240, 616, 260], occluded=False, truncated=False),
+            BBoxAnnotation(
+                ann_id=11, category="traffic sign", bbox=[600, 240, 616, 260], occluded=False, truncated=False
+            ),
             # 3. Small distant traffic sign missed by detector at night (20x25=500 px^2) -> MUST NOT trigger GHOST_BOX
-            BBoxAnnotation(ann_id=12, category="traffic sign", bbox=[810, 230, 830, 255], occluded=False, truncated=False),
+            BBoxAnnotation(
+                ann_id=12, category="traffic sign", bbox=[810, 230, 830, 255], occluded=False, truncated=False
+            ),
             # 4. Large sky reflection ghost box (90x80=7200 px^2, y2=210 < 0.40*720) -> MUST trigger GHOST_BOX
             BBoxAnnotation(ann_id=13, category="car", bbox=[350, 130, 440, 210], occluded=False, truncated=False),
         ],
@@ -186,4 +190,3 @@ def test_stage2_boundary_recovery_and_tiny_jitter_or_distant_sign_ghost_suppress
     assert ("GHOST_BOX", 12) not in by_type_id
     assert ("GHOST_BOX", 13) in by_type_id
     assert not any(r.issue_type == "MISSING_OBJECT" for r in reasons)
-

@@ -136,8 +136,7 @@ def predict_image_to_predictions(
             matched["sources"].add(cand["source"])
             w_sum = sum(m["confidence"] for m in matched["members"])
             matched["bbox"] = [
-                sum(m["bbox"][k] * m["confidence"] for m in matched["members"]) / max(1e-9, w_sum)
-                for k in range(4)
+                sum(m["bbox"][k] * m["confidence"] for m in matched["members"]) / max(1e-9, w_sum) for k in range(4)
             ]
 
     n_views_total = 2 if use_tta else 1
@@ -186,10 +185,7 @@ def predict_image_to_predictions(
     consolidated.sort(key=lambda p: p["confidence"], reverse=True)
     final_preds: list[ModelPrediction] = []
     for item in consolidated:
-        if any(
-            k.category != item["category"] and compute_iou(k.bbox, item["bbox"]) >= 0.75
-            for k in final_preds
-        ):
+        if any(k.category != item["category"] and compute_iou(k.bbox, item["bbox"]) >= 0.75 for k in final_preds):
             continue
         final_preds.append(
             ModelPrediction(
@@ -222,16 +218,20 @@ def build_frame_from_uploaded_image(
     lap = -4.0 * gray[1:-1, 1:-1] + gray[:-2, 1:-1] + gray[2:, 1:-1] + gray[1:-1, :-2] + gray[1:-1, 2:]
     blur_score = float(np.var(lap))
 
-    anns = list(annotations) if annotations is not None else [
-        BBoxAnnotation(
-            ann_id=i + 1,
-            category=p.category,
-            bbox=list(p.bbox),
-            occluded=False,
-            truncated=False,
-        )
-        for i, p in enumerate(predictions)
-    ]
+    anns = (
+        list(annotations)
+        if annotations is not None
+        else [
+            BBoxAnnotation(
+                ann_id=i + 1,
+                category=p.category,
+                bbox=list(p.bbox),
+                occluded=False,
+                truncated=False,
+            )
+            for i, p in enumerate(predictions)
+        ]
+    )
 
     frame = FrameRecord(
         image_id=image_id,
@@ -272,9 +272,7 @@ def audit_single_image_with_cccl(
         use_sahi=use_sahi,
         use_tta=use_tta,
     )
-    frame, metrics = build_frame_from_uploaded_image(
-        image_id, image, preds, annotations=annotations
-    )
+    frame, metrics = build_frame_from_uploaded_image(image_id, image, preds, annotations=annotations)
 
     if annotations is None:
         _, geom_reasons = evaluate_geometry_and_attribute_rules(frame, cfg)

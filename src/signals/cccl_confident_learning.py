@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from dataclasses import dataclass
-import math
 from typing import Any
 
 import numpy as np
@@ -30,7 +30,7 @@ class ConsensusPrediction:
     dual_scale: bool
 
 
-def _consolidate_predictions(predictions: list[ModelPrediction]) -> list[ConsensusPrediction]:
+def consolidate_predictions(predictions: list[ModelPrediction]) -> list[ConsensusPrediction]:
     """Merge overlapping same-class predictions and extract CCCL consensus metadata."""
     if not predictions:
         return []
@@ -70,19 +70,14 @@ def _consolidate_predictions(predictions: list[ModelPrediction]) -> list[Consens
         else:
             w1 = matched["confidence"]
             w2 = float(pred.confidence)
-            matched["bbox"] = [
-                (matched["bbox"][i] * w1 + pred.bbox[i] * w2) / max(1e-9, w1 + w2)
-                for i in range(4)
-            ]
+            matched["bbox"] = [(matched["bbox"][i] * w1 + pred.bbox[i] * w2) / max(1e-9, w1 + w2) for i in range(4)]
             matched["confidence"] = max(matched["confidence"], float(pred.confidence))
             matched["votes"] = max(matched["votes"], votes)
             matched["vote_ratio"] = max(matched["vote_ratio"], vote_ratio)
             matched["has_yolo"] = matched["has_yolo"] or has_yolo
             matched["has_full"] = matched["has_full"] or has_full
             matched["has_sahi"] = matched["has_sahi"] or has_sahi
-            matched["dual_scale"] = matched["dual_scale"] or dual_scale or (
-                matched["has_full"] and matched["has_sahi"]
-            )
+            matched["dual_scale"] = matched["dual_scale"] or dual_scale or (matched["has_full"] and matched["has_sahi"])
 
     return [
         ConsensusPrediction(
@@ -110,13 +105,12 @@ def estimate_cleanlab_class_thresholds(
     for frame in frames:
         if not frame.annotations or not frame.predictions:
             continue
-        preds = _consolidate_predictions(frame.predictions)
+        preds = consolidate_predictions(frame.predictions)
         for ann in frame.annotations:
             best_conf = 0.0
             for p in preds:
-                if p.category == ann.category and compute_iou(ann.bbox, p.bbox) >= 0.55:
-                    if p.confidence > best_conf:
-                        best_conf = p.confidence
+                if p.category == ann.category and p.confidence > best_conf and compute_iou(ann.bbox, p.bbox) >= 0.55:
+                    best_conf = p.confidence
             if best_conf > 0.0:
                 confs_by_class[ann.category].append(best_conf)
 
@@ -124,10 +118,7 @@ def estimate_cleanlab_class_thresholds(
     all_cats = set(BDD100K_CLASSES) | set(confs_by_class.keys()) | set(base_cfg.keys())
     for cat in all_cats:
         vals = confs_by_class.get(cat, [])
-        if len(vals) >= 5:
-            t_val = float(np.mean(vals))
-        else:
-            t_val = 0.85 * float(base_cfg.get(cat, 0.58))
+        t_val = float(np.mean(vals)) if len(vals) >= 5 else 0.85 * float(base_cfg.get(cat, 0.58))
         thresholds[cat] = float(np.clip(t_val, 0.42, 0.78))
     return thresholds
 
@@ -153,13 +144,10 @@ def evaluate_cccl_frame(
 
     if class_thresholds is None:
         base_cfg = sig_cfg.get("base_class_thresholds", {})
-        class_thresholds = {
-            c: float(np.clip(0.85 * float(base_cfg.get(c, 0.58)), 0.42, 0.78))
-            for c in BDD100K_CLASSES
-        }
+        class_thresholds = {c: float(np.clip(0.85 * float(base_cfg.get(c, 0.58)), 0.42, 0.78)) for c in BDD100K_CLASSES}
 
     anns = frame.annotations
-    preds = _consolidate_predictions(frame.predictions)
+    preds = consolidate_predictions(frame.predictions)
     n_anns, n_preds = len(anns), len(preds)
 
     matched_anns: set[int] = set()
@@ -175,8 +163,10 @@ def evaluate_cccl_frame(
                 iou_mat[i, j] = iou
                 if iou >= 0.28:
                     ioa = compute_ioa(ann.bbox, pred.bbox)
-                    cls_bonus = 0.18 if ann.category == pred.category else (
-                        0.08 if (ann.category, pred.category) in confusion_set else 0.0
+                    cls_bonus = (
+                        0.18
+                        if ann.category == pred.category
+                        else (0.08 if (ann.category, pred.category) in confusion_set else 0.0)
                     )
                     cost[i, j] = -(0.80 * iou + 0.20 * ioa + cls_bonus + 0.05 * pred.vote_ratio)
         row_ind, col_ind = linear_sum_assignment(cost)
@@ -278,9 +268,7 @@ def evaluate_cccl_frame(
         eff_shift = (env_tc_shift * 0.35) if is_domain_stratified else env_tc_shift
         tc = min(0.84, base_tc + (eff_shift * 0.5 if pred.dual_scale else eff_shift))
         consensus_factor = (
-            (0.55 + 0.45 * pred.vote_ratio)
-            * (1.0 if pred.has_yolo else 0.45)
-            * (1.08 if pred.dual_scale else 1.0)
+            (0.55 + 0.45 * pred.vote_ratio) * (1.0 if pred.has_yolo else 0.45) * (1.08 if pred.dual_scale else 1.0)
         )
         is_small_sign_or_light = pred.category in {"traffic sign", "traffic light"}
         tc_mult = 0.86 if is_small_sign_or_light else 0.62
@@ -301,8 +289,8 @@ def evaluate_cccl_frame(
             contrib = min(55.0, (14.0 + 38.0 * score) * sw)
             sev = "CRITICAL" if (pred.category in VULNERABLE_ROAD_USERS or contrib >= 34.0) else "HIGH"
             cx = int(0.5 * (pred.bbox[0] + pred.bbox[2]))
-            cy = int(0.5 * (pred.bbox[1] + pred.bbox[3]))
             pos_vi = "bên trái" if cx < 425 else ("giữa đường" if cx < 855 else "bên phải")
+            pos_en = "on the left" if cx < 425 else ("in the middle of the road" if cx < 855 else "on the right")
             reasons.append(
                 SuspectRegion(
                     issue_type="MISSING_OBJECT",
@@ -315,6 +303,10 @@ def evaluate_cccl_frame(
                     message_vi=(
                         f"[CCCL] Nghi bỏ sót '{pred.category}' ở vùng {pos_vi} "
                         f"(đồng thuận {pred.vote_ratio * 100:.0f}%, conf={pred.confidence:.2f} vs t_c={tc:.2f})"
+                    ),
+                    message_en=(
+                        f"[CCCL] Possible missing '{pred.category}' {pos_en} "
+                        f"(consensus {pred.vote_ratio * 100:.0f}%, conf={pred.confidence:.2f} vs t_c={tc:.2f})"
                     ),
                 )
             )
@@ -345,9 +337,7 @@ def evaluate_cccl_frame(
         if ann.category != pred.category and iou >= 0.46:
             pair = (ann.category, pred.category)
             neighbor_same = any(
-                k != ann_idx
-                and anns[k].category == pred.category
-                and compute_iou(anns[k].bbox, pred.bbox) >= 0.28
+                k != ann_idx and anns[k].category == pred.category and compute_iou(anns[k].bbox, pred.bbox) >= 0.28
                 for k in range(n_anns)
             )
             if not neighbor_same:
@@ -384,6 +374,10 @@ def evaluate_cccl_frame(
                             message_vi=(
                                 f"[CCCL] Box #{ann.ann_id} gán '{ann.category}' nhưng nghi nhầm với "
                                 f"'{pred.category}' (Cleanlab margin={margin:.2f}, đồng thuận={pred.vote_ratio * 100:.0f}%)"
+                            ),
+                            message_en=(
+                                f"[CCCL] Box #{ann.ann_id} is labeled '{ann.category}' but looks like "
+                                f"'{pred.category}' (Cleanlab margin={margin:.2f}, consensus={pred.vote_ratio * 100:.0f}%)"
                             ),
                         )
                     )
@@ -427,18 +421,17 @@ def evaluate_cccl_frame(
                 and (pred.votes >= 2.0 or pred.confidence >= 0.75)
                 and (
                     (c_gap >= (0.35 + occ_extra) and pred.confidence >= 0.64)
-                    or (
-                        pred.confidence >= 0.66
-                        and iou < (good_iou - 0.10 - occ_extra)
-                        and log_scale_err >= 0.30
-                    )
+                    or (pred.confidence >= 0.66 and iou < (good_iou - 0.10 - occ_extra) and log_scale_err >= 0.30)
                 )
             )
             if is_severe_stage2 or is_substantial_stage1:
                 contrib = min(40.0, (12.0 + 36.0 * max(c_gap, good_iou - iou)) * (0.85 + 0.15 * sw))
-                shape_desc = "vẽ rộng dư mép (loose)" if area_ratio > 1.22 else (
-                    "cắt hẹp thiếu thân (tight)" if area_ratio < 0.80 else "lệch khung"
+                shape_desc = (
+                    "vẽ rộng dư mép (loose)"
+                    if area_ratio > 1.22
+                    else ("cắt hẹp thiếu thân (tight)" if area_ratio < 0.80 else "lệch khung")
                 )
+                shape_en = "too loose" if area_ratio > 1.22 else ("too tight" if area_ratio < 0.80 else "shifted")
                 reasons.append(
                     SuspectRegion(
                         issue_type="BOUNDARY_MISMATCH",
@@ -450,6 +443,10 @@ def evaluate_cccl_frame(
                         pattern_key=f"BOUNDARY_MISMATCH:{ann.category}",
                         message_vi=(
                             f"[CCCL] Box #{ann.ann_id} ('{ann.category}') nghi {shape_desc} "
+                            f"(IoU={iou:.2f}, ContainmentGap={c_gap:.2f})"
+                        ),
+                        message_en=(
+                            f"[CCCL] Box #{ann.ann_id} ('{ann.category}') looks {shape_en} "
                             f"(IoU={iou:.2f}, ContainmentGap={c_gap:.2f})"
                         ),
                     )
@@ -466,7 +463,11 @@ def evaluate_cccl_frame(
                         unflagged_occ_cont = cov
 
     ghost_scores: list[float] = []
-    is_low_vis_scene = frame.scene_attrs.timeofday == "night" or frame.scene_attrs.weather in {"rainy", "foggy", "snowy"}
+    is_low_vis_scene = frame.scene_attrs.timeofday == "night" or frame.scene_attrs.weather in {
+        "rainy",
+        "foggy",
+        "snowy",
+    }
     for i, ann in enumerate(anns):
         if i in matched_anns or ann.occluded or ann.truncated:
             continue
@@ -496,6 +497,10 @@ def evaluate_cccl_frame(
                         message_vi=(
                             f"[CCCL] Box #{ann.ann_id} ('{ann.category}') không khớp tín hiệu đồng thuận nào "
                             f"(Nghi hộp ma / bóng phản chiếu)"
+                        ),
+                        message_en=(
+                            f"[CCCL] Box #{ann.ann_id} ('{ann.category}') matches no consensus signal "
+                            f"(possible ghost box or reflection)"
                         ),
                     )
                 )

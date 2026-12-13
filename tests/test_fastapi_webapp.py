@@ -1,16 +1,47 @@
-"""End-to-end automated tests for the SpotlightQC v2.0 FastAPI + React Web App backend."""
+"""End-to-end tests for the FastAPI backend of the web app.
+
+The bundled sample task (examples/sample_task_100) is always available, so the core API
+flow runs everywhere, CI included. Tests on the 2,000-frame datasets run only when data/
+has been downloaded.
+"""
 
 from __future__ import annotations
 
-from pathlib import Path
-
+import pytest
 from fastapi.testclient import TestClient
 
 from src.api.server import app
-from src.api.state import ALL_12_DETECTOR_SPECS
 from src.config import PROJECT_ROOT
+from src.workspace import ALL_12_DETECTOR_SPECS, get_workspace_manager
 
 
+def _requires_dataset(dataset_id: str) -> pytest.MarkDecorator:
+    available = dataset_id in get_workspace_manager().dataset_specs
+    return pytest.mark.skipif(not available, reason=f"dataset '{dataset_id}' not downloaded into data/")
+
+
+def test_sample_task_summary_budgets_and_ground_truth() -> None:
+    client = TestClient(app)
+    assert client.get("/api/health").json()["ok"] is True
+    sw = client.post("/api/datasets/switch", json={"dataset_id": "sample_task_100"})
+    assert sw.status_code == 200
+
+    summary = client.get("/api/workspace/summary?slice_mode=top_pct&budget_pct=20").json()
+    assert summary["dataset"]["total_frames"] == 100
+    assert summary["dataset"]["has_ground_truth"] is True
+    assert summary["slice"]["frames_in_slice"] == 20
+    assert {r["code"] for r in summary["detector_audit"]} == {d["code"] for d in ALL_12_DETECTOR_SPECS}
+    # The ranked queue must beat random review (20% budget -> 20% of errors expected).
+    assert summary["slice"]["ground_truth_metrics"]["recall_pct"] > 20.0
+
+    page = client.get("/api/frames?slice_mode=top_pct&budget_pct=20&page_size=5").json()
+    scores = [it["risk_score"] for it in page["items"]]
+    assert scores == sorted(scores, reverse=True)
+    img = client.get(f"/api/images/{page['items'][0]['image_id']}")
+    assert img.status_code == 200 and len(img.content) > 5000
+
+
+@_requires_dataset("team_6class_2k")
 def test_webapp_datasets_and_12_detectors_summary() -> None:
     client = TestClient(app)
     health = client.get("/api/health")
@@ -19,10 +50,10 @@ def test_webapp_datasets_and_12_detectors_summary() -> None:
 
     ds_resp = client.get("/api/datasets").json()
     ds_ids = {d["dataset_id"] for d in ds_resp["datasets"]}
-    assert "vinh_team_6class_2k" in ds_ids
+    assert "team_6class_2k" in ds_ids
     assert "eval_2k_benchmark" in ds_ids
 
-    client.post("/api/datasets/switch", json={"dataset_id": "vinh_team_6class_2k"})
+    client.post("/api/datasets/switch", json={"dataset_id": "team_6class_2k"})
     summary = client.get("/api/workspace/summary?slice_mode=top_pct&budget_pct=20").json()
     assert summary["dataset"]["total_frames"] == 2000
     assert set(summary["dataset"]["annotators"]) >= {"bang", "chau", "giang", "thai", "vinh"}
@@ -40,7 +71,8 @@ def test_webapp_datasets_and_12_detectors_summary() -> None:
 
 def test_webapp_live_box_editing_smart_fix_and_exports() -> None:
     client = TestClient(app)
-    client.post("/api/datasets/switch", json={"dataset_id": "vinh_team_6class_2k"})
+    dataset_id = "team_6class_2k" if "team_6class_2k" in get_workspace_manager().dataset_specs else "sample_task_100"
+    client.post("/api/datasets/switch", json={"dataset_id": dataset_id})
 
     frames = client.get("/api/frames?slice_mode=top_pct&budget_pct=20&page_size=5").json()
     assert len(frames["items"]) > 0
@@ -108,6 +140,7 @@ def test_webapp_live_box_editing_smart_fix_and_exports() -> None:
     assert rst.json()["frame"]["is_edited"] is False
 
 
+@_requires_dataset("eval_2k_benchmark")
 def test_webapp_upload_real_cvat_xml_and_benchmark_switch() -> None:
     client = TestClient(app)
     sample_xml = PROJECT_ROOT / "data" / "sample_cvat_export.xml"
@@ -128,4 +161,4 @@ def test_webapp_upload_real_cvat_xml_and_benchmark_switch() -> None:
     assert bench_sum["slice"]["ground_truth_metrics"]["recall_pct"] >= 65.0
 
     # Return default active dataset to Vinh's 2,000-frame 6-class team CVAT bundle
-    client.post("/api/datasets/switch", json={"dataset_id": "vinh_team_6class_2k"})
+    client.post("/api/datasets/switch", json={"dataset_id": "team_6class_2k"})

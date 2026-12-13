@@ -21,9 +21,7 @@ def evaluate_scene_and_telemetry(
     n_boxes = len(anns)
     n_small_boxes = sum(1 for a in anns if a.area < 40.0 * 40.0)
     n_vru_boxes = sum(1 for a in anns if a.category in VULNERABLE_ROAD_USERS)
-    n_ego_close_vru = sum(
-        1 for a in anns if a.category in VULNERABLE_ROAD_USERS and a.bbox[3] > 460.0
-    )
+    n_ego_close_vru = sum(1 for a in anns if a.category in VULNERABLE_ROAD_USERS and a.bbox[3] > 460.0)
 
     is_night = 1.0 if sa.timeofday == "night" else 0.0
     is_adverse_weather = 1.0 if sa.weather in {"rainy", "foggy", "snowy"} else 0.0
@@ -57,6 +55,10 @@ def evaluate_scene_and_telemetry(
                 message_vi=(
                     f"Tốc độ gán nhanh bất thường: {sa.annotator_id} chỉ mất "
                     f"{sa.annotation_time_sec:.1f}s cho {n_boxes} vật thể ({sec_per_obj:.1f}s/box)"
+                ),
+                message_en=(
+                    f"Unusually fast annotation: {sa.annotator_id} spent only "
+                    f"{sa.annotation_time_sec:.1f}s on {n_boxes} objects ({sec_per_obj:.1f}s/box)"
                 ),
             )
         )

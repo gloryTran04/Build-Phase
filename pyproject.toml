@@ -1,9 +1,43 @@
 [project]
 name = "spotlightqc-m13"
-version = "0.1.0"
+version = "2.0.0"
 description = "SpotlightQC (M13): Multi-Signal Explainable Review Prioritization Assistant for BDD100K & CVAT"
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["notebooks", "web", "demo_video", "outputs", "models", "exports", "./data", "./deploy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "E501",    # long lines are left to the formatter
+    "RUF001",  # Vietnamese text and typographic symbols in user-facing strings
+    "RUF002",
+    "RUF003",
+    "RUF046",  # int(round(x)) is kept: numpy scalars round to numpy floats
+    "B008",    # FastAPI dependency defaults (Query, File) are calls by design
+    "B905",    # zip() over equal-length sequences built together
+]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/**" = ["E402"]  # scripts add the repo root to sys.path before importing src
+# Error injectors are closures called inside the same loop iteration that defines them; rewriting
+# them would change the random draw order and therefore the published benchmark sets.
+"scripts/data/build_isolated_*.py" = ["B023"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]

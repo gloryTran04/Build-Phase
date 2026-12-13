@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
-from src.schemas import BBoxAnnotation, FrameRecord, ModelPrediction, SuspectRegion
+from src.schemas import FrameRecord, ModelPrediction, SuspectRegion
 from src.signals.geometry_rules import compute_iou
 
 
@@ -64,6 +62,10 @@ def evaluate_prelabel_human_diff(
                                 f"[DIFF] Box #{hb.ann_id} bị sửa từ Pre-label '{pb.category}' (conf={pb.confidence:.0%}) "
                                 f"sang '{hb.category}' — cần kiểm tra có sửa nhầm không"
                             ),
+                            message_en=(
+                                f"[DIFF] Box #{hb.ann_id} was changed from pre-label '{pb.category}' (conf={pb.confidence:.0%}) "
+                                f"to '{hb.category}' — check whether this edit is a mistake"
+                            ),
                         )
                     )
 
@@ -87,6 +89,10 @@ def evaluate_prelabel_human_diff(
                     message_vi=(
                         f"[DIFF] Annotator đã XÓA MẤT box Pre-label '{pb.category}' "
                         f"(tâm x={cx}, y={cy}; Pre-label tự tin {pb.confidence:.0%}) — nghi lỡ tay bấm Delete!"
+                    ),
+                    message_en=(
+                        f"[DIFF] Annotator DELETED the pre-label box '{pb.category}' "
+                        f"(center x={cx}, y={cy}; pre-label confidence {pb.confidence:.0%}) — likely an accidental Delete"
                     ),
                 )
             )
@@ -112,6 +118,11 @@ def evaluate_prelabel_human_diff(
                 message_vi=(
                     f"[DIFF] Nghi duyệt ẩu (Rubber-Stamp): Ảnh đông {n_pre} vật thể nhưng giữ nguyên "
                     f"{exact_unchanged_count}/{n_pre} box nháp và nộp chỉ sau {human_frame.scene_attrs.annotation_time_sec:.1f}s!"
+                ),
+                message_en=(
+                    f"[DIFF] Possible rubber-stamp review: busy scene with {n_pre} objects, kept "
+                    f"{exact_unchanged_count}/{n_pre} draft boxes unchanged and submitted after only "
+                    f"{human_frame.scene_attrs.annotation_time_sec:.1f}s"
                 ),
             )
         )

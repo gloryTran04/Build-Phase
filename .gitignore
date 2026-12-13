@@ -1,38 +1,40 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
 .venv/
 venv/
-env/
 .pytest_cache/
+.ruff_cache/
 
-# Data & Heavy Binary Artifacts (keep code & lightweight benchmark reports clean)
-data/images_subset_2k/
-data/team_6class_2k/
-data/uploaded_batches/
-data/*.zip
-data/*.tar
-data/*.parquet
-data/annotations_*.json
-data/ground_truth_errors.json
-data/sample_cvat_export.xml
+# Datasets, weights and generated artefacts (downloaded or rebuilt, never committed)
+/data/
+/models/
+/exports/
+/cvat_review/
 outputs/*.joblib
 outputs/ranked_review_queue.json
 outputs/webapp_*.json
-web/node_modules/
-web/dist/
+outputs/frames_snapshot/
 *.pt
 *.onnx
 *.bin
 
-# macOS & IDE
+# Web
+web/node_modules/
+web/dist/
+
+# Deploy builds and local media (scripts/deploy/*, demo recordings)
+/deploy/
+/demo_video/
+
+# Environment and local tool settings
+.env
+*.local
+.claude/
 .DS_Store
 .vscode/
 .idea/
 
-# Secrets & Environment
-.env
-*.local
-cvat_review/
+# Local notes for AI assistants (personal details, not part of the product docs)
+docs/project-context.md

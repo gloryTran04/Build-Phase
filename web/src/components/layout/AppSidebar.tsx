@@ -1,6 +1,8 @@
 import {
   BarChart3,
+  BookOpenCheck,
   GitCompare,
+  Languages,
   Layers,
   Moon,
   Scan,
@@ -9,8 +11,9 @@ import {
   UploadCloud,
 } from "lucide-react";
 import type { WorkspaceSummary } from "../../types/qc";
+import { useI18n, type Lang } from "../../i18n";
 
-export type AppView = "editor" | "table" | "analytics" | "diff" | "cvat";
+export type AppView = "editor" | "table" | "analytics" | "diff" | "guideline" | "cvat";
 
 export function AppSidebar({
   activeView,
@@ -25,33 +28,39 @@ export function AppSidebar({
   darkMode: boolean;
   onToggleDark: () => void;
 }) {
+  const { t, lang, setLang } = useI18n();
   const navItems: { id: AppView; label: string; icon: typeof Scan; badge?: string | number }[] = [
     {
       id: "editor",
-      label: "Triage & Box Editor",
+      label: t("Triage & Box Editor"),
       icon: Scan,
       badge: summary?.slice.frames_in_slice,
     },
     {
       id: "table",
-      label: "Queue Data Table",
+      label: t("Queue Data Table"),
       icon: Table2,
       badge: summary?.dataset.total_frames,
     },
     {
       id: "analytics",
-      label: "12-Detector & ROI",
+      label: t("12-Detector & ROI"),
       icon: BarChart3,
       badge: "12",
     },
     {
       id: "diff",
-      label: "Pre-Label Diff",
+      label: t("Pre-Label Diff"),
       icon: GitCompare,
     },
     {
+      id: "guideline",
+      label: t("Guideline"),
+      icon: BookOpenCheck,
+    },
+    {
       id: "cvat",
-      label: "CVAT Sync & Upload",
+      label: t("CVAT Sync & Upload"),
       icon: UploadCloud,
     },
   ];
@@ -77,7 +86,7 @@ export function AppSidebar({
           <button
             type="button"
             onClick={onToggleDark}
-            title="Toggle Zinc Light / Dark theme"
+            title={t("Toggle Zinc Light / Dark theme")}
             className="w-8 h-8 rounded-md border border-border bg-background hover:bg-accent flex items-center justify-center text-foreground"
           >
             {darkMode ? (
@@ -88,9 +97,37 @@ export function AppSidebar({
           </button>
         </div>
 
+        {/* Interface language switcher */}
+        <div className="px-4 py-2 border-b border-border flex items-center justify-between gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+            <Languages className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>{t("Interface language")}</span>
+          </span>
+          <div role="radiogroup" aria-label={t("Interface language")} className="inline-flex rounded-md border border-border bg-background p-0.5">
+            {([
+              ["en", "EN", "English"],
+              ["vi", "VI", "Tiếng Việt"],
+            ] as [Lang, string, string][]).map(([code, short, full]) => (
+              <button
+                key={code}
+                type="button"
+                role="radio"
+                aria-checked={lang === code}
+                title={full}
+                onClick={() => setLang(code)}
+                className={`h-6 px-2 rounded font-mono text-[11px] font-semibold transition-colors ${
+                  lang === code ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {short}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <nav className="p-2.5 flex lg:flex-col gap-1 overflow-x-auto">
           <div className="hidden lg:block px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-            Quality Assurance
+            {t("Quality Assurance")}
           </div>
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -124,19 +161,19 @@ export function AppSidebar({
       {summary && (
         <div className="hidden lg:block p-3.5 border-t border-border space-y-2 text-xs">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span>Edited Frames</span>
+            <span>{t("Edited Frames")}</span>
             <span className="font-mono font-semibold text-foreground tabular-nums">
               {summary.progress.edited_frames_count}
             </span>
           </div>
           <div className="flex items-center justify-between text-muted-foreground">
-            <span>AL Feedback</span>
+            <span>{t("AL Feedback")}</span>
             <span className="font-mono font-semibold text-foreground tabular-nums">
               {summary.progress.decisions_count} ({summary.progress.active_learning.elapsed_ms.toFixed(0)}ms)
             </span>
           </div>
           <div className="flex items-center justify-between text-muted-foreground">
-            <span>Auto-Stop Rank</span>
+            <span>{t("Auto-Stop Rank")}</span>
             <span className="font-mono text-foreground tabular-nums">
               #{summary.slice.stop_summary.recommended_stop_rank} ({summary.slice.stop_summary.recommended_stop_pct}%)
             </span>

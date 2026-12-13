@@ -22,7 +22,7 @@ from PIL import Image
 from src.data.bdd100k_parser import parse_bdd100k_json
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-NB_PATH = PROJECT_ROOT / "notebooks_cloud" / "M13_Colab_Data_Train_AutoResume.ipynb"
+NB_PATH = PROJECT_ROOT / "notebooks" / "M13_Colab_Data_Train_AutoResume.ipynb"
 CATS_2018 = ["person", "rider", "car", "truck", "bus", "bike", "motor", "traffic light", "traffic sign"]
 
 
@@ -61,23 +61,39 @@ def _make_items(split: str, n: int, rng: random.Random) -> list[dict]:
         labels = []
         for k in range(rng.randint(3, 8)):
             x1, y1 = rng.uniform(0, 1100), rng.uniform(300, 600)
-            labels.append({
-                "id": 5000 + k,
-                "category": rng.choice(CATS_2018),
-                "attributes": {"occluded": rng.random() < 0.3, "truncated": False, "trafficLightColor": "none"},
-                "manualShape": True,
-                "box2d": {"x1": x1, "y1": y1, "x2": min(1280.0, x1 + rng.uniform(20, 160)), "y2": min(720.0, y1 + rng.uniform(20, 110))},
-            })
-        labels.append({"id": 1, "category": "drivable area", "poly2d": [{"vertices": [[0, 700], [1280, 700]], "closed": True}]})
-        labels.append({"id": 2, "category": "lane", "poly2d": [{"vertices": [[600, 720], [640, 400]], "closed": False}]})
+            labels.append(
+                {
+                    "id": 5000 + k,
+                    "category": rng.choice(CATS_2018),
+                    "attributes": {"occluded": rng.random() < 0.3, "truncated": False, "trafficLightColor": "none"},
+                    "manualShape": True,
+                    "box2d": {
+                        "x1": x1,
+                        "y1": y1,
+                        "x2": min(1280.0, x1 + rng.uniform(20, 160)),
+                        "y2": min(720.0, y1 + rng.uniform(20, 110)),
+                    },
+                }
+            )
+        labels.append(
+            {"id": 1, "category": "drivable area", "poly2d": [{"vertices": [[0, 700], [1280, 700]], "closed": True}]}
+        )
+        labels.append(
+            {"id": 2, "category": "lane", "poly2d": [{"vertices": [[600, 720], [640, 400]], "closed": False}]}
+        )
         name = f"{split}_missing.jpg" if i == n else f"{split}_{i:04d}.jpg"
-        items.append({
-            "name": name,
-            "attributes": {"weather": rng.choice(["clear", "rainy", "overcast"]), "scene": "city street",
-                           "timeofday": rng.choice(["daytime", "night", "dawn/dusk"])},
-            "timestamp": 10000,
-            "labels": labels,
-        })
+        items.append(
+            {
+                "name": name,
+                "attributes": {
+                    "weather": rng.choice(["clear", "rainy", "overcast"]),
+                    "scene": "city street",
+                    "timeofday": rng.choice(["daytime", "night", "dawn/dusk"]),
+                },
+                "timestamp": 10000,
+                "labels": labels,
+            }
+        )
     return items
 
 
@@ -147,7 +163,7 @@ def test_data_stage_builds_yolo_and_benchmark_and_skips_on_rerun(
     assert len(items) == 60
     assert [it["name"] for it in items] == sorted(it["name"] for it in items)
     assert [it["cvat_frame"] for it in items] == list(range(60))
-    cats = {l["category"] for it in items for l in it["labels"]}
+    cats = {lab["category"] for it in items for lab in it["labels"]}
     assert cats <= set(ns["CLASS_NAMES"]) and "person" not in cats
     yolo_val_names = {Path(n).name for n in val_imgs}
     assert not yolo_val_names & {it["name"] for it in items}
@@ -182,10 +198,20 @@ def test_prediction_shards_resume_after_disconnect_and_match_vinh_pipeline(
         rows = []
         for k, lbl in enumerate(state["gt"][image_id]["labels"], start=1):
             b = lbl["box2d"]
-            rows.append({"image_id": image_id, "pred_id": k, "category": lbl["category"],
-                         "x1": b["x1"] + 1, "y1": b["y1"] + 1, "x2": b["x2"] - 1, "y2": b["y2"] - 1,
-                         "confidence": 0.9, "source": "full",
-                         "class_probs_json": json.dumps({lbl["category"]: 0.9})})
+            rows.append(
+                {
+                    "image_id": image_id,
+                    "pred_id": k,
+                    "category": lbl["category"],
+                    "x1": b["x1"] + 1,
+                    "y1": b["y1"] + 1,
+                    "x2": b["x2"] - 1,
+                    "y2": b["y2"] - 1,
+                    "confidence": 0.9,
+                    "source": "full",
+                    "class_probs_json": json.dumps({lbl["category"]: 0.9}),
+                }
+            )
         return rows
 
     ns["load_inference_models"] = lambda: (None, None)
@@ -224,8 +250,12 @@ def test_prediction_shards_resume_after_disconnect_and_match_vinh_pipeline(
         zf.extractall(vinh_data)
     (vinh_data / "model_predictions.parquet").write_bytes(ns["PRED_PARQUET_DRIVE"].read_bytes())
     summary = run_full_benchmark_pipeline(
-        n_frames=60, error_rate=0.25, data_dir=vinh_data, output_dir=tmp_path / "vinh" / "outputs",
-        seed=42, use_real_data=True,
+        n_frames=60,
+        error_rate=0.25,
+        data_dir=vinh_data,
+        output_dir=tmp_path / "vinh" / "outputs",
+        seed=42,
+        use_real_data=True,
     )
     assert summary["n_frames"] == 60
     queue = json.loads((tmp_path / "vinh" / "outputs" / "ranked_review_queue.json").read_text())
@@ -278,6 +308,7 @@ def test_kaggle_credentials_new_token_and_legacy_json(tmp_path: Path, monkeypatc
     (ns["DRIVE"] / "kaggle_token.txt").write_text("  test-token-123\n")
     ns["setup_kaggle_credentials"]()
     import os
+
     assert os.environ["KAGGLE_API_TOKEN"] == "test-token-123"
     assert (tmp_path / "home" / ".kaggle" / "access_token").read_text() == "test-token-123"
 
@@ -313,15 +344,13 @@ def test_phase2_full_dataset_and_cross_account_safeguards(tmp_path: Path, monkey
             assert im.size == (768, 432)
         label_files = [n for n in names if n.startswith("labels/train/")]
         assert len(label_files) == len(p2_train)
-    assert p2_val == p1_val                      # same val set -> fair comparison
-    assert len(p2_train) == 40                   # 100% of all 40 valid train images!
+    assert p2_val == p1_val  # same val set -> fair comparison
+    assert len(p2_train) == 40  # 100% of all 40 valid train images!
     assert not set(p2_val) & ns["_benchmark_names"]()
     assert ns["BENCH_ZIP_DRIVE"].stat().st_mtime == bench_zip_mtime  # Vinh's benchmark untouched
 
     # Dual-session heartbeat lock prevents 2 Colab accounts overwriting checkpoints simultaneously
-    ns["WORKER_LOCK_FILE"].write_text(
-        json.dumps({"session_id": "other-colab-vm-pid999", "heartbeat_ts": time.time()})
-    )
+    ns["WORKER_LOCK_FILE"].write_text(json.dumps({"session_id": "other-colab-vm-pid999", "heartbeat_ts": time.time()}))
     with pytest.raises(RuntimeError, match="phiên Colab khác"):
         ns["acquire_or_refresh_worker_lock"]("train_p2")
 

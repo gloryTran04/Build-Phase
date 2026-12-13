@@ -29,13 +29,7 @@ def compute_image_optical_stats(image_path: Path | str) -> tuple[float, float, f
     brightness = float(np.mean(gray))
     glare_ratio = float(np.mean(gray > 245.0))
     # Fast discrete Laplacian variance approximation for sharpness
-    lap = (
-        -4.0 * gray[1:-1, 1:-1]
-        + gray[:-2, 1:-1]
-        + gray[2:, 1:-1]
-        + gray[1:-1, :-2]
-        + gray[1:-1, 2:]
-    )
+    lap = -4.0 * gray[1:-1, 1:-1] + gray[:-2, 1:-1] + gray[2:, 1:-1] + gray[1:-1, :-2] + gray[1:-1, 2:]
     blur_score = float(np.var(lap))
     return brightness, glare_ratio, blur_score
 
@@ -63,7 +57,7 @@ def parse_bdd100k_json(
                 if hasattr(row, "x1"):
                     b_coords = [float(row.x1), float(row.y1), float(row.x2), float(row.y2)]
                 else:
-                    b_coords = [float(v) for v in getattr(row, "bbox")]
+                    b_coords = [float(v) for v in row.bbox]
                 preds.append(
                     ModelPrediction(
                         pred_id=int(row.pred_id),
@@ -224,9 +218,7 @@ def save_predictions_to_parquet(frames: list[FrameRecord], output_path: Path | s
                     "y2": round(pred.bbox[3], 2),
                     "confidence": round(pred.confidence, 4),
                     "source": pred.source,
-                    "class_probs_json": json.dumps(
-                        {k: round(v, 4) for k, v in pred.class_probs.items()}
-                    ),
+                    "class_probs_json": json.dumps({k: round(v, 4) for k, v in pred.class_probs.items()}),
                 }
             )
     df = pd.DataFrame(rows)

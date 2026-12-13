@@ -1,4 +1,4 @@
-"""Automated tests for notebooks_cloud/M13_Colab_2K_DA_Ensemble_AutoResume.ipynb (compile + fault-injection resume)."""
+"""Automated tests for notebooks/M13_Colab_2K_DA_Ensemble_AutoResume.ipynb (compile + fault-injection resume)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 from PIL import Image
 
-NB_PATH = Path(__file__).resolve().parent.parent / "notebooks_cloud" / "M13_Colab_2K_DA_Ensemble_AutoResume.ipynb"
+NB_PATH = Path(__file__).resolve().parent.parent / "notebooks" / "M13_Colab_2K_DA_Ensemble_AutoResume.ipynb"
 
 
 def _load_notebook_namespace() -> dict:
@@ -81,7 +81,9 @@ def test_photometric_da_workspace_prep_temp_scaling_and_sharded_resume(tmp_path:
             for idx in range(n_im):
                 name = f"{sp}_{idx:02d}.jpg"
                 buf_path = tmp_path / name
-                Image.new("RGB", (320, 180), color=(150 if idx % 2 == 0 else 35, 145, 140)).save(buf_path, format="JPEG")
+                Image.new("RGB", (320, 180), color=(150 if idx % 2 == 0 else 35, 145, 140)).save(
+                    buf_path, format="JPEG"
+                )
                 zf.write(buf_path, f"images/{sp}/{name}")
                 zf.writestr(f"labels/{sp}/{sp}_{idx:02d}.txt", "0 0.50 0.55 0.25 0.22\n")
                 anns.append(
@@ -117,7 +119,9 @@ def test_photometric_da_workspace_prep_temp_scaling_and_sharded_resume(tmp_path:
     # 3. Verify Sharded 5-View WBF Export & Mid-Run Crash Auto-Resume (Shard 0 skipped on rerun!)
     ds_root = Path(manifest["dataset_root"])
     target_imgs = sorted(
-        p for sp in ["train", "val", "test"] for p in (ds_root / "images" / sp).glob("*.jpg")
+        p
+        for sp in ["train", "val", "test"]
+        for p in (ds_root / "images" / sp).glob("*.jpg")
         if not p.stem.endswith("_da_nightglare")
     )
     assert len(target_imgs) == 10
@@ -130,8 +134,20 @@ def test_photometric_da_workspace_prep_temp_scaling_and_sharded_resume(tmp_path:
         if crash_on_fourth["armed"] and len(called_images) == 5:
             raise ConnectionError("Simulated Colab GPU runtime disconnect mid-shard!")
         raw_dets = [
-            {"view": "yolo_full", "category": "car", "bbox": [40.0, 60.0, 120.0, 130.0], "confidence": 0.88, "probs_6": np.array([0.88, 0.02, 0.02, 0.02, 0.04, 0.02])},
-            {"view": "rtdetr_full", "category": "car", "bbox": [42.0, 61.0, 118.0, 129.0], "confidence": 0.84, "probs_6": np.array([0.84, 0.03, 0.02, 0.02, 0.06, 0.03])},
+            {
+                "view": "yolo_full",
+                "category": "car",
+                "bbox": [40.0, 60.0, 120.0, 130.0],
+                "confidence": 0.88,
+                "probs_6": np.array([0.88, 0.02, 0.02, 0.02, 0.04, 0.02]),
+            },
+            {
+                "view": "rtdetr_full",
+                "category": "car",
+                "bbox": [42.0, 61.0, 118.0, 129.0],
+                "confidence": 0.84,
+                "probs_6": np.array([0.84, 0.03, 0.02, 0.02, 0.06, 0.03]),
+            },
         ]
         return wbf_fuse_multiview_detections(raw_dets, total_views=4, domain_temp=dom_t)
 

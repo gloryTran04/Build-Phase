@@ -1,6 +1,7 @@
 import { Check, ExternalLink, ShieldCheck, ThumbsDown, ThumbsUp, Wand2 } from "lucide-react";
 import type { FrameDetail } from "../../types/qc";
 import { TierBadge, ZincButton } from "../ui/Primitives";
+import { reasonText, smartFixLabel, useI18n } from "../../i18n";
 
 export function DefectActionPanel({
   frame,
@@ -19,6 +20,7 @@ export function DefectActionPanel({
   onSmartFixAll: () => void;
   onFeedback: (verdict: string, dismissPatternKey?: string) => void;
 }) {
+  const { t, lang } = useI18n();
   const sa = frame.scene_attrs;
 
   return (
@@ -54,7 +56,7 @@ export function DefectActionPanel({
             rel="noreferrer"
             className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
-            <span>Open CVAT</span>
+            <span>{t("Open CVAT")}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
@@ -65,9 +67,9 @@ export function DefectActionPanel({
         {frame.reasons.length === 0 ? (
           <div className="p-5 rounded-md border border-dashed border-border text-center space-y-1.5">
             <ShieldCheck className="w-6 h-6 mx-auto text-emerald-500" strokeWidth={1.75} />
-            <div className="font-semibold text-xs">Zero Defect Signals Remaining</div>
+            <div className="font-semibold text-xs">{t("Zero Defect Signals Remaining")}</div>
             <div className="text-xs text-muted-foreground">
-              All 12 defect detectors passed on this frame.
+              {t("All 12 defect detectors passed on this frame.")}
             </div>
           </div>
         ) : (
@@ -86,7 +88,9 @@ export function DefectActionPanel({
                 <TierBadge tier={r.severity} score={r.risk_contribution} />
               </div>
 
-              <p className="text-xs text-muted-foreground leading-snug">{r.message_vi}</p>
+              <p className="text-xs text-muted-foreground leading-snug">
+                {reasonText(lang, r)}
+              </p>
 
               <div className="flex items-center gap-1.5 pt-0.5">
                 <ZincButton
@@ -100,7 +104,7 @@ export function DefectActionPanel({
                   className="flex-1"
                 >
                   <Check className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>{r.smart_fix.label}</span>
+                  <span>{smartFixLabel(t, r.issue_type, r.smart_fix)}</span>
                 </ZincButton>
 
                 {r.pattern_key && (
@@ -108,13 +112,13 @@ export function DefectActionPanel({
                     size="xs"
                     variant="ghost"
                     disabled={isBusy}
-                    title={`Suppress false-alarm pattern '${r.pattern_key}' across batch`}
+                    title={t("Suppress false-alarm pattern '{p}' across batch", { p: r.pattern_key })}
                     onClick={(e) => {
                       e.stopPropagation();
                       onFeedback("false_alarm", r.pattern_key);
                     }}
                   >
-                    <span>Mute Pattern</span>
+                    <span>{t("Mute Pattern")}</span>
                   </ZincButton>
                 )}
               </div>
@@ -133,7 +137,7 @@ export function DefectActionPanel({
             className="w-full"
           >
             <Wand2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Apply All Smart Fixes ({frame.reasons.length})</span>
+            <span>{t("Apply All Smart Fixes ({n})", { n: frame.reasons.length })}</span>
           </ZincButton>
         )}
 
@@ -143,10 +147,10 @@ export function DefectActionPanel({
             variant={frame.reviewer_verdict === "confirmed_bug" ? "primary" : "outline"}
             disabled={isBusy}
             onClick={() => onFeedback("confirmed_bug")}
-            title="Online Active Learning: Boost similar defect patterns across queue"
+            title={t("Online Active Learning: Boost similar defect patterns across queue")}
           >
             <ThumbsUp className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Confirm Defect</span>
+            <span>{t("Confirm Defect")}</span>
           </ZincButton>
 
           <ZincButton
@@ -154,10 +158,10 @@ export function DefectActionPanel({
             variant={frame.reviewer_verdict === "clean_pass" ? "primary" : "outline"}
             disabled={isBusy}
             onClick={() => onFeedback("clean_pass")}
-            title="Online Active Learning: Mark clean / down-weight false alarm"
+            title={t("Online Active Learning: Mark clean / down-weight false alarm")}
           >
             <ThumbsDown className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>Mark Clean Pass</span>
+            <span>{t("Mark Clean Pass")}</span>
           </ZincButton>
         </div>
       </div>

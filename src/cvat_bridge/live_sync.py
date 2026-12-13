@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import tempfile
+import zipfile
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-import io
-import json
 from pathlib import Path
-import shutil
-import tempfile
-from typing import Any, Iterator
-import zipfile
+from typing import Any
 
 from PIL import Image
 
@@ -150,9 +149,7 @@ def create_cvat_task_with_real_data(
     """Create a real CVAT Task, upload real .jpg/.png images, and optionally import annotations."""
     from cvat_sdk.api_client import models
 
-    valid_frames = [
-        f for f in frames_with_images if f.image_path and Path(f.image_path).exists()
-    ]
+    valid_frames = [f for f in frames_with_images if f.image_path and Path(f.image_path).exists()]
     if not valid_frames:
         raise ValueError("Không tìm thấy file ảnh thật nào trên ổ đĩa để đẩy lên CVAT.")
 
@@ -201,7 +198,9 @@ def create_cvat_task_with_real_data(
         "job_id": job_id,
         "n_frames": len(resources),
         "has_annotations": has_anns,
-        "cvat_url": f"{conn.clean_url}/tasks/{task_id}/jobs/{job_id}" if job_id else f"{conn.clean_url}/tasks/{task_id}",
+        "cvat_url": f"{conn.clean_url}/tasks/{task_id}/jobs/{job_id}"
+        if job_id
+        else f"{conn.clean_url}/tasks/{task_id}",
     }
 
 
@@ -298,9 +297,7 @@ def pull_cvat_job_as_frames(
                 continue
             f_idx = int(getattr(sh, "frame", 0))
             sh_id = int(getattr(sh, "id", 0) or (len(shapes_by_frame.get(f_idx, [])) + 1))
-            occ = bool(getattr(sh, "occluded", False)) or _extract_bool_attr(
-                sh, attr_name_by_id, "occluded", False
-            )
+            occ = bool(getattr(sh, "occluded", False)) or _extract_bool_attr(sh, attr_name_by_id, "occluded", False)
             trunc = _extract_bool_attr(sh, attr_name_by_id, "truncated", False)
             shapes_by_frame.setdefault(f_idx, []).append(
                 BBoxAnnotation(
@@ -429,11 +426,7 @@ def audit_cvat_frames_and_build_queue(
     # 2) Extract 4-signal + CCCL features (auto-detects no stopwatch telemetry!)
     f_df, reasons_map = extract_batch_signals(frames, config)
     ranker_path = PROJECT_ROOT / "outputs" / "ranker_model.joblib"
-    ranker = (
-        SpotlightQCMetaRanker.load(ranker_path)
-        if ranker_path.exists()
-        else SpotlightQCMetaRanker()
-    )
+    ranker = SpotlightQCMetaRanker.load(ranker_path) if ranker_path.exists() else SpotlightQCMetaRanker()
     probs = ranker.predict_scores(f_df)
 
     # Override CVAT config with the exact live Task/Job/URL so deep links point 1:1 to CVAT
@@ -467,10 +460,7 @@ def push_suspect_issues_to_cvat(
     with connect_cvat_client(conn) as client:
         job = client.jobs.retrieve(int(job_id))
         existing = job.get_issues() or []
-        seen_sigs = {
-            (int(getattr(iss, "frame", -1)), str(getattr(iss, "message", "")).strip())
-            for iss in existing
-        }
+        seen_sigs = {(int(getattr(iss, "frame", -1)), str(getattr(iss, "message", "")).strip()) for iss in existing}
 
         for item in queue_items:
             if item.risk_score < min_risk_score:

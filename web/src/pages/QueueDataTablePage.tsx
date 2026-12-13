@@ -10,6 +10,7 @@ import {
 import { ArrowUpDown, ChevronLeft, ChevronRight, Edit3, Scan } from "lucide-react";
 import type { FrameListItem, PaginatedFramesResponse } from "../types/qc";
 import { TierBadge, ZincButton } from "../components/ui/Primitives";
+import { useI18n } from "../i18n";
 
 const colHelper = createColumnHelper<FrameListItem>();
 
@@ -22,24 +23,25 @@ export function QueueDataTablePage({
   onPageChange: (page: number) => void;
   onOpenInEditor: (imageId: string) => void;
 }) {
+  const { t } = useI18n();
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const columns = useMemo(
     () => [
       colHelper.accessor("rank", {
-        header: "Rank",
+        header: t("Rank"),
         cell: (info) => (
           <span className="font-mono font-semibold tabular-nums">#{info.getValue()}</span>
         ),
       }),
       colHelper.accessor("image_id", {
-        header: "Image ID",
+        header: t("Image ID"),
         cell: (info) => (
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-xs">{info.getValue()}</span>
             {info.row.original.is_edited && (
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded bg-muted text-[10px] font-mono">
-                <Edit3 className="w-2.5 h-2.5" /> edited
+                <Edit3 className="w-2.5 h-2.5" /> {t("edited")}
               </span>
             )}
           </div>
@@ -50,7 +52,7 @@ export function QueueDataTablePage({
         cell: (info) => <span className="font-mono tabular-nums">F#{info.getValue()}</span>,
       }),
       colHelper.accessor("annotator_id", {
-        header: "Annotator",
+        header: t("Annotator"),
         cell: (info) => (
           <span className="px-2 py-0.5 rounded border border-border bg-muted/40 font-mono text-xs">
             {info.getValue()}
@@ -58,7 +60,7 @@ export function QueueDataTablePage({
         ),
       }),
       colHelper.accessor("domain", {
-        header: "Domain / Weather",
+        header: t("Domain / Weather"),
         cell: (info) => (
           <span className="text-xs text-muted-foreground">
             {info.getValue()} ({info.row.original.weather})
@@ -66,11 +68,11 @@ export function QueueDataTablePage({
         ),
       }),
       colHelper.accessor("box_count", {
-        header: "Boxes",
+        header: t("Boxes"),
         cell: (info) => <span className="font-mono tabular-nums">{info.getValue()}</span>,
       }),
       colHelper.accessor("issue_types", {
-        header: "Triggered Detectors (12-Engine)",
+        header: t("Triggered Detectors (12-Engine)"),
         enableSorting: false,
         cell: (info) => {
           const codes = info.getValue();
@@ -92,7 +94,7 @@ export function QueueDataTablePage({
         },
       }),
       colHelper.accessor("risk_score", {
-        header: "Risk Score",
+        header: t("Risk Score"),
         cell: (info) => (
           <TierBadge
             tier={info.row.original.priority_tier}
@@ -115,16 +117,17 @@ export function QueueDataTablePage({
               }}
             >
               <Scan className="w-3.5 h-3.5" strokeWidth={1.75} />
-              <span>Inspect &amp; Edit</span>
+              <span>{t("Inspect & Edit")}</span>
             </ZincButton>
           </div>
         ),
       }),
     ],
-    [onOpenInEditor]
+    [onOpenInEditor, t]
   );
 
   const data = framesPage?.items ?? [];
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table returns non-memoizable functions by design
   const table = useReactTable({
     data,
     columns,
@@ -143,11 +146,14 @@ export function QueueDataTablePage({
       <div className="px-4 py-3 border-b border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-semibold text-[13px]">
-            Dataset Triage Queue Data Table (@tanstack/react-table)
+            {t("Dataset Triage Queue Data Table")}
           </div>
           <div className="text-xs text-muted-foreground">
-            Showing {framesPage?.total_filtered ?? 0} filtered frames inside active{" "}
-            {framesPage?.effective_budget_pct ?? 20}% review slice ({framesPage?.total_in_slice ?? 0} slice frames).
+            {t("Showing {n} filtered frames inside active {pct}% review slice ({m} slice frames).", {
+              n: framesPage?.total_filtered ?? 0,
+              pct: framesPage?.effective_budget_pct ?? 20,
+              m: framesPage?.total_in_slice ?? 0,
+            })}
           </div>
         </div>
       </div>
@@ -182,7 +188,7 @@ export function QueueDataTablePage({
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="py-10 text-center text-muted-foreground">
-                  No frames match the active faceted filters.
+                  {t("No frames match the active faceted filters.")}
                 </td>
               </tr>
             ) : (
@@ -207,7 +213,7 @@ export function QueueDataTablePage({
       {framesPage && (
         <div className="px-4 py-2.5 border-t border-border bg-muted/20 flex items-center justify-between text-xs">
           <span className="text-muted-foreground font-mono tabular-nums">
-            Page {framesPage.page} of {totalPages} ({framesPage.total_filtered} rows)
+            {t("Page {p} of {total} ({rows} rows)", { p: framesPage.page, total: totalPages, rows: framesPage.total_filtered })}
           </span>
           <div className="flex items-center gap-1.5">
             <ZincButton
@@ -216,14 +222,14 @@ export function QueueDataTablePage({
               onClick={() => onPageChange(framesPage.page - 1)}
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Previous</span>
+              <span>{t("Previous")}</span>
             </ZincButton>
             <ZincButton
               size="xs"
               disabled={framesPage.page >= totalPages}
               onClick={() => onPageChange(framesPage.page + 1)}
             >
-              <span>Next</span>
+              <span>{t("Next")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </ZincButton>
           </div>

@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import io
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
-import zipfile
 
 from PIL import Image
 
 from src.config import BDD100K_CLASSES, load_config
-from src.cvat_bridge import live_sync
 from src.cvat_bridge.live_sync import (
     CVATConnectionConfig,
     audit_cvat_frames_and_build_queue,

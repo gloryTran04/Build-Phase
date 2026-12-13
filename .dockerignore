@@ -1,0 +1,15 @@
+.git
+.venv
+**/__pycache__
+web/node_modules
+web/dist
+data
+models
+outputs
+deploy
+demo_video
+cvat_review
+notebooks
+docs
+tests
+.env

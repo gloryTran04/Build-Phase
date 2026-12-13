@@ -10,7 +10,6 @@ from src.cvat_bridge.client import export_frames_to_cvat_xml, parse_cvat_xml
 from src.data.error_simulator import generate_synthetic_bdd100k_benchmark
 from src.ranker.triage_queue import build_cvat_deep_link, recompute_queue_with_dismissed_patterns
 from src.schemas import RankedFrameResult, SuspectRegion
-from src.visualizer import render_spotlight_overlay
 
 
 def test_cvat_xml_roundtrip_and_deeplink(tmp_path: Path) -> None:
@@ -117,32 +116,3 @@ def test_end_to_end_mvp_benchmark_beats_all_baselines(tmp_path: Path) -> None:
     assert queue_data[0]["risk_score"] >= queue_data[-1]["risk_score"]
     assert len(queue_data[0]["reasons"]) >= 1
     assert "tasks/" in queue_data[0]["cvat_url"]
-
-    # Verify Spotlight overlay renders cleanly to 1280x720 RGB image
-    clean_frames, _, _ = generate_synthetic_bdd100k_benchmark(n_frames=2, seed=42)
-    dummy_res = RankedFrameResult(
-        rank=1,
-        image_id=clean_frames[0].image_id,
-        cvat_frame=0,
-        risk_score=85.0,
-        raw_prob=0.85,
-        priority_tier="CRITICAL",
-        estimated_manual_sec=22.0,
-        estimated_spotlight_sec=11.0,
-        cvat_url="https://app.cvat.ai/tasks/101/jobs/201?frame=0",
-        reasons=[
-            SuspectRegion(
-                issue_type="MISSING_OBJECT",
-                severity="CRITICAL",
-                risk_contribution=42.0,
-                bbox_hint=[500.0, 390.0, 560.0, 510.0],
-                annotation_id=None,
-                target_class="pedestrian",
-                pattern_key="MISSING_OBJECT:pedestrian:daytime",
-                message_vi="Nghi bỏ sót pedestrian",
-            )
-        ],
-    )
-    img = render_spotlight_overlay(clean_frames[0], dummy_res, enable_spotlight=True)
-    assert img.size == (1280, 720)
-    assert img.mode == "RGB"

@@ -74,6 +74,22 @@ signals:
     truck: 0.62
     bus: 0.62
   boundary_min_conf: 0.66
+  # 4-edge symmetric loose/tight rule (from Bang's branch): flags boxes whose 4 edges all expand/shrink
+  # together, ignores 1-side occluder disagreement
+  boundary_sym_max_iou: 0.64
+  boundary_sym4_min: 0.075              # all 4 edges off >= 7.5% in the same direction
+  boundary_sym_min_conf: 0.52
+  boundary_min_edge_px_2nd: 1.5         # 2nd-smallest edge error >= 1.5px at 720p
+  # Turn individual detectors on/off (missing key = enabled)
+  enabled_checks:
+    MISSING_OBJECT: true
+    CLASS_CONFUSION: true
+    BOUNDARY_MISMATCH: true
+    GHOST_BOX: true
+    OCCLUSION_CONFLICT: true
+    TRUNCATION_CONFLICT: true
+    DUPLICATE_BOX: true
+    PERSPECTIVE_OUTLIER: true
   min_ghost_area_px: 220.0
   suppress_occluded_truncated_ghost: true
   min_missing_area_vehicle_px: 220.0
@@ -87,6 +103,14 @@ signals:
     check_truncated: "auto"            # "auto" | true | false
     camera_mode: "auto"                # "auto" | "fixed_ground" | "free_angle"
     robust_z_threshold: 3.5            # |robust z-score| > threshold for statistical outliers
+    # Perspective rule (from Bang's branch): 131 -> 3 batch alerts on eval_2k with no recall loss
+    perspective_check_area: false        # large close objects are valid under perspective
+    perspective_extreme_ar_min: 0.12     # only physically degenerate sliver boxes
+    perspective_extreme_ar_max: 8.5
+    perspective_sky_max_y2_norm: 0.38    # ground objects floating in the top 38% of the frame
+    perspective_sky_min_joint_z: 5.0
+    perspective_detector_veto_iou: 0.45  # skip if the detector confirms the same-class object there
+    perspective_detector_veto_conf: 0.45
     min_samples_per_class: 20          # Minimum batch samples per class for self-calibration
     duplicate_ioa_threshold: 0.90      # Same-class containment ratio (intersection / min_area)
     duplicate_ioa_min_iou: 0.62        # Size-similarity floor so tiny distant objects inside huge foreground boxes are ignored
@@ -94,6 +118,21 @@ signals:
     min_truncation_area_ratio: 0.00027  # ~250px at 1280x720, scales with image area
     same_class_overlap_groups:
       - [car, truck, bus, train]
+  # Optional second stage (src/signals/sam_refiner.py): MobileSAM masks re-check
+  # OCCLUSION_CONFLICT / TRUNCATION_CONFLICT candidates (~3-5% of frames). Needs
+  # `pip install -r requirements-sam.txt` and models/mobile_sam.pt; off by default so
+  # scores are reproducible on CPU-only machines.
+  sam_refiner:
+    enabled: false
+    weights_path: "models/mobile_sam.pt"
+    trunc_candidate_margin_px: 4.0
+    trunc_mask_dist_max_px: 1.0
+    trunc_mask_min_span_ratio: 0.45
+    trunc_mask_min_border_px: 45.0
+    occ_candidate_min_union_cov: 0.45
+    occ_candidate_min_core_cov: 0.38
+    occ_fg_mask_min_box_ratio: 0.35
+    occ_fg_mask_min_core_ratio: 0.28
 
 triage:
   default_review_budget_pct: 20
@@ -107,3 +146,14 @@ cvat:
   base_url: "http://localhost:8080"
   default_task_id: 33
   default_job_id: 30
+
+# Live detector for uploaded batches (CPU, onnxruntime; no torch needed at serve time).
+# Model: Bang's YOLO26m 6-class fine-tune exported with end2end=False (raw head).
+# Swap to the cross-fit final_yolo26m_da export once the Colab run finishes.
+inference:
+  enabled: true
+  model_path: "models/yolo26m_6cls_bang_1024.onnx"
+  conf_thresh: 0.25
+  hflip_tta: true
+  num_threads: null
+  max_images_per_upload: 500

@@ -6,10 +6,12 @@ import { KpiStrip } from "./components/layout/KpiStrip";
 import { TopHeaderBar } from "./components/layout/TopHeaderBar";
 import { FacetedDetectorPopover, ZincButton } from "./components/ui/Primitives";
 import { CvatSyncUploadPage } from "./pages/CvatSyncUploadPage";
+import { GuidelinePage } from "./pages/GuidelinePage";
 import { DetectorAnalyticsPage } from "./pages/DetectorAnalyticsPage";
 import { PrelabelDiffPage } from "./pages/PrelabelDiffPage";
 import { QueueDataTablePage } from "./pages/QueueDataTablePage";
 import { TriageWorkstationPage } from "./pages/TriageWorkstationPage";
+import { useI18n } from "./i18n";
 import type {
   DatasetInfo,
   PaginatedFramesResponse,
@@ -18,6 +20,7 @@ import type {
 } from "./types/qc";
 
 export default function App() {
+  const { t } = useI18n();
   const [darkMode, setDarkMode] = useState(true);
   const [activeView, setActiveView] = useState<AppView>("editor");
 
@@ -39,9 +42,8 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [page, setPage] = useState<number>(1);
 
-  const [lastActionNote, setLastActionNote] = useState<string>(
-    "Ready — 12 defect detectors & 8-handle interactive box editor active"
-  );
+  // null = default "ready" note, rendered in the active language
+  const [lastActionNote, setLastActionNote] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
@@ -55,8 +57,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    loadDatasets();
-  }, [loadDatasets]);
+    let cancelled = false;
+    qcApi
+      .listDatasets()
+      .then((res) => {
+        if (cancelled) return;
+        setDatasets(res.datasets);
+        setActiveDatasetId(res.active_dataset_id);
+      })
+      .catch((err) => console.error("Dataset list load error:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,14 +128,14 @@ export default function App() {
   ]);
 
   const handleSwitchDataset = async (datasetId: string) => {
-    setLastActionNote(`Loading dataset '${datasetId}'...`);
+    setLastActionNote(t("Loading dataset '{id}'...", { id: datasetId }));
     const res = await qcApi.switchDataset(datasetId);
     setActiveDatasetId(res.active_dataset_id);
     setSelectedImageId(null);
     setAnnotatorFilter("");
     setPage(1);
     await loadDatasets();
-    setLastActionNote(`Switched to ${res.label} (${res.total_frames} frames)`);
+    setLastActionNote(t("Switched to {label} ({n} frames)", { label: res.label, n: res.total_frames }));
   };
 
   const hasActiveFilters =
@@ -134,11 +147,12 @@ export default function App() {
     searchQuery !== "";
 
   const viewTitles: Record<AppView, string> = {
-    editor: "Triage & Interactive Box Editor",
-    table: "Prioritized Queue Data Table",
-    analytics: "12-Detector Coverage & Multi-Budget ROI",
-    diff: "Pre-Label vs Human Diff Inspector",
-    cvat: "CVAT Live Bridge & Batch Upload",
+    editor: t("Triage & Interactive Box Editor"),
+    table: t("Prioritized Queue Data Table"),
+    analytics: t("12-Detector Coverage & Multi-Budget ROI"),
+    diff: t("Pre-Label vs Human Diff Inspector"),
+    guideline: t("Annotation Guideline Rules"),
+    cvat: t("CVAT Live Bridge & Batch Upload"),
   };
 
   return (
@@ -178,7 +192,7 @@ export default function App() {
         <KpiStrip
           summary={summary}
           activeDetectorsCount={selectedDetectors.length}
-          lastActionNote={lastActionNote}
+          lastActionNote={lastActionNote ?? t("Ready — 12 defect detectors & 8-handle interactive box editor active")}
         />
 
         {/* Faceted Filter Bar (visible on Editor & Data Table views) */}
@@ -189,7 +203,7 @@ export default function App() {
                 <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-2.5" />
                 <input
                   type="text"
-                  placeholder="Search frame ID, class, weather..."
+                  placeholder={t("Search frame ID, class, weather...")}
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -216,7 +230,7 @@ export default function App() {
                 }}
                 className="h-8 px-2.5 rounded-md border border-dashed border-border bg-background text-xs cursor-pointer"
               >
-                <option value="">All Domains (4)</option>
+                <option value="">{t("All Domains (4)")}</option>
                 <option value="daytime_clear">daytime_clear</option>
                 <option value="dawn_dusk">dawn_dusk</option>
                 <option value="night_clear">night_clear</option>
@@ -231,7 +245,7 @@ export default function App() {
                 }}
                 className="h-8 px-2.5 rounded-md border border-dashed border-border bg-background text-xs cursor-pointer"
               >
-                <option value="">All Tiers</option>
+                <option value="">{t("All Tiers")}</option>
                 <option value="CRITICAL">CRITICAL</option>
                 <option value="HIGH">HIGH</option>
                 <option value="MEDIUM">MEDIUM</option>
@@ -247,10 +261,10 @@ export default function App() {
                   }}
                   className="h-8 px-2.5 rounded-md border border-dashed border-border bg-background text-xs cursor-pointer font-mono"
                 >
-                  <option value="">All Members ({summary.dataset.annotators.length})</option>
+                  <option value="">{t("All Members ({n})", { n: summary.dataset.annotators.length })}</option>
                   {summary.dataset.annotators.map((ann) => (
                     <option key={ann} value={ann}>
-                      Member: {ann}
+                      {t("Member: {name}", { name: ann })}
                     </option>
                   ))}
                 </select>
@@ -266,7 +280,7 @@ export default function App() {
                   }}
                   className="accent-primary"
                 />
-                <span>Edited Only</span>
+                <span>{t("Edited Only")}</span>
               </label>
 
               {hasActiveFilters && (
@@ -283,17 +297,17 @@ export default function App() {
                   }}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
+                  <span>{t("Reset")}</span>
                 </ZincButton>
               )}
             </div>
 
             <div className="hidden xl:flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono">
-              <span className="px-1.5 py-0.5 rounded border border-border bg-card">J/K Queue</span>
-              <span className="px-1.5 py-0.5 rounded border border-border bg-card">N Draw</span>
-              <span className="px-1.5 py-0.5 rounded border border-border bg-card">M Ensemble</span>
-              <span className="px-1.5 py-0.5 rounded border border-border bg-card">Del Delete</span>
-              <span className="px-1.5 py-0.5 rounded border border-border bg-card">Ctrl+Z Undo</span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-card">{t("J/K Queue")}</span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-card">{t("N Draw")}</span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-card">{t("M Ensemble")}</span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-card">{t("Del Delete")}</span>
+              <span className="px-1.5 py-0.5 rounded border border-border bg-card">{t("Ctrl+Z Undo")}</span>
             </div>
           </section>
         )}
@@ -348,6 +362,15 @@ export default function App() {
               onOpenInEditor={(id) => {
                 setSelectedImageId(id);
                 setActiveView("editor");
+              }}
+            />
+          )}
+
+          {activeView === "guideline" && (
+            <GuidelinePage
+              onApplied={(msg) => {
+                setLastActionNote(msg);
+                setRefreshTick((t) => t + 1);
               }}
             />
           )}

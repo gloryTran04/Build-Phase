@@ -1,5 +1,6 @@
 import type { WorkspaceSummary } from "../types/qc";
 import { ZincButton } from "../components/ui/Primitives";
+import { useI18n } from "../i18n";
 
 export function DetectorAnalyticsPage({
   summary,
@@ -10,6 +11,7 @@ export function DetectorAnalyticsPage({
   onSelectDetectorFilter: (code: string) => void;
   onSelectBudgetPct: (pct: number) => void;
 }) {
+  const { t } = useI18n();
   if (!summary) return null;
 
   const curve = summary.budget_curve;
@@ -42,14 +44,14 @@ export function DetectorAnalyticsPage({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <div className="font-semibold text-[13px]">
-                Multi-Budget Defect Capture Gain Curve (Flexible Top K% vs Random Audit)
+                {t("Multi-Budget Defect Capture Gain Curve (Flexible Top K% vs Random Audit)")}
               </div>
               <div className="text-xs text-muted-foreground">
-                Click any budget preset below to slice the review queue immediately.
+                {t("Click any budget preset below to slice the review queue immediately.")}
               </div>
             </div>
             <span className="px-2 py-0.5 rounded border border-border bg-muted font-mono text-xs tabular-nums">
-              Active: Top {activePct}%
+              {t("Active: Top {pct}%", { pct: activePct })}
             </span>
           </div>
 
@@ -106,7 +108,7 @@ export function DetectorAnalyticsPage({
               fontSize={10}
               fontFamily="monospace"
             >
-              Auto-Stop {stopPct}%
+              {t("Auto-Stop {pct}%", { pct: stopPct })}
             </text>
 
             {/* Active Budget Vertical Marker */}
@@ -161,7 +163,7 @@ export function DetectorAnalyticsPage({
                 onClick={() => onSelectBudgetPct(pt.budget_pct)}
               >
                 <span className="font-mono tabular-nums">
-                  Top {pt.budget_pct}% ({pt.recall_pct}% rec)
+                  {t("Top {pct}% ({rec}% rec)", { pct: pt.budget_pct, rec: pt.recall_pct })}
                 </span>
               </ZincButton>
             ))}
@@ -172,15 +174,15 @@ export function DetectorAnalyticsPage({
         <div className="xl:col-span-5 space-y-3">
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <div className="px-3.5 py-2.5 border-b border-border bg-muted/30 font-semibold text-xs">
-              Domain-Stratified Calibration Breakdown (4 Driving Sub-Domains)
+              {t("Domain-Stratified Calibration Breakdown (4 Driving Sub-Domains)")}
             </div>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border text-muted-foreground">
-                  <th className="py-2 px-3 font-medium">Operational Domain</th>
-                  <th className="py-2 px-3 font-medium">Frames</th>
+                  <th className="py-2 px-3 font-medium">{t("Operational Domain")}</th>
+                  <th className="py-2 px-3 font-medium">{t("Frames")}</th>
                   <th className="py-2 px-3 font-medium">CRITICAL</th>
-                  <th className="py-2 px-3 font-medium">Mean Risk</th>
+                  <th className="py-2 px-3 font-medium">{t("Mean Risk")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border font-mono tabular-nums">
@@ -198,17 +200,17 @@ export function DetectorAnalyticsPage({
 
           <div className="rounded-lg border border-border bg-card overflow-hidden">
             <div className="px-3.5 py-2.5 border-b border-border bg-muted/30 font-semibold text-xs">
-              Multi-Budget Review ROI Matrix
+              {t("Multi-Budget Review ROI Matrix")}
             </div>
             <div className="max-h-48 overflow-y-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-border text-muted-foreground">
-                    <th className="py-1.5 px-3 font-medium">Slice</th>
-                    <th className="py-1.5 px-3 font-medium">Frames</th>
-                    <th className="py-1.5 px-3 font-medium">Recall</th>
-                    <th className="py-1.5 px-3 font-medium">Lift</th>
-                    <th className="py-1.5 px-3 font-medium">Saved</th>
+                    <th className="py-1.5 px-3 font-medium">{t("Slice")}</th>
+                    <th className="py-1.5 px-3 font-medium">{t("Frames")}</th>
+                    <th className="py-1.5 px-3 font-medium">{t("Recall")}</th>
+                    <th className="py-1.5 px-3 font-medium">{t("Lift")}</th>
+                    <th className="py-1.5 px-3 font-medium">{t("Saved")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border font-mono tabular-nums">
@@ -218,7 +220,7 @@ export function DetectorAnalyticsPage({
                       onClick={() => onSelectBudgetPct(pt.budget_pct)}
                       className="hover:bg-accent/50 cursor-pointer"
                     >
-                      <td className="py-1.5 px-3 font-semibold">Top {pt.budget_pct}%</td>
+                      <td className="py-1.5 px-3 font-semibold">{t("Top {pct}%", { pct: pt.budget_pct })}</td>
                       <td className="py-1.5 px-3">{pt.frames}</td>
                       <td className="py-1.5 px-3">{pt.recall_pct}%</td>
                       <td className="py-1.5 px-3">{pt.lift.toFixed(2)}x</td>
@@ -237,10 +239,10 @@ export function DetectorAnalyticsPage({
         <div className="px-4 py-3 border-b border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="font-semibold text-[13px]">
-              All 12 Defect Detectors — Live Coverage &amp; Capture Matrix
+              {t("All 12 Defect Detectors — Live Coverage & Capture Matrix")}
             </div>
             <div className="text-xs text-muted-foreground">
-              Click any detector row to filter the Triage Queue &amp; Interactive Box Editor by that exact error type.
+              {t("Click any detector row to filter the Triage Queue & Interactive Box Editor by that exact error type.")}
             </div>
           </div>
         </div>
@@ -249,13 +251,13 @@ export function DetectorAnalyticsPage({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-border bg-muted/20 text-muted-foreground">
-                <th className="py-2.5 px-3 font-medium">Detector Code</th>
-                <th className="py-2.5 px-3 font-medium">Signal Family</th>
-                <th className="py-2.5 px-3 font-medium">Flagged Frames</th>
-                <th className="py-2.5 px-3 font-medium">Capture @ Top 20%</th>
-                <th className="py-2.5 px-3 font-medium">Capture @ Top 30%</th>
-                <th className="py-2.5 px-3 font-medium">Capture @ Active ({activePct}%)</th>
-                <th className="py-2.5 px-3 font-medium">Direct In-App Smart Fix</th>
+                <th className="py-2.5 px-3 font-medium">{t("Detector Code")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Signal Family")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Flagged Frames")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Capture @ Top 20%")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Capture @ Top 30%")}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Capture @ Active ({pct}%)", { pct: activePct })}</th>
+                <th className="py-2.5 px-3 font-medium">{t("Direct In-App Smart Fix")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -266,7 +268,7 @@ export function DetectorAnalyticsPage({
                   className="hover:bg-accent/50 cursor-pointer transition-colors"
                 >
                   <td className="py-2.5 px-3 font-mono font-semibold">{d.code}</td>
-                  <td className="py-2.5 px-3 text-muted-foreground">{d.family}</td>
+                  <td className="py-2.5 px-3 text-muted-foreground">{t(d.family)}</td>
                   <td className="py-2.5 px-3 font-mono tabular-nums">{d.flagged_frames}</td>
                   <td className="py-2.5 px-3 font-mono tabular-nums">
                     <div className="flex items-center gap-2">
@@ -283,7 +285,7 @@ export function DetectorAnalyticsPage({
                   <td className="py-2.5 px-3 font-mono font-semibold tabular-nums">
                     {d.captured_at_active_pct}%
                   </td>
-                  <td className="py-2.5 px-3 text-muted-foreground">{d.fix_summary}</td>
+                  <td className="py-2.5 px-3 text-muted-foreground">{t(d.fix_summary)}</td>
                 </tr>
               ))}
             </tbody>

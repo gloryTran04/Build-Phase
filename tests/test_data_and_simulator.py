@@ -17,9 +17,7 @@ from src.data.error_simulator import (
 
 
 def test_bdd100k_json_and_parquet_roundtrip(tmp_path: Path) -> None:
-    clean_frames, noisy_frames, gts = generate_synthetic_bdd100k_benchmark(
-        n_frames=40, error_frame_rate=0.30, seed=101
-    )
+    clean_frames, noisy_frames, gts = generate_synthetic_bdd100k_benchmark(n_frames=40, error_frame_rate=0.30, seed=101)
     assert len(clean_frames) == 40
     assert len(noisy_frames) == 40
     assert len(gts) == 40

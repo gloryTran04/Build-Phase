@@ -114,6 +114,7 @@ export interface FrameListItem {
   issue_count: number;
   issue_types: string[];
   top_message_vi: string;
+  top_message_en?: string;
   is_edited: boolean;
   is_verified: boolean;
   reviewer_verdict: string | null;
@@ -164,6 +165,7 @@ export interface SuspectReason {
   target_class: string;
   pattern_key: string;
   message_vi: string;
+  message_en?: string;
   smart_fix: SmartFixDescriptor;
 }
 
@@ -224,5 +226,6 @@ export interface PrelabelDiffRow {
     target_class: string;
     bbox_hint: [number, number, number, number] | null;
     message_vi: string;
+    message_en?: string;
   }[];
 }

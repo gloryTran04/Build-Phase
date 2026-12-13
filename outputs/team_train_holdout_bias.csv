@@ -1,0 +1,3 @@
+group,frames,CLASS_CONFUSION,MISSING_OBJECT,BOUNDARY_MISMATCH,GHOST_BOX
+train (detector đã học),1500,0.039,0.233,0.143,0.001
+val + test (chưa học),500,0.198,0.414,0.274,0.01

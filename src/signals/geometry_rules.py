@@ -2,36 +2,17 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-import math
 from typing import Any
 
 import numpy as np
 from scipy.stats import spearmanr
 
 from src.config import VEHICLE_GROUP
-from src.schemas import BBoxAnnotation, FrameRecord, SuspectRegion
-
-
-def box_area(box: list[float]) -> float:
-    return max(0.0, box[2] - box[0]) * max(0.0, box[3] - box[1])
-
-
-def intersection_area(box_a: list[float], box_b: list[float]) -> float:
-    ix1 = max(box_a[0], box_b[0])
-    iy1 = max(box_a[1], box_b[1])
-    ix2 = min(box_a[2], box_b[2])
-    iy2 = min(box_a[3], box_b[3])
-    return max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
-
-
-def compute_iou(box_a: list[float], box_b: list[float]) -> float:
-    inter = intersection_area(box_a, box_b)
-    if inter <= 0.0:
-        return 0.0
-    union = box_area(box_a) + box_area(box_b) - inter
-    return inter / max(union, 1e-6)
+from src.geometry import box_area, compute_iou, intersection_area
+from src.schemas import BBoxAnnotation, FrameRecord, ModelPrediction, SuspectRegion
 
 
 def compute_ioa(box_a: list[float], box_b: list[float]) -> float:
@@ -115,7 +96,7 @@ def _resolve_overlap_groups(guideline_cfg: dict[str, Any]) -> dict[str, int]:
     return group_map
 
 
-def _compute_mask_union_coverage(
+def compute_mask_union_coverage(
     target: BBoxAnnotation,
     occluders: list[BBoxAnnotation],
 ) -> tuple[float, int | None, float]:
@@ -292,6 +273,19 @@ def build_batch_geometry_stats(
     )
 
 
+def _has_same_class_detector_confirm(
+    ann: BBoxAnnotation,
+    predictions: list[ModelPrediction],
+    min_iou: float,
+    min_conf: float,
+) -> bool:
+    """Return True if a detector prediction of the same class confirms this box location."""
+    return any(
+        pred.category == ann.category and pred.confidence >= min_conf and compute_iou(ann.bbox, pred.bbox) >= min_iou
+        for pred in predictions
+    )
+
+
 def evaluate_geometry_and_attribute_rules(
     frame: FrameRecord,
     config: dict[str, Any],
@@ -306,7 +300,19 @@ def evaluate_geometry_and_attribute_rules(
     ioa_thresh = float(guide_cfg.get("duplicate_ioa_threshold", 0.90))
     ioa_min_iou = float(guide_cfg.get("duplicate_ioa_min_iou", 0.62))
     robust_z_thresh = float(guide_cfg.get("robust_z_threshold", 3.5))
+    # Perspective rule: only physically degenerate slivers or
+    # ground objects floating high in the frame, vetoed when the detector confirms the same object.
+    persp_check_area = bool(guide_cfg.get("perspective_check_area", False))
+    persp_ar_min = float(guide_cfg.get("perspective_extreme_ar_min", 0.12))
+    persp_ar_max = float(guide_cfg.get("perspective_extreme_ar_max", 8.5))
+    persp_sky_max_y2 = float(guide_cfg.get("perspective_sky_max_y2_norm", 0.38))
+    persp_sky_min_z = float(guide_cfg.get("perspective_sky_min_joint_z", 5.0))
+    persp_veto_iou = float(guide_cfg.get("perspective_detector_veto_iou", 0.45))
+    persp_veto_conf = float(guide_cfg.get("perspective_detector_veto_conf", 0.45))
     group_map = _resolve_overlap_groups(guide_cfg)
+    enabled_checks = sig_cfg.get("enabled_checks") or {}
+    check_dup = bool(enabled_checks.get("DUPLICATE_BOX", True))
+    check_persp = bool(enabled_checks.get("PERSPECTIVE_OUTLIER", True))
 
     fw = float(max(frame.width, 1))
     fh = float(max(frame.height, 1))
@@ -326,6 +332,9 @@ def evaluate_geometry_and_attribute_rules(
         elevated_classes = set()
         edge_margin = float(sig_cfg.get("edge_truncation_margin_px", 4.0))
         min_trunc_area = 250.0
+
+    check_occ = check_occ and bool(enabled_checks.get("OCCLUSION_CONFLICT", True))
+    check_trunc = check_trunc and bool(enabled_checks.get("TRUNCATION_CONFLICT", True))
 
     anns = frame.annotations
     reasons: list[SuspectRegion] = []
@@ -363,54 +372,72 @@ def evaluate_geometry_and_attribute_rules(
                             f"Box #{ann_a.ann_id} ('{ann_a.category}') chạm sát mép khung hình "
                             f"nhưng đang để cờ truncated = False"
                         ),
+                        message_en=(
+                            f"Box #{ann_a.ann_id} ('{ann_a.category}') touches the image border but truncated = False"
+                        ),
                     )
                 )
 
         # 2. Perspective & Statistical Geometry Outlier check
         w_a = ann_a.width
         h_a = ann_a.height
-        if batch_stats is not None:
+        if check_persp and batch_stats is not None:
             if w_a > 1.0 and h_a > 1.0:
                 dist = batch_stats.class_stats.get(ann_a.category)
                 is_outlier = False
                 is_high_sev = False
                 detail = ""
-                if dist is not None:
-                    log_ar = math.log(w_a / h_a)
-                    log_area = math.log(max((w_a * h_a) / img_area, 1e-7))
-                    z_ar = abs(log_ar - dist.log_ar_median) / dist.log_ar_sigma
-                    z_area = abs(log_area - dist.log_area_median) / dist.log_area_sigma
+                detail_en = ""
+                ar = w_a / h_a
+                unflagged = not ann_a.truncated and not ann_a.occluded
+                det_confirmed = _has_same_class_detector_confirm(
+                    ann_a, frame.predictions, persp_veto_iou, persp_veto_conf
+                )
 
-                    if (not ann_a.truncated and not ann_a.occluded) and z_ar > robust_z_thresh:
-                        is_outlier = True
-                        detail = f"tỉ lệ rộng/cao lệch chuẩn batch (ar={w_a/h_a:.2f}, |z|={z_ar:.1f})"
-                    elif (not ann_a.truncated and not ann_a.occluded) and z_area > robust_z_thresh:
-                        is_outlier = True
-                        detail = f"diện tích bất thường so với batch (|z|={z_area:.1f})"
-                    elif fixed_ground and dist.has_perspective_line and ann_a.category not in elevated_classes:
-                        y2_norm = ann_a.bbox[3] / fh
-                        log_h = math.log(max(h_a / fh, 1e-6))
-                        pred_log_h = dist.persp_slope * y2_norm + dist.persp_intercept
-                        z_resid = (log_h - pred_log_h - dist.resid_median) / dist.resid_sigma
-                        y2_z = (y2_norm - dist.y2_median) / dist.y2_sigma
-                        joint_sky_z = -y2_z + z_resid
-                        if (z_resid > robust_z_thresh and y2_norm < dist.y2_median) or (
-                            y2_z <= -1.7
-                            and z_resid >= 1.7
-                            and joint_sky_z >= max(3.7, robust_z_thresh + 0.2)
-                        ):
-                            is_outlier = True
-                            is_high_sev = True
-                            detail = (
-                                f"nằm cao trên đường chân trời nhưng quá lớn "
-                                f"(y2={ann_a.bbox[3]:.0f}px, joint_z={joint_sky_z:.1f})"
-                            )
-                else:
-                    # Fallback universal sanity check for rare/uncalibrated classes
-                    ar = w_a / h_a
-                    if (not ann_a.truncated and not ann_a.occluded) and (ar < 0.10 or ar > 9.0):
+                if unflagged and (ar < persp_ar_min or ar > persp_ar_max):
+                    if not det_confirmed:
                         is_outlier = True
                         detail = f"tỉ lệ rộng/cao cực đoan ({ar:.2f})"
+                        detail_en = f"extreme width/height ratio ({ar:.2f})"
+                elif persp_check_area and dist is not None and unflagged:
+                    # Off by default: large close objects are physically valid under perspective.
+                    log_area = math.log(max((w_a * h_a) / img_area, 1e-7))
+                    z_area = abs(log_area - dist.log_area_median) / dist.log_area_sigma
+                    if z_area > robust_z_thresh and not det_confirmed:
+                        is_outlier = True
+                        detail = f"diện tích bất thường so với batch (|z|={z_area:.1f})"
+                        detail_en = f"abnormal area versus the batch (|z|={z_area:.1f})"
+
+                if (
+                    not is_outlier
+                    and fixed_ground
+                    and dist is not None
+                    and dist.has_perspective_line
+                    and ann_a.category not in elevated_classes
+                    and not det_confirmed
+                ):
+                    y2_norm = ann_a.bbox[3] / fh
+                    log_h = math.log(max(h_a / fh, 1e-6))
+                    pred_log_h = dist.persp_slope * y2_norm + dist.persp_intercept
+                    z_resid = (log_h - pred_log_h - dist.resid_median) / dist.resid_sigma
+                    y2_z = (y2_norm - dist.y2_median) / dist.y2_sigma
+                    joint_sky_z = -y2_z + z_resid
+                    if (
+                        y2_norm < persp_sky_max_y2
+                        and y2_z <= -2.0
+                        and z_resid >= 2.0
+                        and joint_sky_z >= persp_sky_min_z
+                    ):
+                        is_outlier = True
+                        is_high_sev = True
+                        detail = (
+                            f"nằm cao trên đường chân trời nhưng quá lớn "
+                            f"(y2={ann_a.bbox[3]:.0f}px, joint_z={joint_sky_z:.1f})"
+                        )
+                        detail_en = (
+                            f"sits high above the horizon but is too large "
+                            f"(y2={ann_a.bbox[3]:.0f}px, joint_z={joint_sky_z:.1f})"
+                        )
 
                 if is_outlier:
                     n_perspective_outlier += 1
@@ -426,21 +453,31 @@ def evaluate_geometry_and_attribute_rules(
                             message_vi=(
                                 f"Box #{ann_a.ann_id} ('{ann_a.category}') bất thường hình học/phối cảnh: {detail}"
                             ),
+                            message_en=(
+                                f"Box #{ann_a.ann_id} ('{ann_a.category}') has abnormal geometry/perspective: {detail_en}"
+                            ),
                         )
                     )
-        elif ann_a.category in PERSPECTIVE_BOUNDS:
+        elif check_persp and batch_stats is None and ann_a.category in PERSPECTIVE_BOUNDS:
             # Backward-compatible isolated single-frame heuristic
             min_y2, min_ar, max_ar = PERSPECTIVE_BOUNDS[ann_a.category]
             scaled_min_y2 = min_y2 * (fh / 720.0)
             ar = w_a / max(h_a, 1.0)
             floating_high = ann_a.bbox[3] < scaled_min_y2 and h_a > (36.0 * fh / 720.0)
             bad_aspect = (ar < min_ar or ar > max_ar) and not ann_a.truncated and not ann_a.occluded
-            if floating_high or bad_aspect:
+            if (floating_high or bad_aspect) and not _has_same_class_detector_confirm(
+                ann_a, frame.predictions, persp_veto_iou, persp_veto_conf
+            ):
                 n_perspective_outlier += 1
                 detail = (
                     f"nằm lơ lửng phía trên đường chân trời (y2={ann_a.bbox[3]:.0f}px)"
                     if floating_high
                     else f"tỉ lệ rộng/cao bất thường ({ar:.2f})"
+                )
+                detail_en = (
+                    f"floats above the horizon (y2={ann_a.bbox[3]:.0f}px)"
+                    if floating_high
+                    else f"abnormal width/height ratio ({ar:.2f})"
                 )
                 reasons.append(
                     SuspectRegion(
@@ -451,8 +488,9 @@ def evaluate_geometry_and_attribute_rules(
                         annotation_id=ann_a.ann_id,
                         target_class=ann_a.category,
                         pattern_key=f"PERSPECTIVE_OUTLIER:{ann_a.category}",
-                        message_vi=(
-                            f"Box #{ann_a.ann_id} ('{ann_a.category}') bất thường phối cảnh camera: {detail}"
+                        message_vi=(f"Box #{ann_a.ann_id} ('{ann_a.category}') bất thường phối cảnh camera: {detail}"),
+                        message_en=(
+                            f"Box #{ann_a.ann_id} ('{ann_a.category}') breaks the camera perspective: {detail_en}"
                         ),
                     )
                 )
@@ -470,7 +508,7 @@ def evaluate_geometry_and_attribute_rules(
             grp_b = group_map.get(ann_b.category)
             same_or_group = same_cls or (grp_a is not None and grp_a == grp_b)
 
-            if j > i:
+            if check_dup and j > i:
                 ioa = compute_ioa(ann_a.bbox, ann_b.bbox) if same_cls else 0.0
                 is_dup_iou = iou >= dup_thresh and same_or_group
                 is_dup_ioa = same_cls and ioa >= ioa_thresh and iou >= ioa_min_iou
@@ -479,6 +517,7 @@ def evaluate_geometry_and_attribute_rules(
                     dup_metric = max(iou, ioa)
                     max_dup_iou = max(max_dup_iou, dup_metric)
                     kind_txt = f"IoU = {iou:.2f}" if is_dup_iou else f"lồng nhau IoA = {ioa:.2f}, IoU = {iou:.2f}"
+                    kind_en = f"IoU = {iou:.2f}" if is_dup_iou else f"nested IoA = {ioa:.2f}, IoU = {iou:.2f}"
                     reasons.append(
                         SuspectRegion(
                             issue_type="DUPLICATE_BOX",
@@ -491,6 +530,10 @@ def evaluate_geometry_and_attribute_rules(
                             message_vi=(
                                 f"Nghi vẽ đúp Box #{ann_b.ann_id} trùng với Box #{ann_a.ann_id} "
                                 f"('{ann_b.category}', {kind_txt})"
+                            ),
+                            message_en=(
+                                f"Box #{ann_b.ann_id} likely duplicates Box #{ann_a.ann_id} "
+                                f"('{ann_b.category}', {kind_en})"
                             ),
                         )
                     )
@@ -512,7 +555,7 @@ def evaluate_geometry_and_attribute_rules(
 
         # 4. Occlusion flag consistency via multi-box Mask Union + 80% Core-Box verification
         if check_occ and not ann_a.occluded and occluders:
-            union_cov, best_fg_id, _ = _compute_mask_union_coverage(ann_a, occluders)
+            union_cov, best_fg_id, _ = compute_mask_union_coverage(ann_a, occluders)
             if len(occluders) == 1:
                 # Single-box overlap must penetrate the 80% central body core, not just graze empty 2D box corners
                 cx1 = ann_a.bbox[0] + 0.10 * w_a
@@ -533,6 +576,11 @@ def evaluate_geometry_and_attribute_rules(
                     if len(occluders) > 1
                     else f"bởi Box #{best_fg_id}"
                 )
+                fg_en = (
+                    f"by {len(occluders)} boxes (main: Box #{best_fg_id})"
+                    if len(occluders) > 1
+                    else f"by Box #{best_fg_id}"
+                )
                 reasons.append(
                     SuspectRegion(
                         issue_type="OCCLUSION_CONFLICT",
@@ -546,6 +594,10 @@ def evaluate_geometry_and_attribute_rules(
                             f"Box #{ann_a.ann_id} ('{ann_a.category}') bị che khuất {union_cov * 100:.0f}% "
                             f"{fg_text} nhưng đang để cờ occluded = False"
                         ),
+                        message_en=(
+                            f"Box #{ann_a.ann_id} ('{ann_a.category}') is {union_cov * 100:.0f}% covered "
+                            f"{fg_en} but occluded = False"
+                        ),
                     )
                 )
 
@@ -556,8 +608,6 @@ def evaluate_geometry_and_attribute_rules(
         "geom_perspective_outlier_count": float(n_perspective_outlier),
         "geom_max_unflagged_occ_ratio": float(max_occ_ratio_unflagged),
         "geom_max_dup_iou": float(max_dup_iou),
-        "geom_total_rule_violations": float(
-            n_occ_conflict + n_trunc_conflict + n_duplicate + n_perspective_outlier
-        ),
+        "geom_total_rule_violations": float(n_occ_conflict + n_trunc_conflict + n_duplicate + n_perspective_outlier),
     }
     return features, reasons

@@ -8,7 +8,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 
 from src.config import PROJECT_ROOT, load_config
@@ -196,9 +195,7 @@ def _score_rank_and_export(
     naive_yolo_scores = score_single_model_naive_baseline(loaded_frames)
 
     # Build static queue first, then evaluate leak-free Sequential Active Label Cleaning under same 20% budget
-    queue = build_ranked_review_queue(
-        loaded_frames, feature_df, reasons_map, spotlight_oof_probs, config
-    )
+    queue = build_ranked_review_queue(loaded_frames, feature_df, reasons_map, spotlight_oof_probs, config)
     al_sim = simulate_active_learning_session(
         frames=loaded_frames,
         feature_df=feature_df,
@@ -298,7 +295,7 @@ def _score_rank_and_export(
         "# BÁO CÁO KẾT QUẢ THỰC NGHIỆM MVP — ĐỀ TÀI M13 (SpotlightQC)",
         "",
         f"- **Tổng số ảnh kiểm thử (BDD100K schema):** `{len(loaded_frames)}` frames",
-        f"- **Số ảnh chứa lỗi thực tế:** `{pilot_row['total_error_frames']}` frames ({pilot_row['total_error_frames']/len(loaded_frames)*100:.1f}%)",
+        f"- **Số ảnh chứa lỗi thực tế:** `{pilot_row['total_error_frames']}` frames ({pilot_row['total_error_frames'] / len(loaded_frames) * 100:.1f}%)",
         f"- **Thời gian chạy toàn bộ pipeline trên MacBook Intel i5 (8GB RAM):** `{elapsed} giây`",
         "",
         "## 1. Bảng Đối Chứng Chỉ Số M13 (Baseline → Pilot)",
@@ -310,11 +307,7 @@ def _score_rank_and_export(
         is_pilot = r["method"].startswith("Pilot")
         m_name = f"**{r['method']}**" if is_pilot else r["method"]
         r20 = f"**{r['error_recall_at_20pct']:.1f}%**" if is_pilot else f"{r['error_recall_at_20pct']:.1f}%"
-        ts = (
-            f"**{r['review_time_saved_top20_pct']:.1f}%**"
-            if is_pilot
-            else f"{r['review_time_saved_top20_pct']:.1f}%"
-        )
+        ts = f"**{r['review_time_saved_top20_pct']:.1f}%**" if is_pilot else f"{r['review_time_saved_top20_pct']:.1f}%"
         report_lines.append(
             f"| {m_name} | {r['error_recall_at_10pct']:.1f}% | {r20} | "
             f"{r['safety_critical_recall_at_20pct']:.1f}% | {r['precision_at_20pct']:.1f}% | {ts} |"
@@ -351,7 +344,9 @@ def main() -> None:
     parser.add_argument("--frames", type=int, default=500, help="Number of benchmark frames (synthetic mode)")
     parser.add_argument("--error-rate", type=float, default=0.20, help="Fraction of frames with errors")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
-    parser.add_argument("--real-coco", type=str, default="", help="Path to real COCO128 folder to run real photos + YOLOv8n")
+    parser.add_argument(
+        "--real-coco", type=str, default="", help="Path to real COCO128 folder to run real photos + YOLOv8n"
+    )
     parser.add_argument("--yolo-weights", type=str, default="yolov8n.pt", help="Path to YOLO weights")
     parser.add_argument(
         "--use-real-data",

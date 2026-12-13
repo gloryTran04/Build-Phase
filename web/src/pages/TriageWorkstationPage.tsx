@@ -9,7 +9,9 @@ import type {
 } from "../types/qc";
 import { BoundingBoxStage } from "../components/editor/BoundingBoxStage";
 import { DefectActionPanel } from "../components/editor/DefectActionPanel";
+import { DefectZoomComparison } from "../components/editor/DefectZoomComparison";
 import { TierBadge, ZincButton } from "../components/ui/Primitives";
+import { useI18n } from "../i18n";
 
 export function TriageWorkstationPage({
   framesPage,
@@ -28,7 +30,9 @@ export function TriageWorkstationPage({
   budgetPct: number;
   onFrameMutated: (note: string) => void;
 }) {
-  const [frameDetail, setFrameDetail] = useState<FrameDetail | null>(null);
+  const { t } = useI18n();
+  const [loadedFrame, setFrameDetail] = useState<FrameDetail | null>(null);
+  const frameDetail = selectedImageId ? loadedFrame : null;
   const [draftBoxes, setDraftBoxes] = useState<BBoxAnnotation[]>([]);
   const [selectedBoxId, setSelectedBoxId] = useState<number | null>(null);
   const [hoveredReasonIdx, setHoveredReasonIdx] = useState<number | null>(null);
@@ -36,10 +40,7 @@ export function TriageWorkstationPage({
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
-    if (!selectedImageId) {
-      setFrameDetail(null);
-      return;
-    }
+    if (!selectedImageId) return;
     let cancelled = false;
     qcApi
       .getFrame(selectedImageId)
@@ -90,10 +91,15 @@ export function TriageWorkstationPage({
       setDraftBoxes(res.frame.annotations.map((b) => ({ ...b, bbox: [...b.bbox] })));
       setIsDirty(false);
       onFrameMutated(
-        `Saved ${frameDetail.image_id}: Risk ${res.rescore.old_risk_score.toFixed(1)} -> ${res.rescore.new_risk_score.toFixed(1)} (${res.rescore.rescore_ms}ms)`
+        t("Saved {id}: Risk {a} -> {b} ({ms}ms)", {
+          id: frameDetail.image_id,
+          a: res.rescore.old_risk_score.toFixed(1),
+          b: res.rescore.new_risk_score.toFixed(1),
+          ms: res.rescore.rescore_ms,
+        })
       );
     } catch (err) {
-      alert(`Save failed: ${(err as Error).message}`);
+      alert(t("Save failed: {err}", { err: (err as Error).message }));
     } finally {
       setIsBusy(false);
     }
@@ -113,10 +119,15 @@ export function TriageWorkstationPage({
       setIsDirty(false);
       setSelectedBoxId(null);
       onFrameMutated(
-        `Smart Fix on F#${frameDetail.cvat_frame}: Score ${res.rescore.old_risk_score.toFixed(1)} -> ${res.rescore.new_risk_score.toFixed(1)} (${res.rescore.rescore_ms}ms)`
+        t("Smart Fix on F#{f}: Score {a} -> {b} ({ms}ms)", {
+          f: frameDetail.cvat_frame,
+          a: res.rescore.old_risk_score.toFixed(1),
+          b: res.rescore.new_risk_score.toFixed(1),
+          ms: res.rescore.rescore_ms,
+        })
       );
     } catch (err) {
-      alert(`Smart Fix failed: ${(err as Error).message}`);
+      alert(t("Smart Fix failed: {err}", { err: (err as Error).message }));
     } finally {
       setIsBusy(false);
     }
@@ -131,7 +142,7 @@ export function TriageWorkstationPage({
       setDraftBoxes(res.frame.annotations.map((b) => ({ ...b, bbox: [...b.bbox] })));
       setIsDirty(false);
       setSelectedBoxId(null);
-      onFrameMutated(`Reset ${frameDetail.image_id} back to original labels`);
+      onFrameMutated(t("Reset {id} back to original labels", { id: frameDetail.image_id }));
     } finally {
       setIsBusy(false);
     }
@@ -151,8 +162,8 @@ export function TriageWorkstationPage({
       setFrameDetail(res.frame);
       onFrameMutated(
         dismissPatternKey
-          ? `Suppressed false-alarm pattern '${dismissPatternKey}' across queue`
-          : `Active Learning vote '${nextVerdict}' applied to ${frameDetail.image_id}`
+          ? t("Suppressed false-alarm pattern '{p}' across queue", { p: dismissPatternKey })
+          : t("Active Learning vote '{v}' applied to {id}", { v: nextVerdict, id: frameDetail.image_id })
       );
     } finally {
       setIsBusy(false);
@@ -169,16 +180,16 @@ export function TriageWorkstationPage({
       {/* Left Queue List */}
       <div className="xl:col-span-3 rounded-lg border border-border bg-card flex flex-col overflow-hidden max-h-[680px]">
         <div className="px-3 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between text-xs">
-          <span className="font-semibold">Prioritized Queue [J/K]</span>
+          <span className="font-semibold">{t("Prioritized Queue [J/K]")}</span>
           <span className="font-mono text-muted-foreground tabular-nums">
-            {framesPage?.total_filtered ?? 0} frames
+            {t("{n} frames", { n: framesPage?.total_filtered ?? 0 })}
           </span>
         </div>
 
         <div className="divide-y divide-border overflow-y-auto flex-1">
           {items.length === 0 ? (
             <div className="p-6 text-center text-xs text-muted-foreground">
-              No frames match current filter slice.
+              {t("No frames match current filter slice.")}
             </div>
           ) : (
             items.map((it) => {
@@ -206,7 +217,7 @@ export function TriageWorkstationPage({
                     <span className="truncate">{it.image_id}</span>
                     {it.is_edited && (
                       <span className="inline-flex items-center gap-0.5 text-foreground font-semibold">
-                        <Edit3 className="w-3 h-3" /> edited
+                        <Edit3 className="w-3 h-3" /> {t("edited")}
                       </span>
                     )}
                   </div>
@@ -215,7 +226,7 @@ export function TriageWorkstationPage({
                       {it.annotator_id}
                     </span>
                     <span className="px-1.5 py-0.2 rounded bg-background border border-border text-[11px] font-mono tabular-nums">
-                      {it.box_count}b · {it.issue_count} err
+                      {t("{b}b · {e} err", { b: it.box_count, e: it.issue_count })}
                     </span>
                     {it.issue_types.slice(0, 1).map((c) => (
                       <span
@@ -240,7 +251,7 @@ export function TriageWorkstationPage({
               onClick={() => onPageChange(framesPage.page - 1)}
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Prev</span>
+              <span>{t("Prev")}</span>
             </ZincButton>
             <span className="font-mono tabular-nums text-muted-foreground">
               {framesPage.page} / {totalPages}
@@ -250,7 +261,7 @@ export function TriageWorkstationPage({
               disabled={framesPage.page >= totalPages}
               onClick={() => onPageChange(framesPage.page + 1)}
             >
-              <span>Next</span>
+              <span>{t("Next")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </ZincButton>
           </div>
@@ -279,12 +290,12 @@ export function TriageWorkstationPage({
           />
         ) : (
           <div className="h-[540px] rounded-lg border border-border bg-card flex items-center justify-center text-xs text-muted-foreground">
-            Select a frame from the Triage Queue to inspect and edit bounding boxes.
+            {t("Select a frame from the Triage Queue to inspect and edit bounding boxes.")}
           </div>
         )}
       </div>
 
-      {/* Right Pinpointed Defects & 1-Click Smart Fix Panel */}
+      {/* Right panel: flagged regions and their suggested fixes */}
       <div className="xl:col-span-3 min-w-0">
         {frameDetail && (
           <DefectActionPanel
@@ -298,6 +309,22 @@ export function TriageWorkstationPage({
           />
         )}
       </div>
+
+      {/* Full-width per-defect zoom comparison: Raw | Annotator | AI evidence */}
+      {frameDetail && frameDetail.reasons.length > 0 && (
+        <div className="xl:col-span-12 min-w-0">
+          <DefectZoomComparison
+            key={frameDetail.image_id}
+            frame={frameDetail}
+            draftBoxes={draftBoxes}
+            isBusy={isBusy}
+            hoveredReasonIdx={hoveredReasonIdx}
+            onHoverReason={setHoveredReasonIdx}
+            onSelectBoxId={setSelectedBoxId}
+            onSmartFixReason={(idx) => handleSmartFix(idx)}
+          />
+        </div>
+      )}
     </div>
   );
 }
