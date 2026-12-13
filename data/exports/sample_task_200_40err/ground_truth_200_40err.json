@@ -1,0 +1,1670 @@
+[
+  {
+    "image_id": "c53cad0a-e31c0406.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "pedestrian"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "pedestrian"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "pedestrian"
+      }
+    ]
+  },
+  {
+    "image_id": "bc72e27e-3c6f35f0.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      }
+    ]
+  },
+  {
+    "image_id": "beb87fd7-6120b637.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "truck"
+      }
+    ]
+  },
+  {
+    "image_id": "bc92a87d-aaafd269.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "bus"
+      }
+    ]
+  },
+  {
+    "image_id": "bc35c318-8faf42b4.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c267da7f-b62da311.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "traffic light"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      }
+    ]
+  },
+  {
+    "image_id": "b7a8e795-36cc1230.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c87438f0-d1875e08.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "truck"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bc8f58aa-05037d38.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bf183e49-ba9bf999.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "be12aefd-283e0fe4.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "traffic sign"
+      },
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bcfc54ad-c713893a.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c0d12f7f-b672c821.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bd7cb9e1-65b08f46.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      }
+    ]
+  },
+  {
+    "image_id": "b24702e3-fe617f57.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "bus"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic light"
+      }
+    ]
+  },
+  {
+    "image_id": "c0bbcd5e-f57df892.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "pedestrian"
+      }
+    ]
+  },
+  {
+    "image_id": "c7706d20-daa7bd9c.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c7640ee1-0cbc6ec0.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c022f361-3ffdbe53.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "pedestrian"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "pedestrian"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c5a178bf-ed8f9807.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b7799f64-736f7f7e.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      },
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "pedestrian"
+      }
+    ]
+  },
+  {
+    "image_id": "c789571c-cb26b20b.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bf585795-7312cfb9.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bf6315ee-ab762696.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "traffic sign"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      },
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c5f4350d-1f7632ea.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b5b40b5f-da80498b.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      },
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c5f4b6d4-0a740188.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "pedestrian"
+      }
+    ]
+  },
+  {
+    "image_id": "b97b9ee8-8fbf044e.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "pedestrian"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "pedestrian"
+      }
+    ]
+  },
+  {
+    "image_id": "c6dfbd67-2c7061bf.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b92caf7e-4fc447e8.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "bus"
+      }
+    ]
+  },
+  {
+    "image_id": "c7e9dd39-e640804c.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "bus"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b6fae313-657598b1.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "c4c5ba90-bb1f87c2.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "OCCLUSION_CONFLICT",
+        "category": "car"
+      },
+      {
+        "type": "TRUNCATION_CONFLICT",
+        "category": "traffic sign"
+      },
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b5aa77fa-b1916843.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "car"
+      },
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "truck"
+      }
+    ]
+  },
+  {
+    "image_id": "b23c9e00-5506ddfb.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      },
+      {
+        "type": "MISSING_OBJECT",
+        "category": "traffic sign"
+      }
+    ]
+  },
+  {
+    "image_id": "ca68e8b3-3ecd270a.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "DUPLICATE_BOX",
+        "category": "traffic sign"
+      }
+    ]
+  },
+  {
+    "image_id": "c927d51b-fa863734.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b3c672a8-b7b886ae.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "b6018b92-f949cae0.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "traffic sign"
+      }
+    ]
+  },
+  {
+    "image_id": "b5eaada1-27688041.jpg",
+    "has_error": true,
+    "has_safety_critical_error": false,
+    "injected_errors": [
+      {
+        "type": "BOUNDARY_MISMATCH",
+        "category": "car"
+      }
+    ]
+  },
+  {
+    "image_id": "bb122fa3-1b6b0150.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c836d9b9-16a414cd.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c586b898-260e642f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c399b1cb-0b569b85.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b1d0a191-2ed2269e.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bffe8c14-18cf493f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b6663f36-805c1a0e.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b294386c-24ddd0c3.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b7ba2ed7-7f381040.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bd92c756-1eafae31.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c57906c2-0f8c5acb.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "beb3d6ea-d2584fc7.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "ba22eaaf-b6fad89d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b421c89a-c7cdebb4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b59e50fa-ca034dd0.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "ba70dfe3-4cfe0efb.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b936e35e-55e17398.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c589f726-1a6459e8.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c01c4d85-745a5a22.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bdf58c55-dee0b9f7.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "beaa00a7-25aba714.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b9c11ffc-52766c9e.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b42cd355-1ce051b1.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c13829a7-37c9959d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "be9e39ad-cc4bc43f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c65f7702-979ab570.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b57b533b-cabdbef5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bf838e9d-d8d5be4d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3c4bbae-eff92ddd.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bf6b680e-fe68c5f5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b761b4a6-ba62a4ae.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bea82122-66fc59a4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bd026bc5-7d3bf0ef.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bca562b0-3ae25344.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b6e591bd-d509b54b.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b911a419-7bb3a8a4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b5b8e198-9f61fa4b.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c1c91c87-beecba09.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4ab81ac-4bd1c081.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c517c182-a162a7f9.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c08b49d7-83415596.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "be6fd6ac-a0cc8633.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3529718-252e80fb.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c8f962d8-e7adb2f9.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b5042634-1034573c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c61c91ec-1c678f63.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4327604-12a96366.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c64d4efa-0a2488a5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c197a2a7-5b960a7f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bc7cbf85-1a484d84.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b3566b0e-f8e7b731.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bb8f6c9a-9be5142a.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c43df889-410e2643.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b9df54a4-8203d67b.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bfa92b30-f12f3535.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b90327ce-86c1d1f4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b4eb79bd-6ab32eb7.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c300fd4b-8ff92c2d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3e067a4-535a9b93.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b2ec68ce-d345784e.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c39375fb-fd57ccd3.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bfaca2bb-22fbe726.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3c28990-04db5664.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b2939bf0-221e1dfb.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c96ab7ea-2770185c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4f4718b-7a18cd62.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4f723f1-babfc6fe.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c0faa237-5724019d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c900eb3c-4b7befc1.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b701e0ad-0179d536.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c1362f73-3bafc956.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bd320d5f-f6fd0850.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b85f5cc9-44db10f1.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bd16f675-095a9e20.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c2381a27-bf6306b9.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "ba4bcdc5-fe7847d3.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bfd74a4a-94602dce.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c0dc5a95-27a7b607.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4a90af7-02583942.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c1e52d50-62ec817f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c06733f8-1fe942b9.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "beb2aa47-4c96d667.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b87a03a9-1ddfba47.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c553c602-a2d33a0c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bb204299-557172b1.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4b90e82-0a023704.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "ba0f292a-bb8b14af.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c8e79c93-00e1d82a.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b683b494-0b21b850.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c1a026fd-f78b8860.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c2b760c8-952a9da4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b6219281-9780cb21.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c01c4d85-e0e6780a.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c752e922-bfcad24f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c1c778df-c9e106ab.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b780088d-b85f1b00.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bbfe3b4f-354e4430.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bff4bb8b-08eee3f5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b4475526-4a48bfe5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b305fc0b-ec8916d5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bfaa6e54-0aeb77a6.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b67d5d14-fbc8866e.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b7b132fc-72617f81.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bafe41f1-e8a0fac7.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c1b16eee-4d40da01.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bb94c68a-4e6236bc.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c376fce7-54f5721d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bbb25499-f602899d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bef09238-c1e87e2d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c279d4e7-97fb3340.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b2d8704e-9e7dddd6.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b92e15f8-bf91ff53.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bf1e5669-e6da49f2.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b30b460d-73d12a29.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c29829cf-a9e05937.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c77c73fc-465be2e8.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c2a0e52f-013aa867.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b24c9ee6-e43a6e8b.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3df354d-407d442c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4e96efa-73bd2e38.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c168558d-9a3f4c8c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3804a06-26cf84ff.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c96299f2-8e89da2c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b334b56d-b82e26b5.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b9c7f347-97b374b1.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "be045ad5-53b75245.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c6fea8ac-67e16511.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "be2c1849-0713082f.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c993615f-768a9187.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b6bec9b9-3ceaf9b6.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c08ac802-a61149ad.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bb0cf6a9-ce0fdf2c.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c7cc0f8c-a9cabb69.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bcd9f474-c3a440b8.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c8390b6b-52f1f1b2.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c72373c0-af574c12.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b487a2fa-001bf8be.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bf5ae456-be2897e1.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c4a6774c-ffc10e46.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c3da90b0-cfd1d6b9.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c2753ce8-bef4b9d4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b2794401-ba7d3c05.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b5ff07b5-c8fe49f4.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c2680d40-90d19d17.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c68dcb6b-c1775bef.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b4688d0b-3e2bda23.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "c08493f0-7e15983d.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b97b9ee8-ea15f29a.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b5e0b513-da3b4402.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bc92a87d-9d40035e.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b6e264cf-d2600371.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b77dc345-6d549a1b.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b6818d65-6cfd37c8.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "ca3165e0-3a330c98.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bc197c3b-fc1e2d41.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bc7e80ed-0011e5a7.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "be6fd6ac-35af61fd.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "bb8a6035-7229656b.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b5fa32f1-4e9c7d32.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  },
+  {
+    "image_id": "b91df396-3a32db81.jpg",
+    "has_error": false,
+    "has_safety_critical_error": false,
+    "injected_errors": []
+  }
+]

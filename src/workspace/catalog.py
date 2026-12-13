@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from src.config import PROJECT_ROOT, team_predictions_parquet
+from src.data.bdd100k_parser import is_downloaded, is_image_file
 
 # Opened first when present; otherwise the first available dataset is.
 DEFAULT_DATASET_ID = "team_6class_2k"
@@ -58,7 +59,39 @@ def builtin_dataset_specs(project_root: Path = PROJECT_ROOT) -> dict[str, dict[s
             else None,
         }
 
-    # 3. Bundled 100-frame sample task (80 clean + 20 with errors): ships with the repo,
+    # 3. Datasets prepared on the prelabel branch and tracked under data/exports
+    #    in Git LFS. They are listed only once `git lfs pull` has fetched their files.
+    exports = data_dir / "exports"
+    dir_200 = exports / "sample_task_200_40err"
+    if is_downloaded(dir_200 / "annotations_200_40err.json") and is_downloaded(
+        dir_200 / "predictions_200_40err.parquet"
+    ):
+        specs["sample_task_200_40err"] = {
+            "frame_count": 200,
+            "label": "200 ảnh (160 sạch + 40 lỗi)",
+            "description": "200 ảnh BDD100K 6 lớp: 160 ảnh sạch và 40 ảnh có lỗi đa dạng, kèm đáp án.",
+            "json_path": dir_200 / "annotations_200_40err.json",
+            "images_dir": dir_200 / "images",
+            "parquet_path": dir_200 / "predictions_200_40err.parquet",
+            "gt_path": dir_200 / "ground_truth_200_40err.json",
+            "clean_ref_json": None,
+        }
+    bal_dir = exports / "sample_task_1000_20err_balanced"
+    bal_json = bal_dir / "annotations_balanced_1000_gt_cleaned.json"
+    bal_pq = bal_dir / "predictions_3arch_cccl_wbf_balanced_1000.parquet"
+    if is_downloaded(bal_json) and is_downloaded(bal_pq):
+        specs["sample_1k_balanced"] = {
+            "frame_count": 1000,
+            "label": "1.000 ảnh cân bằng (800 sạch + 200 lỗi)",
+            "description": "1.000 ảnh BDD100K 6 lớp, đáp án đã rà lại, dự đoán ensemble 3 kiến trúc (WBF).",
+            "json_path": bal_json,
+            "images_dir": bal_dir / "images",
+            "parquet_path": bal_pq,
+            "gt_path": bal_dir / "ground_truth_balanced_1000.json",
+            "clean_ref_json": None,
+        }
+
+    # 4. Bundled 100-frame sample task (80 clean + 20 with errors): ships with the repo,
     #    so a fresh clone serves a working queue before any data is downloaded.
     sample_dir = project_root / "examples" / "sample_task_100"
     if (sample_dir / "annotations.json").exists() and (sample_dir / "predictions.parquet").exists():
@@ -73,3 +106,11 @@ def builtin_dataset_specs(project_root: Path = PROJECT_ROOT) -> dict[str, dict[s
             "clean_ref_json": None,
         }
     return specs
+
+
+def has_local_images(images_dir: Path | None) -> bool:
+    """True if the folder holds at least one real image (not only Git LFS pointers)."""
+    if images_dir is None or not Path(images_dir).is_dir():
+        return False
+    first = next(Path(images_dir).rglob("*.jpg"), None)
+    return first is not None and is_image_file(first)

@@ -60,6 +60,8 @@ make serve        # mở http://127.0.0.1:8000
 
 Repo có sẵn task mẫu 100 ảnh ([examples/sample_task_100](examples/sample_task_100)) nên clone về là chạy được ngay. Bộ dữ liệu 2.000 ảnh và trọng số mô hình không nằm trong git; đặt chúng vào `data/` và `models/` thì web tự nhận thêm.
 
+Hai bộ 200 ảnh và 1.000 ảnh cân bằng trong `data/exports/` lưu bằng Git LFS; chạy `git lfs pull` để tải, web sẽ tự hiện thêm hai bộ này.
+
 Chạy bằng Docker:
 
 ```bash

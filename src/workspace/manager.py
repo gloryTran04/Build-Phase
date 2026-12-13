@@ -26,7 +26,7 @@ from src.schemas import (
 from src.signals.cccl_confident_learning import consolidate_predictions
 from src.workspace import loaders, uploads
 from src.workspace.bundle import DatasetBundle
-from src.workspace.catalog import DEFAULT_DATASET_ID, builtin_dataset_specs
+from src.workspace.catalog import DEFAULT_DATASET_ID, builtin_dataset_specs, has_local_images
 from src.workspace.loaders import load_ground_truths, predictions_from_parquet_group
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,9 @@ class SpotlightQCWorkspaceManager:
         if DEFAULT_DATASET_ID in self.dataset_specs:
             self.switch_dataset(DEFAULT_DATASET_ID)
         elif self.dataset_specs:
-            self.switch_dataset(next(iter(self.dataset_specs.keys())))
+            # Prefer a dataset whose images are on disk (LFS images may not have been pulled).
+            with_images = [did for did, spec in self.dataset_specs.items() if has_local_images(spec["images_dir"])]
+            self.switch_dataset((with_images or list(self.dataset_specs))[0])
 
     # ---- Annotation guideline profiles ----
     def guideline_state(self) -> dict[str, Any]:

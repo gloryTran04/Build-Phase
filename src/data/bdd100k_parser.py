@@ -21,6 +21,25 @@ CATEGORY_ALIASES: dict[str, str] = {
 }
 
 
+_LFS_POINTER_PREFIX = b"version https://git-lfs"
+
+
+def is_downloaded(path: Path | str) -> bool:
+    """True if the file exists with real content, not as a Git LFS pointer that was never pulled."""
+    path = Path(path)
+    if not path.is_file():
+        return False
+    if path.stat().st_size > 1024:
+        return True
+    with path.open("rb") as fh:
+        return not fh.read(len(_LFS_POINTER_PREFIX)).startswith(_LFS_POINTER_PREFIX)
+
+
+def is_image_file(path: Path) -> bool:
+    """True for a real image on disk; False if missing or only an LFS pointer."""
+    return is_downloaded(path)
+
+
 def compute_image_optical_stats(image_path: Path | str) -> tuple[float, float, float]:
     """Compute (brightness, glare_ratio, blur_score) from an image using Pillow + NumPy."""
     with Image.open(image_path) as img:
@@ -91,12 +110,12 @@ def parse_bdd100k_json(
             rel_cand = Path(str(item["image_rel_path"]))
             if not rel_cand.is_absolute():
                 rel_cand = json_file.resolve().parent.parent / rel_cand
-            if rel_cand.exists():
+            if is_image_file(rel_cand):
                 img_path_str = str(rel_cand)
 
         if img_path_str is None and img_root is not None:
             candidate = img_root / image_id
-            if candidate.exists():
+            if is_image_file(candidate):
                 img_path_str = str(candidate)
                 if "width" not in item or "height" not in item:
                     with Image.open(candidate) as im:
